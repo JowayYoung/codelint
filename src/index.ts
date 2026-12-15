@@ -16,10 +16,10 @@ import { Init, runLinters } from "./libs";
 const LINTER_COMMANDS: LinterName[] = ["eslint", "jsonlint", "markdownlint", "stylelint", "yamllint"];
 
 interface CliOptions {
-	color?: boolean
 	config?: string
-	cwd: string
+	plain?: boolean
 	quiet?: boolean
+	root: string
 }
 
 if (Semver.lt(version, "v22.0.0")) {
@@ -33,7 +33,7 @@ const packageInfo = existsSync(packagePath) ? JSON.parse(readFileSync(packagePat
 const packageVersion: string = packageInfo.version ?? "1.0.0";
 
 async function Run(files: string[], options: CliOptions, linters?: LinterName[]): Promise<void> {
-	const cwd = resolve(options.cwd);
+	const cwd = resolve(options.root);
 	try {
 		const reports = await runLinters({
 			configPath: options.config,
@@ -68,14 +68,14 @@ program
 	.version(CMD_TEXT.version(packageVersion), "-v, --version", ACTION_TEXT.version)
 	.helpOption("-h, --help", ACTION_TEXT.help)
 	.helpCommand("help [command]", ACTION_TEXT.helpCmd)
-	.option("-c, --cwd <dir>", "项目根目录", process.cwd())
-	.option("--config <file>", "指定配置文件路径")
-	.option("--no-color", "关闭彩色输出")
-	.option("-q, --quiet", ACTION_TEXT.quiet);
+	.option("-c, --config <file>", ACTION_TEXT.config)
+	.option("-p, --plain", ACTION_TEXT.plain)
+	.option("-q, --quiet", ACTION_TEXT.quiet)
+	.option("-r, --root <dir>", ACTION_TEXT.root, process.cwd());
 
 function getOptions(): CliOptions {
 	const options: CliOptions = program.opts();
-	if (options.color === false) {
+	if (options.plain) {
 		Chalk.level = 0;
 	}
 	return options;
@@ -89,7 +89,7 @@ program
 
 program
 	.command("lint")
-	.description("运行所有启用的校验器")
+	.description(ACTION_TEXT.lint)
 	.argument("[files...]")
 	.action((files: string[]) => {
 		void Run(files, getOptions());
@@ -98,7 +98,7 @@ program
 for (const name of LINTER_COMMANDS) {
 	program
 		.command(name)
-		.description(`只运行 ${LINTER_TEXT[name]} 校验`)
+		.description(ACTION_TEXT.linter(LINTER_TEXT[name]))
 		.argument("[files...]")
 		.action((files: string[]) => {
 			void Run(files, getOptions(), [name]);
@@ -110,7 +110,7 @@ program
 	.alias("i")
 	.description(ACTION_TEXT.init)
 	.action(() => {
-		Init(getOptions().cwd);
+		Init(getOptions().root);
 	});
 
 program.parse(argv);

@@ -5,11 +5,16 @@ const { blueBright, greenBright, redBright, yellowBright } = Chalk;
 const { tick, warning } = Figures;
 
 const ACTION_TEXT = {
-	help: yellowBright("使用信息"),
-	helpCmd: yellowBright("命令使用信息"),
-	init: blueBright("生成配置"),
-	quiet: blueBright("简洁模式"),
-	version: blueBright("版本信息")
+	config: blueBright("指定配置文件路径，默认从当前目录逐级向上查找"),
+	help: yellowBright("查看帮助"),
+	helpCmd: yellowBright("查看命令帮助"),
+	init: blueBright("生成 codelint.config.ts"),
+	lint: blueBright("运行所有启用的校验器"),
+	plain: blueBright("关闭彩色输出"),
+	quiet: blueBright("只输出汇总，不输出逐条问题"),
+	root: blueBright("指定项目根目录，默认当前目录"),
+	version: blueBright("查看版本号"),
+	linter: (name: string): string => blueBright(`只运行 ${name}`)
 };
 
 const CMD_TEXT = {
