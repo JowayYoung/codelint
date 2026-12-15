@@ -32,9 +32,11 @@ describe("formatJson", () => {
 		expect(result.content).toBe("{\n\t\"a\": {},\n\t\"b\": []\n}");
 	});
 
-	it("保留原文件末尾是否有换行", () => {
+	it("格式化后去掉文件末尾换行", () => {
 		const withNewline = formatJson("{\"a\":1}\n");
-		expect(withNewline.content).toBe("{\n\t\"a\": 1\n}\n");
+		expect(withNewline.content).toBe("{\n\t\"a\": 1\n}");
+		const withBlankLine = formatJson("{\"a\":1}\n\n");
+		expect(withBlankLine.content).toBe("{\n\t\"a\": 1\n}");
 		const withoutNewline = formatJson("{\"a\":1}");
 		expect(withoutNewline.content).toBe("{\n\t\"a\": 1\n}");
 	});

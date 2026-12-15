@@ -103,8 +103,8 @@ export function formatJson(text: string): JsonFormatResult {
 		};
 	}
 	return {
-		// 保留原文件末尾是否有换行，避免和编辑器的 insert_final_newline 设置打架
-		content: text.endsWith("\n") ? `${serializeNode(root, text, 0)}\n` : serializeNode(root, text, 0),
+		// 格式化后不留末尾换行，文件以最后一个字符结尾
+		content: serializeNode(root, text, 0),
 		errors: [],
 		hasComment: hasJsonComment(text)
 	};

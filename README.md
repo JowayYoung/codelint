@@ -136,9 +136,9 @@ export default {
 | --- | --- |
 | **ESLint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序等 |
 | **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行 |
-| **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047 |
-| **JSONlint** | 字段按字母升序排列、tab 缩进、对象与数组一律展开 |
-| **YAMLlint** | 字段按字母升序排列、两个空格缩进、引号风格规范化 |
+| **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；格式化时去掉文件末尾空行 |
+| **JSONlint** | 字段按字母升序排列、tab 缩进、对象与数组一律展开；格式化时去掉文件末尾换行 |
+| **YAMLlint** | 字段按字母升序排列、两个空格缩进、引号风格规范化；格式化时去掉文件末尾换行 |
 
 ### JSON 与 YAML 的格式化规则
 
@@ -150,6 +150,7 @@ export default {
 - 数字保留原始写法，不会丢失精度
 - 含注释的 JSON 文件只做语法校验，不做格式化（避免删掉注释）
 - `package.json` 与各类 lockfile 默认排除
+- 格式化后去掉文件末尾换行，文件以最后一个字符结尾
 
 **YAML**：
 
@@ -157,6 +158,7 @@ export default {
 - 缩进使用 **两个空格**
 - 引号风格由 Prettier 统一规范化
 - 锚点、别名、块标量、多文档都会完整保留
+- 格式化后去掉文件末尾换行，文件以最后一个字符结尾
 
 ## 程序化调用
 

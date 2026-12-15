@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -114,15 +114,29 @@ describe("lintMarkdownlint", () => {
 		expect(result.problems.some(problem => problem.rule === "MD009")).toBe(true);
 	});
 
-	it("修复模式会去掉行尾空格", async() => {
+	it("检查出文件末尾空行", async() => {
 		const dir = createFixture({
-			"a.md": "# 标题\n\n正文   \n"
+			"a.md": "# 标题\n\n正文\n"
 		});
 		const result = await lintMarkdownlint({
 			cwd: dir,
 			files: [join(dir, "a.md")],
+			fix: false
+		});
+		expect(result.problems.some(problem => problem.rule === "format")).toBe(true);
+	});
+
+	it("修复模式会去掉行尾空格与末尾空行", async() => {
+		const dir = createFixture({
+			"a.md": "# 标题\n\n正文   \n"
+		});
+		const file = join(dir, "a.md");
+		const result = await lintMarkdownlint({
+			cwd: dir,
+			files: [file],
 			fix: true
 		});
 		expect(result.fixedCount).toBe(1);
+		expect(readFileSync(file, "utf8")).toBe("# 标题\n\n正文");
 	});
 });

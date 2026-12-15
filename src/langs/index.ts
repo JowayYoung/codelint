@@ -44,6 +44,7 @@ const LINT_TEXT = {
 
 const PROBLEM_TEXT = {
 	formatJson: "字段未按字母升序排列，且缩进不是 tab",
+	formatMarkdown: "文件末尾不应留有空行",
 	formatYaml: "字段未按字母升序排列，且缩进不是 2 个空格",
 	syntax: "语法错误"
 };

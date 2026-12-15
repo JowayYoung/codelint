@@ -5,25 +5,25 @@ describe("formatYaml", () => {
 	it("字段按字母升序排列", async() => {
 		const result = await formatYaml("version: 1.0.0\nname: demo\n");
 		expect(result.errors).toEqual([]);
-		expect(result.content).toBe("name: demo\nversion: 1.0.0\n");
+		expect(result.content).toBe("name: demo\nversion: 1.0.0");
 	});
 
 	it("缩进使用两个空格", async() => {
 		const result = await formatYaml("scripts:\n    build: echo hi\n");
 		expect(result.errors).toEqual([]);
-		expect(result.content).toBe("scripts:\n  build: echo hi\n");
+		expect(result.content).toBe("scripts:\n  build: echo hi");
 	});
 
 	it("序列使用两个空格缩进且保持原有顺序", async() => {
 		const result = await formatYaml("list:\n    - b\n    - a\n");
 		expect(result.errors).toEqual([]);
-		expect(result.content).toBe("list:\n  - b\n  - a\n");
+		expect(result.content).toBe("list:\n  - b\n  - a");
 	});
 
 	it("规范化引号风格", async() => {
 		const result = await formatYaml("name: 'demo'\n");
 		expect(result.errors).toEqual([]);
-		expect(result.content).toBe("name: \"demo\"\n");
+		expect(result.content).toBe("name: \"demo\"");
 	});
 
 	it("语法错误能定位到行列", async() => {
@@ -53,9 +53,11 @@ describe("formatYaml", () => {
 		expect(result.content).toContain("b: 2");
 	});
 
-	it("保留原文件末尾是否有换行", async() => {
+	it("格式化后去掉文件末尾换行", async() => {
 		const withNewline = await formatYaml("a: 1\n");
-		expect(withNewline.content).toBe("a: 1\n");
+		expect(withNewline.content).toBe("a: 1");
+		const withBlankLine = await formatYaml("a: 1\n\n");
+		expect(withBlankLine.content).toBe("a: 1");
 		const withoutNewline = await formatYaml("a: 1");
 		expect(withoutNewline.content).toBe("a: 1");
 	});

@@ -42,7 +42,7 @@ describe("lintJsonlint", () => {
 		});
 		expect(result.fixedCount).toBe(1);
 		expect(result.problems).toEqual([]);
-		expect(readFileSync(file, "utf8")).toBe("{\n\t\"name\": \"demo\",\n\t\"version\": \"1.0.0\"\n}\n");
+		expect(readFileSync(file, "utf8")).toBe("{\n\t\"name\": \"demo\",\n\t\"version\": \"1.0.0\"\n}");
 	});
 
 	it("含注释的文件只做语法校验不会被修改", () => {
@@ -105,7 +105,7 @@ describe("lintYamllint", () => {
 		});
 		expect(result.fixedCount).toBe(1);
 		expect(result.problems).toEqual([]);
-		expect(readFileSync(file, "utf8")).toBe("scripts:\n  build: echo hi\nversion: 1.0.0\n");
+		expect(readFileSync(file, "utf8")).toBe("scripts:\n  build: echo hi\nversion: 1.0.0");
 	});
 
 	it("语法错误会被报出且不会被修改", async() => {

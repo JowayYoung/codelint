@@ -98,7 +98,7 @@ export async function formatYaml(text: string): Promise<YamlFormatResult> {
 	}
 	const middle = docs.map(doc => doc.toString(YAML_OPTIONS)).join("---\n");
 	const formatted = await format(middle, PRETTIER_OPTIONS);
-	// Prettier 总是补一个末尾换行，这里保留原文件末尾是否有换行，避免和编辑器的 insert_final_newline 设置打架
-	const content = text.endsWith("\n") ? formatted : formatted.replace(/\n$/, "");
+	// Prettier 总是补一个末尾换行，格式化后不留末尾换行，文件以最后一个字符结尾
+	const content = formatted.replace(/[\r\n]+$/, "");
 	return { content, errors, warnings };
 }
