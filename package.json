@@ -50,9 +50,8 @@
 		"commit": "git add -A . && git-cz",
 		"dev": "tsup --watch",
 		"link": "npm i -g .",
-		"lint": "npm run build && node dist/index.js",
-		"lint:fix": "npm run build && node dist/index.js --fix",
-		"prepare": "node scripts/prepare.ts",
+		"lint": "tsup && node dist/index.js && npm run check",
+		"prepare": "node build/prepare.ts",
 		"publish:dry": "npm publish --dry-run",
 		"purge": "rm -rf dist node_modules package-lock.json",
 		"test": "vitest run"
@@ -122,7 +121,7 @@
 		"npm": ">=11.12.1"
 	},
 	"files": [
-		"dist",
-		"scripts"
+		"build",
+		"dist"
 	]
 }

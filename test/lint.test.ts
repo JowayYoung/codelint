@@ -14,29 +14,14 @@ function createFixture(files: Record<string, string>): string {
 }
 
 describe("lintJsonlint", () => {
-	it("检查出字段未排序与缩进错误", () => {
+	it("自动修复会重排字段并改用 tab 缩进", () => {
 		const dir = createFixture({
 			"a.json": "{\"name\":\"demo\",\"version\":\"1.0.0\"}\n"
 		});
 		const file = join(dir, "a.json");
 		const result = lintJsonlint({
 			cwd: dir,
-			files: [file],
-			fix: false
-		});
-		expect(result.errorCount).toBe(1);
-		expect(result.problems[0].rule).toBe("format");
-		expect(result.problems[0].fixable).toBe(true);
-	});
-	it("修复模式会重排字段并改用 tab 缩进", () => {
-		const dir = createFixture({
-			"a.json": "{\"name\":\"demo\",\"version\":\"1.0.0\"}\n"
-		});
-		const file = join(dir, "a.json");
-		const result = lintJsonlint({
-			cwd: dir,
-			files: [file],
-			fix: true
+			files: [file]
 		});
 		expect(result.fixedCount).toBe(1);
 		expect(result.problems).toEqual([]);
@@ -50,8 +35,7 @@ describe("lintJsonlint", () => {
 		const file = join(dir, "a.json");
 		const result = lintJsonlint({
 			cwd: dir,
-			files: [file],
-			fix: true
+			files: [file]
 		});
 		expect(result.problems).toEqual([]);
 		expect(result.fixedCount).toBe(0);
@@ -65,8 +49,7 @@ describe("lintJsonlint", () => {
 		const file = join(dir, "a.json");
 		const result = lintJsonlint({
 			cwd: dir,
-			files: [file],
-			fix: true
+			files: [file]
 		});
 		expect(result.errorCount).toBeGreaterThan(0);
 		expect(result.problems[0].rule).toBe("syntax");
@@ -75,28 +58,14 @@ describe("lintJsonlint", () => {
 });
 
 describe("lintYamllint", () => {
-	it("检查出字段未排序与缩进错误", async() => {
-		const dir = createFixture({
-			"a.yaml": "version: 1.0.0\nname: demo\n"
-		});
-		const file = join(dir, "a.yaml");
-		const result = await lintYamllint({
-			cwd: dir,
-			files: [file],
-			fix: false
-		});
-		expect(result.errorCount).toBe(1);
-		expect(result.problems[0].rule).toBe("format");
-	});
-	it("修复模式会重排字段并改用两个空格缩进", async() => {
+	it("自动修复会重排字段并改用两个空格缩进", async() => {
 		const dir = createFixture({
 			"a.yaml": "version: 1.0.0\nscripts:\n    build: echo hi\n"
 		});
 		const file = join(dir, "a.yaml");
 		const result = await lintYamllint({
 			cwd: dir,
-			files: [file],
-			fix: true
+			files: [file]
 		});
 		expect(result.fixedCount).toBe(1);
 		expect(result.problems).toEqual([]);
@@ -110,8 +79,7 @@ describe("lintYamllint", () => {
 		const file = join(dir, "a.yaml");
 		const result = await lintYamllint({
 			cwd: dir,
-			files: [file],
-			fix: true
+			files: [file]
 		});
 		expect(result.errorCount).toBeGreaterThan(0);
 		expect(result.problems[0].rule).toBe("syntax");

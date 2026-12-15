@@ -19,7 +19,6 @@ interface CliOptions {
 	color?: boolean
 	config?: string
 	cwd: string
-	fix?: boolean
 	quiet?: boolean
 }
 
@@ -40,7 +39,6 @@ async function Run(files: string[], options: CliOptions, linters?: LinterName[])
 			configPath: options.config,
 			cwd,
 			files,
-			fix: options.fix,
 			linters
 		});
 		if (!options.quiet) {
@@ -70,7 +68,6 @@ program
 	.version(CMD_TEXT.version(packageVersion), "-v, --version", ACTION_TEXT.version)
 	.helpOption("-h, --help", ACTION_TEXT.help)
 	.helpCommand("help [command]", ACTION_TEXT.helpCmd)
-	.option("-f, --fix", ACTION_TEXT.fix)
 	.option("-c, --cwd <dir>", "项目根目录", process.cwd())
 	.option("--config <file>", "指定配置文件路径")
 	.option("--no-color", "关闭彩色输出")

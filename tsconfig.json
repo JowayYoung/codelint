@@ -45,7 +45,7 @@
 		"node_modules"
 	],
 	"include": [
-		"scripts",
+		"build",
 		"src",
 		"test",
 		"codelint.config.ts",

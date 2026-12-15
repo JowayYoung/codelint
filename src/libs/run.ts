@@ -21,7 +21,6 @@ const LINTER_RUNNERS: Record<LinterName, (context: LintContext) => LintResult | 
 function emptyResult(): LintResult {
 	return {
 		errorCount: 0,
-		fixed: false,
 		fixedCount: 0,
 		problems: [],
 		warningCount: 0
@@ -50,8 +49,7 @@ async function runLinters(options: RunCodelintOptions = {}): Promise<LinterRepor
 		}
 		const result = await LINTER_RUNNERS[name]({
 			cwd,
-			files,
-			fix: Boolean(options.fix)
+			files
 		});
 		reports.push({ name, result });
 	}

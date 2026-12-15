@@ -35,12 +35,10 @@ interface LintProblem {
 interface LintContext {
 	cwd: string
 	files: string[]
-	fix: boolean
 }
 
 interface LintResult {
 	errorCount: number
-	fixed: boolean
 	fixedCount: number
 	problems: LintProblem[]
 	warningCount: number
@@ -50,7 +48,6 @@ interface RunCodelintOptions {
 	configPath?: string
 	cwd?: string
 	files?: string[]
-	fix?: boolean
 	linters?: LinterName[]
 }
 

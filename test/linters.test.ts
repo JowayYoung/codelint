@@ -25,43 +25,51 @@ const TSCONFIG = JSON.stringify({
 });
 
 describe("lintEslint", () => {
-	it("检查出 ts 文件的格式问题", async() => {
+	it("自动修复 ts 文件的格式问题", async() => {
 		const dir = createFixture({
 			"a.ts": "const msg = \"demo\"\n"
 		});
+		const file = join(dir, "a.ts");
 		const result = await lintEslint({
 			cwd: dir,
-			files: [join(dir, "a.ts")],
-			fix: false
+			files: [file]
 		});
-		expect(result.errorCount).toBeGreaterThan(0);
-		expect(result.problems.some(problem => problem.rule === "@stylistic/semi")).toBe(true);
+		expect(result.fixedCount).toBe(1);
+		expect(readFileSync(file, "utf8")).toBe("const msg = \"demo\";");
+	});
+	it("修复后仍会报出无法自动修复的问题", async() => {
+		const dir = createFixture({
+			"a.ts": "const unused = 1;\n"
+		});
+		const result = await lintEslint({
+			cwd: dir,
+			files: [join(dir, "a.ts")]
+		});
+		expect(result.problems.some(problem => problem.rule === "@typescript-eslint/no-unused-vars")).toBe(true);
 	});
 	it("项目存在 tsconfig 时仍能检查 html 文件", async() => {
 		const dir = createFixture({
-			"a.html": "<!DOCTYPE html>\n<html>\n<head><title>x</title></head>\n<body><script>\nvar x = 1\n</script></body>\n</html>\n",
+			"a.html": "<!DOCTYPE html>\n<html>\n<head><title>x</title></head>\n<body><script>\ndebugger;\n</script></body>\n</html>\n",
 			"tsconfig.json": TSCONFIG
 		});
 		const result = await lintEslint({
 			cwd: dir,
-			files: [join(dir, "a.html")],
-			fix: false
+			files: [join(dir, "a.html")]
 		});
 		expect(result.problems.some(problem => problem.message.includes("Parsing error"))).toBe(false);
-		expect(result.problems.some(problem => problem.rule === "no-var")).toBe(true);
+		expect(result.problems.some(problem => problem.rule === "no-debugger")).toBe(true);
 	});
 	it("项目存在 tsconfig 时仍能检查 vue 文件", async() => {
 		const dir = createFixture({
-			"a.vue": "<template>\n\t<div>{{ msg }}</div>\n</template>\n\n<script setup lang=\"ts\">\nconst msg = \"hi\"\n</script>\n",
+			"a.vue": "<template>\n\t<div>{{ msg }}</div>\n</template>\n\n<script setup lang=\"ts\">\ndebugger;\n</script>\n",
 			"tsconfig.json": TSCONFIG
 		});
 		const result = await lintEslint({
 			cwd: dir,
-			files: [join(dir, "a.vue")],
-			fix: false
+			files: [join(dir, "a.vue")]
 		});
 		expect(result.problems.some(problem => problem.message.includes("Parsing error"))).toBe(false);
-		expect(result.problems.some(problem => problem.rule === "@stylistic/semi")).toBe(true);
+		expect(result.problems.some(problem => problem.rule === "no-debugger")).toBe(true);
 	});
 	it("内置格式化规则会排序 import 并移除注释与函数体内空行", async() => {
 		const source = [
@@ -80,8 +88,7 @@ describe("lintEslint", () => {
 		const file = join(dir, "a.ts");
 		await lintEslint({
 			cwd: dir,
-			files: [file],
-			fix: true
+			files: [file]
 		});
 		expect(readFileSync(file, "utf8")).toBe([
 			"import { a } from \"./a\";",
@@ -95,67 +102,63 @@ describe("lintEslint", () => {
 });
 
 describe("lintStylelint", () => {
-	it("检查出 css 文件的格式问题", async() => {
-		const dir = createFixture({
-			"a.css": ".a {\n  color: #FFFFFF;\n}\n"
-		});
-		const result = await lintStylelint({
-			cwd: dir,
-			files: [join(dir, "a.css")],
-			fix: false
-		});
-		expect(result.errorCount).toBeGreaterThan(0);
-		expect(result.problems.some(problem => problem.rule === "color-hex-length")).toBe(true);
-	});
-	it("修复模式会改写 css 文件", async() => {
+	it("自动修复 css 文件的格式问题", async() => {
 		const dir = createFixture({
 			"a.css": ".a {\n  color: #FFFFFF;\n}\n"
 		});
 		const file = join(dir, "a.css");
 		const result = await lintStylelint({
 			cwd: dir,
-			files: [file],
-			fix: true
+			files: [file]
 		});
 		expect(result.fixedCount).toBe(1);
+		expect(readFileSync(file, "utf8")).toBe(".a {\n\tcolor: #fff;\n}\n");
+	});
+	it("修复后仍会报出无法自动修复的问题", async() => {
+		const dir = createFixture({
+			"a.css": ".a {\n\tcolor: #ggg;\n}\n"
+		});
+		const result = await lintStylelint({
+			cwd: dir,
+			files: [join(dir, "a.css")]
+		});
+		expect(result.problems.some(problem => problem.rule === "color-no-invalid-hex")).toBe(true);
 	});
 });
 
 describe("lintMarkdownlint", () => {
-	it("检查出 markdown 文件的问题", async() => {
-		const dir = createFixture({
-			"a.md": "# 标题\n\n正文   \n"
-		});
-		const result = await lintMarkdownlint({
-			cwd: dir,
-			files: [join(dir, "a.md")],
-			fix: false
-		});
-		expect(result.errorCount).toBeGreaterThan(0);
-		expect(result.problems.some(problem => problem.rule === "MD009")).toBe(true);
-	});
-	it("检查出文件末尾空行", async() => {
-		const dir = createFixture({
-			"a.md": "# 标题\n\n正文\n"
-		});
-		const result = await lintMarkdownlint({
-			cwd: dir,
-			files: [join(dir, "a.md")],
-			fix: false
-		});
-		expect(result.problems.some(problem => problem.rule === "format")).toBe(true);
-	});
-	it("修复模式会去掉行尾空格与末尾空行", async() => {
+	it("自动修复 markdown 文件的行尾空格与末尾空行", async() => {
 		const dir = createFixture({
 			"a.md": "# 标题\n\n正文   \n"
 		});
 		const file = join(dir, "a.md");
 		const result = await lintMarkdownlint({
 			cwd: dir,
-			files: [file],
-			fix: true
+			files: [file]
 		});
 		expect(result.fixedCount).toBe(1);
 		expect(readFileSync(file, "utf8")).toBe("# 标题\n\n正文");
+	});
+	it("修复后仍会报出无法自动修复的问题", async() => {
+		const dir = createFixture({
+			"a.md": "# 标题\n\n```\n代码\n```"
+		});
+		const result = await lintMarkdownlint({
+			cwd: dir,
+			files: [join(dir, "a.md")]
+		});
+		expect(result.problems.some(problem => problem.rule === "MD040")).toBe(true);
+	});
+	it("修复一个文件不会丢失其他文件的问题", async() => {
+		const dir = createFixture({
+			"a.md": "# 标题\n\n正文   \n",
+			"b.md": "# 标题\n\n```\n代码\n```"
+		});
+		const result = await lintMarkdownlint({
+			cwd: dir,
+			files: [join(dir, "a.md"), join(dir, "b.md")]
+		});
+		expect(result.fixedCount).toBe(1);
+		expect(result.problems.some(problem => problem.rule === "MD040")).toBe(true);
 	});
 });

@@ -8,7 +8,7 @@ export async function lintStylelint(context: LintContext): Promise<LintResult> {
 		config: stylelintConfig,
 		cwd: context.cwd,
 		files: context.files,
-		fix: context.fix
+		fix: true
 	});
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
@@ -51,7 +51,6 @@ export async function lintStylelint(context: LintContext): Promise<LintResult> {
 	const errorCount = problems.filter(problem => problem.severity === "error").length;
 	return {
 		errorCount,
-		fixed: fixedCount > 0,
 		fixedCount,
 		problems,
 		warningCount: problems.length - errorCount

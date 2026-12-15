@@ -3,7 +3,6 @@ import { lint } from "markdownlint/promise";
 
 import type { LintContext, LintProblem, LintResult } from "../core";
 import { markdownlintConfig } from "../configs";
-import { PROBLEM_TEXT } from "../langs";
 import { readTextFile, writeTextFile } from "../utils";
 
 function trimEndNewlines(text: string): string {
@@ -15,46 +14,31 @@ export async function lintMarkdownlint(context: LintContext): Promise<LintResult
 	for (const file of context.files) {
 		contents[file] = readTextFile(file);
 	}
-	let results = await lint({
+	const results = await lint({
 		config: markdownlintConfig,
 		handleRuleFailures: true,
 		strings: contents
 	});
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
-	if (context.fix) {
-		const fixedContents: Record<string, string> = {};
-		for (const [file, errors] of Object.entries(results)) {
-			const fixed = trimEndNewlines(applyFixes(contents[file], errors));
-			if (fixed !== contents[file]) {
-				writeTextFile(file, fixed);
-				fixedContents[file] = fixed;
-				fixedCount++;
-			}
-		}
-		if (fixedCount > 0) {
-			results = await lint({
-				config: markdownlintConfig,
-				handleRuleFailures: true,
-				strings: fixedContents
-			});
-		}
-	} else {
-		for (const [file, text] of Object.entries(contents)) {
-			if (trimEndNewlines(text) !== text) {
-				problems.push({
-					column: 1,
-					filePath: file,
-					fixable: true,
-					line: 1,
-					message: PROBLEM_TEXT.formatMarkdown,
-					rule: "format",
-					severity: "error"
-				});
-			}
-		}
-	}
+	const fixedContents: Record<string, string> = {};
 	for (const [file, errors] of Object.entries(results)) {
+		const fixed = trimEndNewlines(applyFixes(contents[file], errors));
+		if (fixed === contents[file]) {
+			continue;
+		}
+		writeTextFile(file, fixed);
+		fixedContents[file] = fixed;
+		fixedCount++;
+	}
+	const rechecked = fixedCount > 0
+		? await lint({
+			config: markdownlintConfig,
+			handleRuleFailures: true,
+			strings: fixedContents
+		})
+		: {};
+	for (const [file, errors] of Object.entries({ ...results, ...rechecked })) {
 		for (const error of errors) {
 			problems.push({
 				column: error.errorRange?.[0] ?? 1,
@@ -70,7 +54,6 @@ export async function lintMarkdownlint(context: LintContext): Promise<LintResult
 	const errorCount = problems.filter(problem => problem.severity === "error").length;
 	return {
 		errorCount,
-		fixed: fixedCount > 0,
 		fixedCount,
 		problems,
 		warningCount: problems.length - errorCount

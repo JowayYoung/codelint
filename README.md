@@ -9,7 +9,7 @@
 - **只装一个包**：Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Prettier 及其全部插件预设都是 `easy-codelint` 的依赖，用户不需要再单独安装
 - **一个配置文件**：根目录放一个 `codelint.config.ts`，每个工具只有 `enable` 与 `ignores` 两个参数
 - **规则强制内置**：Eslint、Stylelint、Prettier 的规则与格式化配置都写死在包里，用户改不了，也不读取用户目录下的任何 Eslint / Stylelint / Prettier 配置
-- **自带格式化**：JSON 与 YAML 既是检查器也是格式化器，支持 `--fix` 自动回写
+- **自带格式化**：JSON 与 YAML 既是检查器也是格式化器，校验时自动修复可修复的问题并回写
 - **统一输出**：五个工具的输出风格一致，退出码统一，方便接入 CI
 
 ## 安装
@@ -58,11 +58,8 @@ export default {
 ### 2. 执行校验
 
 ```bash
-# 运行所有启用的校验器
+# 运行所有启用的校验器，并自动修复可修复的问题
 npx codelint
-
-# 自动修复可修复的问题
-npx codelint --fix
 
 # 只跑单个工具
 npx codelint eslint
@@ -91,7 +88,6 @@ npx codelint src/main.ts
 
 | 选项 | 说明 |
 | --- | --- |
-| `-f, --fix` | 自动修复可修复的问题并回写 |
 | `-c, --cwd <dir>` | 指定项目根目录，默认当前目录 |
 | `--config <file>` | 指定配置文件路径，默认从当前目录逐级向上查找 |
 | `--no-color` | 关闭彩色输出 |
@@ -178,8 +174,7 @@ export default {
 import { runCodelint } from "easy-codelint";
 
 const result = await runCodelint({
-	cwd: process.cwd(),
-	fix: false
+	cwd: process.cwd()
 });
 
 console.log(result.errorCount, result.warningCount);
@@ -205,8 +200,7 @@ import { eslintConfig, markdownlintConfig, stylelintConfig } from "easy-codelint
 npm install          # 安装依赖
 npm run check        # 类型检查
 npm run build        # 打包
-npm run lint         # 用本工具校验本仓库
-npm run lint:fix     # 自动修复
+npm run lint         # 用本工具校验并自动修复本仓库
 npm test             # 单元测试
 npm run link         # 全局安装本工具
 npm run publish:dry  # 试发布

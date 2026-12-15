@@ -1,5 +1,4 @@
 import type { LintContext, LintProblem, LintResult } from "../core";
-import { PROBLEM_TEXT } from "../langs";
 import { formatYaml, readTextFile, writeTextFile } from "../utils";
 
 export async function lintYamllint(context: LintContext): Promise<LintResult> {
@@ -31,25 +30,12 @@ export async function lintYamllint(context: LintContext): Promise<LintResult> {
 		if (result.errors.length > 0 || result.content === text) {
 			continue;
 		}
-		if (context.fix) {
-			writeTextFile(file, result.content);
-			fixedCount++;
-			continue;
-		}
-		problems.push({
-			column: 1,
-			filePath: file,
-			fixable: true,
-			line: 1,
-			message: PROBLEM_TEXT.formatYaml,
-			rule: "format",
-			severity: "error"
-		});
+		writeTextFile(file, result.content);
+		fixedCount++;
 	}
 	const errorCount = problems.filter(problem => problem.severity === "error").length;
 	return {
 		errorCount,
-		fixed: fixedCount > 0,
 		fixedCount,
 		problems,
 		warningCount: problems.length - errorCount

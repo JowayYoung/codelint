@@ -68,14 +68,12 @@ function buildConfig(cwd: string, files: string[]): Linter.Config[] {
 export async function lintEslint(context: LintContext): Promise<LintResult> {
 	const eslint = new Eslint({
 		cwd: context.cwd,
-		fix: context.fix,
+		fix: true,
 		overrideConfig: buildConfig(context.cwd, context.files),
 		overrideConfigFile: true
 	});
 	const results = await eslint.lintFiles(context.files);
-	if (context.fix) {
-		await Eslint.outputFixes(results);
-	}
+	await Eslint.outputFixes(results);
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
 	for (const result of results) {
@@ -97,7 +95,6 @@ export async function lintEslint(context: LintContext): Promise<LintResult> {
 	const errorCount = problems.filter(problem => problem.severity === "error").length;
 	return {
 		errorCount,
-		fixed: fixedCount > 0,
 		fixedCount,
 		problems,
 		warningCount: problems.length - errorCount
