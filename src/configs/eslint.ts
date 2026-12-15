@@ -331,6 +331,7 @@ const eslintConfig = defineConfig({
 	files: ["**/*.vue"],
 	languageOptions: {
 		parserOptions: {
+			extraFileExtensions: [".vue"],
 			parser: Tslint.parser
 		}
 	},

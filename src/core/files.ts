@@ -77,7 +77,9 @@ export async function findFiles(options: FindFilesOptions): Promise<string[]> {
 			outsideFiles.push(absolute);
 			continue;
 		}
-		const normalized = relativePath.split(sep).join("/");
+		// 目标就是 cwd 本身时 relative 为空串，拼出的模式会变成 "/**/*"
+		// 那是一个绝对路径模式，会扫全盘导致内存爆掉，这里统一用 "." 表示
+		const normalized = (relativePath || ".").split(sep).join("/");
 		searchPatterns.push(statSync(absolute).isDirectory() ? `${normalized}/**/*` : normalized);
 	}
 

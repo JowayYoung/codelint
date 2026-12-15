@@ -7,7 +7,7 @@ import eslintConfig from "../configs/eslint";
 import { findTsConfig, getTsConfigFiles } from "../utils/tsconfig";
 
 // typescript-eslint 的解析器会接管所有 js 与 ts 文件，这些文件都需要能被工程收录
-const PARSED_EXTENSIONS = [".cjs", ".cts", ".js", ".jsx", ".mjs", ".mts", ".ts", ".tsx"];
+const PARSED_EXTENSIONS = [".cjs", ".cts", ".html", ".js", ".jsx", ".mjs", ".mts", ".ts", ".tsx", ".vue"];
 
 // 判断文件是否由 typescript-eslint 解析
 function isParsedFile(filePath: string): boolean {
