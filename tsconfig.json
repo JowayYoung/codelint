@@ -1,0 +1,58 @@
+{
+	"compilerOptions": {
+		"allowImportingTsExtensions": true,
+		"allowJs": true,
+		"allowSyntheticDefaultImports": true,
+		"esModuleInterop": true,
+		"experimentalDecorators": true,
+		"forceConsistentCasingInFileNames": true,
+		"ignoreDeprecations": "6.0",
+		"jsx": "preserve",
+		"lib": [
+			"DOM",
+			"DOM.Iterable",
+			"ES2015",
+			"ES2016",
+			"ES2017",
+			"ES2018",
+			"ES2019",
+			"ES2020",
+			"ES2021",
+			"ES2022",
+			"ES2023",
+			"ES2024",
+			"ES2025",
+			"ESNext"
+		],
+		"module": "preserve",
+		"moduleResolution": "bundler",
+		"noEmit": true,
+		"noEmitOnError": true,
+		"outDir": "dist",
+		"removeComments": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"sourceMap": false,
+		"strict": true,
+		"target": "es6",
+		"types": [
+			"node"
+		]
+	},
+	"exclude": [
+		"node_modules",
+		"dist"
+	],
+	"include": [
+		"scripts",
+		"src",
+		"test",
+		"codelint.config.ts",
+		"commitlint.config.ts",
+		"czrc.cjs",
+		"eslint.config.ts",
+		"stylelint.config.ts",
+		"tsup.config.ts",
+		"vitest.config.ts"
+	]
+}

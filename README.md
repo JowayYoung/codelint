@@ -1,0 +1,210 @@
+# easy-codelint
+
+一个整合 **ESLint**、**Stylelint**、**Markdownlint**、**JSONlint**、**YAMLlint** 的一站式前端代码校验工具。
+
+只需要安装这一个包、写一个 `codelint.config.ts`，剩下的全部由本工具接管。
+
+## 特性
+
+- **只装一个包**：ESLint、Stylelint、Markdownlint 及其全部插件预设都是 `easy-codelint` 的依赖，用户不需要再单独安装
+- **一个配置文件**：根目录放一个 `codelint.config.ts`，每个工具只有 `enable` 与 `ignores` 两个参数
+- **规则强制内置**：ESLint 与 Stylelint 的规则集写死在包里，用户改不了，也不读取用户目录下的任何 ESLint / Stylelint 配置
+- **自带格式化**：JSON 与 YAML 既是检查器也是格式化器，支持 `--fix` 自动回写
+- **统一输出**：五个工具的输出风格一致，退出码统一，方便接入 CI
+
+## 安装
+
+```bash
+npm i -D easy-codelint
+```
+
+## 使用
+
+### 1. 生成配置
+
+```bash
+npx codelint init
+```
+
+会在当前目录生成 `codelint.config.ts`：
+
+```ts
+import type { CodelintConfig } from "easy-codelint";
+
+export default {
+	eslint: {
+		enable: true,
+		ignores: []
+	},
+	jsonlint: {
+		enable: true,
+		ignores: []
+	},
+	markdownlint: {
+		enable: true,
+		ignores: []
+	},
+	stylelint: {
+		enable: true,
+		ignores: []
+	},
+	yamllint: {
+		enable: true,
+		ignores: []
+	}
+} satisfies CodelintConfig;
+```
+
+### 2. 执行校验
+
+```bash
+# 运行所有启用的校验器
+npx codelint
+
+# 自动修复可修复的问题
+npx codelint --fix
+
+# 只跑单个工具
+npx codelint eslint
+npx codelint stylelint
+npx codelint markdownlint
+npx codelint jsonlint
+npx codelint yamllint
+
+# 只校验指定文件或目录
+npx codelint src
+npx codelint src/main.ts
+```
+
+### 命令与选项
+
+| 命令 | 说明 |
+| --- | --- |
+| `codelint` | 运行所有启用的校验器 |
+| `codelint lint` | 同上 |
+| `codelint eslint` | 只运行 ESLint |
+| `codelint stylelint` | 只运行 Stylelint |
+| `codelint markdownlint` | 只运行 Markdownlint |
+| `codelint jsonlint` | 只运行 JSONlint |
+| `codelint yamllint` | 只运行 Yamllint |
+| `codelint init` | 生成 `codelint.config.ts` |
+
+| 选项 | 说明 |
+| --- | --- |
+| `-f, --fix` | 自动修复可修复的问题并回写 |
+| `-c, --cwd <dir>` | 指定项目根目录，默认当前目录 |
+| `--config <file>` | 指定配置文件路径，默认从当前目录逐级向上查找 |
+| `--no-color` | 关闭彩色输出 |
+| `-q, --quiet` | 只输出汇总，不输出逐条问题 |
+| `-v, --version` | 查看版本号 |
+| `-h, --help` | 查看帮助 |
+
+退出码：`0` 表示通过，`1` 表示发现问题或配置错误。
+
+## 配置说明
+
+### 段落语义
+
+- **段落缺失** → 该工具不运行
+- **段落存在** → 默认运行，写 `enable: false` 才关闭
+- `ignores` → gitignore 风格的忽略规则，追加在内置忽略规则之后
+
+```ts
+export default {
+	eslint: {
+		enable: true,
+		ignores: ["**/legacy/**"]
+	},
+	stylelint: {
+		enable: false
+	}
+} satisfies CodelintConfig;
+```
+
+### 内置忽略规则
+
+以下目录永远不会被校验：`node_modules`、`dist`、`build`、`coverage`、`.git`、`.next`、`.turbo`。
+
+此外：
+
+- `jsonlint` 默认排除 `package.json`、`package-lock.json`、`composer.lock`、`*.min.json`
+- `yamllint` 默认排除 `pnpm-lock.yaml`、`bun.lock`
+
+## 各工具的检查内容
+
+| 工具 | 检查内容 |
+| --- | --- |
+| **ESLint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序等 |
+| **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行 |
+| **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047 |
+| **JSONlint** | 字段按字母升序排列、tab 缩进、对象与数组一律展开 |
+| **YAMLlint** | 字段按字母升序排列、两个空格缩进、引号风格规范化 |
+
+### JSON 与 YAML 的格式化规则
+
+**JSON**：
+
+- 字段按字母升序排列（使用码位顺序，整数字段名如 `1` `10` `2` 也按字典序）
+- 缩进使用 **tab**
+- 对象与数组一律展开，不做同行压缩
+- 数字保留原始写法，不会丢失精度
+- 含注释的 JSON 文件只做语法校验，不做格式化（避免删掉注释）
+- `package.json` 与各类 lockfile 默认排除
+
+**YAML**：
+
+- 字段按字母升序排列（**序列元素的顺序保持不变**）
+- 缩进使用 **两个空格**
+- 引号风格由 Prettier 统一规范化
+- 锚点、别名、块标量、多文档都会完整保留
+
+## 程序化调用
+
+```ts
+import { runCodelint } from "easy-codelint";
+
+const result = await runCodelint({
+	cwd: process.cwd(),
+	fix: false
+});
+
+console.log(result.errorCount, result.warningCount);
+```
+
+也可以单独取到内置的配置对象：
+
+```ts
+import { eslintConfig, markdownlintConfig, stylelintConfig } from "easy-codelint";
+```
+
+## 说明
+
+- **Node 版本**：需要 `>= 22.0.0`
+- **TypeScript 类型感知**：`eslint-config-love` 开启了类型感知规则。项目内存在 `tsconfig.json` 时，只有被其收录的文件会启用类型感知规则；其余文件与不存在 `tsconfig.json` 的项目会自动关闭类型感知规则，保证任何项目都能正常解析，不会出现满屏的解析错误
+- **`typescript` 版本**：`typescript-eslint@8` 的 peer 依赖要求 `typescript >= 4.8.4 < 6.1.0`，所以本项目锁的是 `typescript@6.0.3` 而不是最新的 7.x
+
+## 开发
+
+本项目使用 **npm** 管理依赖（单仓库，不需要 workspace），所有依赖版本精确锁定，不带 `^` 与 `~`。
+
+```bash
+npm install          # 安装依赖
+npm run check        # 类型检查
+npm run build        # 打包
+npm run lint         # 用本工具校验本仓库
+npm run lint:fix     # 自动修复
+npm test             # 单元测试
+npm run link         # 全局安装本工具
+npm run publish:dry  # 试发布
+```
+
+`.npmrc` 里有两个开关：
+
+- `legacy-peer-deps=true` —— `eslint-plugin-react` 与 `eslint-plugin-sort-properties` 的 peer 范围还没跟上 ESLint 10，npm 严格校验会直接报错，这里跳过 peer 冲突检查（依赖版本本身仍然是精确锁定的）
+- `save-exact=true` —— 新增依赖时默认写入精确版本，不带 `^`
+
+`package.json` 的 `allowScripts` 字段用于放行 `esbuild` 的 `postinstall`（tsup 依赖它），npm 11 默认会拦截依赖的安装脚本。
+
+## License
+
+[MIT](./LICENSE)

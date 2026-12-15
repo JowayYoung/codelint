@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { formatYaml } from "../src/utils/yaml";
+
+describe("formatYaml", () => {
+	it("字段按字母升序排列", async() => {
+		const result = await formatYaml("version: 1.0.0\nname: demo\n");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("name: demo\nversion: 1.0.0\n");
+	});
+
+	it("缩进使用两个空格", async() => {
+		const result = await formatYaml("scripts:\n    build: echo hi\n");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("scripts:\n  build: echo hi\n");
+	});
+
+	it("序列使用两个空格缩进且保持原有顺序", async() => {
+		const result = await formatYaml("list:\n    - b\n    - a\n");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("list:\n  - b\n  - a\n");
+	});
+
+	it("规范化引号风格", async() => {
+		const result = await formatYaml("name: 'demo'\n");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("name: \"demo\"\n");
+	});
+
+	it("语法错误能定位到行列", async() => {
+		const result = await formatYaml("name: demo\n  bad: [\n");
+		expect(result.errors.length).toBeGreaterThan(0);
+		expect(result.errors[0].line).toBeGreaterThan(0);
+	});
+
+	it("重复键会被报告为错误", async() => {
+		const result = await formatYaml("name: a\nname: b\n");
+		expect(result.errors.length).toBeGreaterThan(0);
+		expect(result.errors[0].line).toBe(2);
+	});
+
+	it("锚点与块标量不会丢失", async() => {
+		const source = "base: &base\n  a: 1\nchild:\n  <<: *base\n  b: 2\n";
+		const result = await formatYaml(source);
+		expect(result.errors).toEqual([]);
+		expect(result.content).toContain("&base");
+		expect(result.content).toContain("*base");
+	});
+
+	it("多文档会被完整保留", async() => {
+		const result = await formatYaml("a: 1\n---\nb: 2\n");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toContain("a: 1");
+		expect(result.content).toContain("b: 2");
+	});
+
+	it("保留原文件末尾是否有换行", async() => {
+		const withNewline = await formatYaml("a: 1\n");
+		expect(withNewline.content).toBe("a: 1\n");
+		const withoutNewline = await formatYaml("a: 1");
+		expect(withoutNewline.content).toBe("a: 1");
+	});
+});

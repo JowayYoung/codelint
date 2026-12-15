@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { findConfigFile, resolveCodelintConfig } from "../src/utils/config";
+import { getLinterIgnores, isLinterFile } from "../src/core/files";
+
+describe("resolveCodelintConfig", () => {
+	it("段落缺失时该工具禁用", () => {
+		const resolved = resolveCodelintConfig({});
+		expect(resolved.eslint.enable).toBe(false);
+		expect(resolved.jsonlint.enable).toBe(false);
+		expect(resolved.markdownlint.enable).toBe(false);
+		expect(resolved.stylelint.enable).toBe(false);
+		expect(resolved.yamllint.enable).toBe(false);
+	});
+
+	it("段落存在时默认启用", () => {
+		const resolved = resolveCodelintConfig({ jsonlint: {} });
+		expect(resolved.jsonlint.enable).toBe(true);
+		expect(resolved.jsonlint.ignores).toEqual([]);
+	});
+
+	it("enable 为 false 时禁用", () => {
+		const resolved = resolveCodelintConfig({ eslint: { enable: false } });
+		expect(resolved.eslint.enable).toBe(false);
+	});
+
+	it("保留用户配置的忽略规则", () => {
+		const resolved = resolveCodelintConfig({ stylelint: { ignores: ["**/legacy/**"] } });
+		expect(resolved.stylelint.enable).toBe(true);
+		expect(resolved.stylelint.ignores).toEqual(["**/legacy/**"]);
+	});
+});
+
+describe("findConfigFile", () => {
+	it("找不到配置文件时返回 null", () => {
+		expect(findConfigFile("/")).toBeNull();
+	});
+});
+
+describe("getLinterIgnores", () => {
+	it("内置忽略规则始终生效", () => {
+		const ignores = getLinterIgnores("eslint", ["**/legacy/**"]);
+		expect(ignores).toContain("node_modules");
+		expect(ignores).toContain("dist");
+		expect(ignores).toContain("**/legacy/**");
+	});
+
+	it("package.json 默认被 jsonlint 排除", () => {
+		expect(getLinterIgnores("jsonlint")).toContain("package.json");
+	});
+
+	it("锁文件默认被 yamllint 排除", () => {
+		expect(getLinterIgnores("yamllint")).toContain("pnpm-lock.yaml");
+	});
+});
+
+describe("isLinterFile", () => {
+	it("按扩展名判断文件归属", () => {
+		expect(isLinterFile("jsonlint", "/a/b.json")).toBe(true);
+		expect(isLinterFile("jsonlint", "/a/b.ts")).toBe(false);
+		expect(isLinterFile("yamllint", "/a/b.yml")).toBe(true);
+		expect(isLinterFile("markdownlint", "/a/b.md")).toBe(true);
+	});
+});
