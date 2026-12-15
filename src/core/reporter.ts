@@ -1,6 +1,7 @@
 import type { LintProblem, LintResult } from "./types";
 import { relative } from "node:path";
 import Chalk from "chalk";
+import { LINTER_TEXT } from "../langs";
 
 const { gray, greenBright, redBright, yellowBright } = Chalk;
 
@@ -24,7 +25,7 @@ function groupByFile(problems: LintProblem[], cwd: string): Map<string, LintProb
 	return groups;
 }
 
-// 格式化问题列表，风格对齐 ESLint
+// 格式化问题列表，风格对齐 Eslint
 export function formatProblems(problems: LintProblem[], cwd: string): string {
 	const groups = groupByFile(problems, cwd);
 	const lines: string[] = [];
@@ -44,14 +45,15 @@ export function formatProblems(problems: LintProblem[], cwd: string): string {
 
 // 打印单个工具的校验结果
 export function reportLinter(name: string, result: LintResult, cwd: string): void {
+	const title = LINTER_TEXT[name as keyof typeof LINTER_TEXT] ?? name;
 	if (result.problems.length === 0) {
-		console.log(greenBright(`✔ ${name} 通过`));
+		console.log(greenBright(`✔ ${title} 通过`));
 		return;
 	}
 	console.log("");
 	console.log(formatProblems(result.problems, cwd));
 	console.log("");
-	console.log(redBright(`✖ ${name} 发现 ${result.problems.length} 个问题`));
+	console.log(redBright(`✖ ${title} 发现 ${result.problems.length} 个问题`));
 }
 
 // 打印整体汇总

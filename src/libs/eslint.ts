@@ -1,8 +1,8 @@
 import type { LintContext, LintProblem, LintResult } from "../core/types";
 import type { Linter } from "eslint";
 import { relative, resolve, sep } from "node:path";
-import { ESLint } from "eslint";
-import Tslint from "typescript-eslint";
+import { ESLint as Eslint } from "eslint";
+import TypescriptEslint from "typescript-eslint";
 import eslintConfig from "../configs/eslint";
 import { findTsConfig, getTsConfigFiles } from "../utils/tsconfig";
 
@@ -14,7 +14,7 @@ function isParsedFile(filePath: string): boolean {
 	return PARSED_EXTENSIONS.some(extension => filePath.endsWith(extension));
 }
 
-// 组装最终生效的 ESLint 配置
+// 组装最终生效的 Eslint 配置
 function buildConfig(cwd: string, files: string[]): Linter.Config[] {
 	const base = {
 		languageOptions: {
@@ -29,7 +29,7 @@ function buildConfig(cwd: string, files: string[]): Linter.Config[] {
 	if (!tsConfigPath) {
 		return [
 			...eslintConfig,
-			Tslint.configs.disableTypeChecked,
+			TypescriptEslint.configs.disableTypeChecked,
 			base
 		];
 	}
@@ -64,15 +64,15 @@ function buildConfig(cwd: string, files: string[]): Linter.Config[] {
 				}
 			},
 			name: "codelint uncovered",
-			rules: Tslint.configs.disableTypeChecked.rules
+			rules: TypescriptEslint.configs.disableTypeChecked.rules
 		},
 		base
 	];
 }
 
-// ESLint 校验，规则集强制内置，不读取用户目录下的任何配置
+// Eslint 校验，规则集强制内置，不读取用户目录下的任何配置
 export async function lintEslint(context: LintContext): Promise<LintResult> {
-	const eslint = new ESLint({
+	const eslint = new Eslint({
 		cwd: context.cwd,
 		fix: context.fix,
 		overrideConfig: buildConfig(context.cwd, context.files),
@@ -80,7 +80,7 @@ export async function lintEslint(context: LintContext): Promise<LintResult> {
 	});
 	const results = await eslint.lintFiles(context.files);
 	if (context.fix) {
-		await ESLint.outputFixes(results);
+		await Eslint.outputFixes(results);
 	}
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;

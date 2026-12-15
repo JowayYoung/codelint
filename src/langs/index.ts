@@ -15,7 +15,7 @@ const ACTION_TEXT = {
 
 const CMD_TEXT = {
 	cmd: greenBright("codelint"),
-	desc: `Description:\n${redBright("easy-codelint")} 一个整合 ESLint、Stylelint、Markdownlint、JSONlint、YAMLlint 的一站式前端代码校验工具\n作者 ${yellowBright("JowayYoung")}\n邮箱 ${yellowBright("young.joway@outlook.com")}\n官网 ${yellowBright("https://yangzw.vip")}\n仓库 ${yellowBright("https://github.com/JowayYoung/easy-codelint")}`,
+	desc: `Description:\n${redBright("easy-codelint")} 一个整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Prettier 的一站式前端代码校验工具\n作者 ${yellowBright("JowayYoung")}\n邮箱 ${yellowBright("young.joway@outlook.com")}\n官网 ${yellowBright("https://yangzw.vip")}\n仓库 ${yellowBright("https://github.com/JowayYoung/easy-codelint")}`,
 	judgeNode: yellowBright(`${warning} ${blueBright("Node")}当前版本过低，请更新到${blueBright("v22.0.0")}以上`),
 	version: (ver = "1.0.0"): string => `${blueBright("easy-codelint")} ${ver} Produced by ${redBright("JowayYoung")}`
 };
@@ -31,6 +31,14 @@ const INIT_TEXT = {
 	doing: yellowBright("配置正在生成中......"),
 	done: `${greenBright(`${tick} 配置初始成功`)}\n\n请执行${greenBright("codelint")}开始校验代码`,
 	exists: yellowBright(`${warning} ${blueBright("codelint.config.ts")} 已存在，未覆盖`)
+};
+
+const LINTER_TEXT = {
+	eslint: "Eslint",
+	jsonlint: "Jsonlint",
+	markdownlint: "Markdownlint",
+	stylelint: "Stylelint",
+	yamllint: "Yamllint"
 };
 
 const LINT_TEXT = {
@@ -61,6 +69,7 @@ export {
 	CMD_TEXT,
 	CONFIG_TEXT,
 	INIT_TEXT,
+	LINTER_TEXT,
 	LINT_TEXT,
 	PROBLEM_TEXT,
 	SUMMARY_TEXT

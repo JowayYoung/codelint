@@ -2,7 +2,7 @@
 	"name": "easy-codelint",
 	"version": "1.0.0",
 	"license": "MIT",
-	"description": "一个整合 ESLint、Stylelint、Markdownlint、JSONlint、YAMLlint 的一站式前端代码校验工具",
+	"description": "一个整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Prettier 的一站式前端代码校验工具",
 	"keywords": [
 		"easy-codelint",
 		"codelint",

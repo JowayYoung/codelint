@@ -3,7 +3,7 @@ import { PROBLEM_TEXT } from "../langs";
 import { readTextFile, writeTextFile } from "../utils/fs";
 import { formatJson } from "../utils/json";
 
-// JSONlint 校验，字段字母升序 + tab 缩进，含注释的文件只做语法校验
+// Jsonlint 校验，字段字母升序 + tab 缩进，含注释的文件只做语法校验
 export function lintJsonlint(context: LintContext): LintResult {
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;

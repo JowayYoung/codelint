@@ -8,7 +8,7 @@ import Chalk from "chalk";
 import { Command } from "commander";
 import Semver from "semver";
 import { reportLinter, reportSummary } from "./core/reporter";
-import { ACTION_TEXT, CMD_TEXT, LINT_TEXT } from "./langs";
+import { ACTION_TEXT, CMD_TEXT, LINTER_TEXT, LINT_TEXT } from "./langs";
 import { Init, runLinters } from "./libs";
 
 const LINTER_COMMANDS: LinterName[] = ["eslint", "jsonlint", "markdownlint", "stylelint", "yamllint"];
@@ -101,7 +101,7 @@ program
 for (const name of LINTER_COMMANDS) {
 	program
 		.command(name)
-		.description(`只运行 ${name} 校验`)
+		.description(`只运行 ${LINTER_TEXT[name]} 校验`)
 		.argument("[files...]")
 		.action((files: string[]) => {
 			void Run(files, getOptions(), [name]);

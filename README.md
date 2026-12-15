@@ -1,14 +1,14 @@
 # easy-codelint
 
-一个整合 **ESLint**、**Stylelint**、**Markdownlint**、**JSONlint**、**YAMLlint** 的一站式前端代码校验工具。
+一个整合 **Eslint**、**Stylelint**、**Markdownlint**、**Jsonlint**、**Yamllint**、**Prettier** 的一站式前端代码校验工具。
 
 只需要安装这一个包、写一个 `codelint.config.ts`，剩下的全部由本工具接管。
 
 ## 特性
 
-- **只装一个包**：ESLint、Stylelint、Markdownlint 及其全部插件预设都是 `easy-codelint` 的依赖，用户不需要再单独安装
+- **只装一个包**：Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Prettier 及其全部插件预设都是 `easy-codelint` 的依赖，用户不需要再单独安装
 - **一个配置文件**：根目录放一个 `codelint.config.ts`，每个工具只有 `enable` 与 `ignores` 两个参数
-- **规则强制内置**：ESLint 与 Stylelint 的规则集写死在包里，用户改不了，也不读取用户目录下的任何 ESLint / Stylelint 配置
+- **规则强制内置**：Eslint、Stylelint、Prettier 的规则与格式化配置都写死在包里，用户改不了，也不读取用户目录下的任何 Eslint / Stylelint / Prettier 配置
 - **自带格式化**：JSON 与 YAML 既是检查器也是格式化器，支持 `--fix` 自动回写
 - **统一输出**：五个工具的输出风格一致，退出码统一，方便接入 CI
 
@@ -82,10 +82,10 @@ npx codelint src/main.ts
 | --- | --- |
 | `codelint` | 运行所有启用的校验器 |
 | `codelint lint` | 同上 |
-| `codelint eslint` | 只运行 ESLint |
+| `codelint eslint` | 只运行 Eslint |
 | `codelint stylelint` | 只运行 Stylelint |
 | `codelint markdownlint` | 只运行 Markdownlint |
-| `codelint jsonlint` | 只运行 JSONlint |
+| `codelint jsonlint` | 只运行 Jsonlint |
 | `codelint yamllint` | 只运行 Yamllint |
 | `codelint init` | 生成 `codelint.config.ts` |
 
@@ -134,11 +134,11 @@ export default {
 
 | 工具 | 检查内容 |
 | --- | --- |
-| **ESLint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序等 |
+| **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序等 |
 | **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行 |
 | **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；格式化时去掉文件末尾空行 |
-| **JSONlint** | 字段按字母升序排列、tab 缩进、对象与数组一律展开；格式化时去掉文件末尾换行 |
-| **YAMLlint** | 字段按字母升序排列、两个空格缩进、引号风格规范化；格式化时去掉文件末尾换行 |
+| **Jsonlint** | 字段按字母升序排列、tab 缩进、对象与数组一律展开；格式化时去掉文件末尾换行 |
+| **Yamllint** | 字段按字母升序排列、两个空格缩进、引号风格规范化；格式化时去掉文件末尾换行 |
 
 ### JSON 与 YAML 的格式化规则
 
@@ -202,7 +202,7 @@ npm run publish:dry  # 试发布
 
 `.npmrc` 里有两个开关：
 
-- `legacy-peer-deps=true` —— `eslint-plugin-react` 与 `eslint-plugin-sort-properties` 的 peer 范围还没跟上 ESLint 10，npm 严格校验会直接报错，这里跳过 peer 冲突检查（依赖版本本身仍然是精确锁定的）
+- `legacy-peer-deps=true` —— `eslint-plugin-react` 与 `eslint-plugin-sort-properties` 的 peer 范围还没跟上 Eslint 10，npm 严格校验会直接报错，这里跳过 peer 冲突检查（依赖版本本身仍然是精确锁定的）
 - `save-exact=true` —— 新增依赖时默认写入精确版本，不带 `^`
 
 `package.json` 的 `allowScripts` 字段用于放行 `esbuild` 的 `postinstall`（tsup 依赖它），npm 11 默认会拦截依赖的安装脚本。

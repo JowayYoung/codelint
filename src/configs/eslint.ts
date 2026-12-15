@@ -10,7 +10,7 @@ import ReactHooksPlugin from "eslint-plugin-react-hooks";
 import SortPropertiesPlugin from "eslint-plugin-sort-properties";
 import VuePlugin from "eslint-plugin-vue";
 import Globals from "globals";
-import Tslint from "typescript-eslint";
+import TypescriptEslint from "typescript-eslint";
 
 const js: Partial<Linter.RulesRecord> = { // https://eslint.org/docs/latest/rules
 	"handle-callback-err": ["error", "err"], // 回调函数中使用 err
@@ -249,7 +249,7 @@ const {
 const eslintConfig = defineConfig({
 	extends: [
 		Eslint.configs.recommended,
-		Tslint.configs.recommended,
+		TypescriptEslint.configs.recommended,
 		LoveConfig as Linter.Config
 	],
 	ignores: [
@@ -332,7 +332,7 @@ const eslintConfig = defineConfig({
 	languageOptions: {
 		parserOptions: {
 			extraFileExtensions: [".vue"],
-			parser: Tslint.parser
+			parser: TypescriptEslint.parser
 		}
 	},
 	name: "vue",
