@@ -1,5 +1,3 @@
-#!/usr/bin/env node
-import type { LinterName } from "./core/types";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { argv, exit, version } from "node:process";
@@ -7,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import Chalk from "chalk";
 import { Command } from "commander";
 import Semver from "semver";
+
+import type { LinterName } from "./core/types";
 import { reportLinter, reportSummary } from "./core/reporter";
 import { ACTION_TEXT, CMD_TEXT, LINTER_TEXT, LINT_TEXT } from "./langs";
 import { Init, runLinters } from "./libs";
@@ -31,7 +31,6 @@ const packagePath = resolve(root, "../package.json");
 const packageInfo = existsSync(packagePath) ? JSON.parse(readFileSync(packagePath, "utf8")) : {};
 const packageVersion: string = packageInfo.version ?? "1.0.0";
 
-// 执行校验
 async function Run(files: string[], options: CliOptions, linters?: LinterName[]): Promise<void> {
 	const cwd = resolve(options.cwd);
 	try {
@@ -75,7 +74,6 @@ program
 	.option("--no-color", "关闭彩色输出")
 	.option("-q, --quiet", ACTION_TEXT.quiet);
 
-// 公共选项统一挂在主命令上，子命令直接复用，避免同名选项互相覆盖
 function getOptions(): CliOptions {
 	const options: CliOptions = program.opts();
 	if (options.color === false) {

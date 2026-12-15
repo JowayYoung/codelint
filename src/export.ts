@@ -2,9 +2,9 @@ export type {
 	CodelintConfig,
 	CodelintLinterConfig,
 	CodelintResult,
+	LinterName,
 	LintProblem,
-	LintResult,
-	LinterName
+	LintResult
 } from "./core/types";
 export { default as eslintConfig } from "./configs/eslint";
 export { default as markdownlintConfig } from "./configs/markdownlint";

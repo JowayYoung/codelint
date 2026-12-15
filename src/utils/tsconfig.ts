@@ -11,7 +11,6 @@ interface TsConfigContent {
 	include?: string[]
 }
 
-// 从指定目录逐级向上查找 tsconfig.json
 export function findTsConfig(cwd: string): string | null {
 	let dir = resolve(cwd);
 	while (true) {
@@ -27,7 +26,6 @@ export function findTsConfig(cwd: string): string | null {
 	}
 }
 
-// 解析 tsconfig.json，兼容其中的注释写法
 function readTsConfig(tsConfigPath: string): TsConfigContent {
 	const errors: ParseError[] = [];
 	const parsed = parseJsonc(readFileSync(tsConfigPath, "utf8"), errors, { allowTrailingComma: true }) as TsConfigContent | undefined;
@@ -37,7 +35,6 @@ function readTsConfig(tsConfigPath: string): TsConfigContent {
 	return parsed;
 }
 
-// 计算 tsconfig 收录的文件，用于区分哪些文件能拿到类型信息
 export function getTsConfigFiles(tsConfigPath: string): Set<string> {
 	const dir = dirname(tsConfigPath);
 	const parsed = readTsConfig(tsConfigPath);

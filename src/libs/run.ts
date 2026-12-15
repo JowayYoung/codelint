@@ -1,6 +1,7 @@
-import type { CodelintResult, LintContext, LintResult, LinterName, RunCodelintOptions } from "../core/types";
-import type { LinterReport } from "../core/reporter";
 import { resolve } from "node:path";
+
+import type { LinterReport } from "../core/reporter";
+import type { CodelintResult, LintContext, LintResult, LinterName, RunCodelintOptions } from "../core/types";
 import { findFiles, getLinterIgnores, isLinterFile, LINTER_PATTERNS } from "../core/files";
 import { CONFIG_TEXT } from "../langs";
 import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../utils/config";
@@ -28,7 +29,6 @@ function emptyResult(): LintResult {
 	};
 }
 
-// 执行所有启用的校验器，返回每个工具的校验结果
 export async function runLinters(options: RunCodelintOptions = {}): Promise<LinterReport[]> {
 	const cwd = resolve(options.cwd ?? process.cwd());
 	const configPath = options.configPath ? resolve(cwd, options.configPath) : findConfigFile(cwd);
@@ -59,7 +59,6 @@ export async function runLinters(options: RunCodelintOptions = {}): Promise<Lint
 	return reports;
 }
 
-// 程序化调用入口，返回汇总结果
 export async function runCodelint(options: RunCodelintOptions = {}): Promise<CodelintResult> {
 	const reports = await runLinters(options);
 	const problems = reports.flatMap(report => report.result.problems);

@@ -4,16 +4,6 @@ import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 
-// 将 extends / plugins / overrides[].customSyntax 从纯包名解析为当前包内的绝对路径
-// 这样消费方（Linter 的 cwd 不在 easy-codelint）也能正确 require 到这些依赖
-// 避免报出 "Could not find \"stylelint-config-standard\"" 之类的错误
-// 校验 HTML 与 Vue 的 CSS 时开启配置的 stylelint.configBasedir 与 stylelint.customSyntax
-// https://stylelint.io/migration-guide/to-14/
-// https://stylelint.io/migration-guide/to-15/
-// https://stylelint.io/migration-guide/to-16/
-// https://github.com/stylelint/stylelint/blob/14.0.0/docs/migration-guide/to-14.md#syntax-option-and-automatic-inferral-of-syntax
-// https://gitmemory.cn/index.php/repo/stylelint/stylelint/issues/5746
-
 const styleRules = {
 	"alpha-value-notation": "number",
 	"annotation-no-unknown": [true, { ignoreAnnotations: ["default"] }],
@@ -49,7 +39,6 @@ const orderRules = {
 		"declarations"
 	],
 	"order/properties-order": [
-		// 布局属性
 		"display",
 		"visibility",
 		"overflow",
@@ -57,10 +46,8 @@ const orderRules = {
 		"overflow-y",
 		"scroll-behavior",
 		"scroll-snap-align",
-		// 布局属性：浮动
 		"float",
 		"clear",
-		// 布局属性：定位
 		"position",
 		"inset",
 		"left",
@@ -68,18 +55,15 @@ const orderRules = {
 		"top",
 		"bottom",
 		"z-index",
-		// 布局属性：列表
 		"list-style",
 		"list-style-type",
 		"list-style-position",
 		"list-style-image",
-		// 布局属性：表格
 		"table-layout",
 		"border-collapse",
 		"border-spacing",
 		"caption-side",
 		"empty-cells",
-		// 布局属性：弹性
 		"flex-flow",
 		"flex-direction",
 		"flex-wrap",
@@ -94,7 +78,6 @@ const orderRules = {
 		"flex-shrink",
 		"flex-basis",
 		"order",
-		// 布局属性：多列
 		"columns",
 		"column-width",
 		"column-count",
@@ -108,7 +91,6 @@ const orderRules = {
 		"column-break-before",
 		"column-break-after",
 		"column-break-inside",
-		// 布局属性：格栅
 		"grid",
 		"grid-template",
 		"grid-template-areas",
@@ -127,7 +109,6 @@ const orderRules = {
 		"grid-row-end",
 		"grid-column-start",
 		"grid-column-end",
-		// 尺寸属性
 		"box-sizing",
 		"margin",
 		"margin-left",
@@ -181,7 +162,6 @@ const orderRules = {
 		"height",
 		"min-height",
 		"max-height",
-		// 界面属性
 		"appearance",
 		"outline",
 		"outline-width",
@@ -246,7 +226,6 @@ const orderRules = {
 		"user-input",
 		"user-select",
 		"user-drag",
-		// 文字属性
 		"line-height",
 		"line-clamp",
 		"vertical-align",
@@ -282,7 +261,6 @@ const orderRules = {
 		"font-size",
 		"font-size-adjust",
 		"color",
-		// 内容属性
 		"tab-size",
 		"overflow-wrap",
 		"word-wrap",
@@ -300,7 +278,6 @@ const orderRules = {
 		"page-break-before",
 		"page-break-after",
 		"page-break-inside",
-		// 交互属性
 		"will-change",
 		"perspective",
 		"perspective-origin",
@@ -322,7 +299,6 @@ const orderRules = {
 		"animation-direction",
 		"animation-play-state",
 		"animation-fill-mode",
-		// Webkit 专有属性
 		"-webkit-overflow-scrolling",
 		"-webkit-box-orient",
 		"-webkit-line-clamp",

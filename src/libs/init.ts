@@ -1,5 +1,6 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+
 import { INIT_TEXT } from "../langs";
 
 const CONFIG_CONTENT = `import type { CodelintConfig } from "easy-codelint";
@@ -27,7 +28,6 @@ export default {
 	}
 } satisfies CodelintConfig;`;
 
-// 生成 codelint.config.ts 配置文件
 export default function Init(cwd: string = process.cwd()): void {
 	const configPath = join(resolve(cwd), "codelint.config.ts");
 	if (existsSync(configPath)) {

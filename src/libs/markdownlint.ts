@@ -1,16 +1,15 @@
-import type { LintContext, LintProblem, LintResult } from "../core/types";
 import { applyFixes } from "markdownlint";
 import { lint } from "markdownlint/promise";
+
+import type { LintContext, LintProblem, LintResult } from "../core/types";
 import markdownlintConfig from "../configs/markdownlint";
 import { PROBLEM_TEXT } from "../langs";
 import { readTextFile, writeTextFile } from "../utils/fs";
 
-// 去掉文件末尾的空行，文件以最后一个字符结尾
 function trimEndNewlines(text: string): string {
 	return text.replace(/[\r\n]+$/, "");
 }
 
-// Markdownlint 校验，规则集强制内置
 export async function lintMarkdownlint(context: LintContext): Promise<LintResult> {
 	const contents: Record<string, string> = {};
 	for (const file of context.files) {
@@ -41,7 +40,6 @@ export async function lintMarkdownlint(context: LintContext): Promise<LintResult
 			});
 		}
 	} else {
-		// 校验模式下把末尾空行作为可修复的格式问题报出
 		for (const [file, text] of Object.entries(contents)) {
 			if (trimEndNewlines(text) !== text) {
 				problems.push({

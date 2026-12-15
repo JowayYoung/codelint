@@ -18,7 +18,6 @@ export interface JsonFormatResult {
 
 const INDENT = "\t";
 
-// 依据偏移量换算行列号
 export function offsetToPosition(text: string, offset: number): JsonPosition {
 	const lines = text.slice(0, offset).split("\n");
 	return {
@@ -27,18 +26,15 @@ export function offsetToPosition(text: string, offset: number): JsonPosition {
 	};
 }
 
-// 判断文本中是否存在注释，用于跳过格式化避免丢失注释
 export function hasJsonComment(text: string): boolean {
 	return stripComments(text) !== text;
 }
 
-// 取属性节点的键名
 function getPropertyKey(node: Node): string {
 	const key = node.children?.[0];
 	return typeof key?.value === "string" ? key.value : "";
 }
 
-// 序列化叶子节点：字符串走 JSON.stringify 保证转义正确，数字与字面量直接切原文保留原始写法
 function serializeLeaf(node: Node, text: string): string {
 	if (node.type === "string") {
 		return JSON.stringify(String(node.value));
@@ -46,7 +42,6 @@ function serializeLeaf(node: Node, text: string): string {
 	return text.slice(node.offset, node.offset + node.length);
 }
 
-// 序列化节点：对象与数组一律展开，字段按字母升序排列
 function serializeNode(node: Node, text: string, depth: number): string {
 	const pad = INDENT.repeat(depth);
 	if (node.type === "object") {
@@ -77,7 +72,6 @@ function serializeNode(node: Node, text: string, depth: number): string {
 	return serializeLeaf(node, text);
 }
 
-// 规范化 JSON：字段字母升序 + tab 缩进 + 对象与数组一律展开
 export function formatJson(text: string): JsonFormatResult {
 	const parseErrors: ParseError[] = [];
 	const root = parseTree(text, parseErrors, { allowTrailingComma: false, disallowComments: false });
@@ -103,7 +97,6 @@ export function formatJson(text: string): JsonFormatResult {
 		};
 	}
 	return {
-		// 格式化后不留末尾换行，文件以最后一个字符结尾
 		content: serializeNode(root, text, 0),
 		errors: [],
 		hasComment: hasJsonComment(text)

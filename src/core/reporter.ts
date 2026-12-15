@@ -1,6 +1,7 @@
-import type { LintProblem, LintResult } from "./types";
 import { relative } from "node:path";
 import Chalk from "chalk";
+
+import type { LintProblem, LintResult } from "./types";
 import { LINTER_TEXT } from "../langs";
 
 const { gray, greenBright, redBright, yellowBright } = Chalk;
@@ -10,7 +11,6 @@ export interface LinterReport {
 	result: LintResult
 }
 
-// 按文件分组问题
 function groupByFile(problems: LintProblem[], cwd: string): Map<string, LintProblem[]> {
 	const groups = new Map<string, LintProblem[]>();
 	for (const problem of problems) {
@@ -25,7 +25,6 @@ function groupByFile(problems: LintProblem[], cwd: string): Map<string, LintProb
 	return groups;
 }
 
-// 格式化问题列表，风格对齐 Eslint
 export function formatProblems(problems: LintProblem[], cwd: string): string {
 	const groups = groupByFile(problems, cwd);
 	const lines: string[] = [];
@@ -43,7 +42,6 @@ export function formatProblems(problems: LintProblem[], cwd: string): string {
 	return lines.join("\n");
 }
 
-// 打印单个工具的校验结果
 export function reportLinter(name: string, result: LintResult, cwd: string): void {
 	const title = LINTER_TEXT[name as keyof typeof LINTER_TEXT] ?? name;
 	if (result.problems.length === 0) {
@@ -56,7 +54,6 @@ export function reportLinter(name: string, result: LintResult, cwd: string): voi
 	console.log(redBright(`✖ ${title} 发现 ${result.problems.length} 个问题`));
 }
 
-// 打印整体汇总
 export function reportSummary(reports: LinterReport[], fixedCount: number): void {
 	const problems = reports.flatMap(report => report.result.problems);
 	const errorCount = problems.filter(problem => problem.severity === "error").length;

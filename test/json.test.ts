@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { formatJson, hasJsonComment, offsetToPosition } from "../src/utils/json";
 
 describe("formatJson", () => {
@@ -7,31 +8,26 @@ describe("formatJson", () => {
 		expect(result.errors).toEqual([]);
 		expect(result.content).toBe("{\n\t\"description\": \"a demo\",\n\t\"name\": \"demo\",\n\t\"version\": \"1.0.0\"\n}");
 	});
-
 	it("缩进使用 tab 且对象与数组一律展开", () => {
 		const result = formatJson("{\"list\":[\"a\",\"b\"],\"nested\":{\"x\":1}}");
 		expect(result.errors).toEqual([]);
 		expect(result.content).toBe("{\n\t\"list\": [\n\t\t\"a\",\n\t\t\"b\"\n\t],\n\t\"nested\": {\n\t\t\"x\": 1\n\t}\n}");
 	});
-
 	it("保留数字的原始写法", () => {
 		const result = formatJson("{\"a\":1e10,\"b\":0.50}");
 		expect(result.errors).toEqual([]);
 		expect(result.content).toBe("{\n\t\"a\": 1e10,\n\t\"b\": 0.50\n}");
 	});
-
 	it("整数字段名保持字典序而不是数字序", () => {
 		const result = formatJson("{\"10\":\"a\",\"2\":\"b\",\"1\":\"c\"}");
 		expect(result.errors).toEqual([]);
 		expect(result.content).toBe("{\n\t\"1\": \"c\",\n\t\"10\": \"a\",\n\t\"2\": \"b\"\n}");
 	});
-
 	it("空对象与空数组保持紧凑写法", () => {
 		const result = formatJson("{\"a\":{},\"b\":[]}");
 		expect(result.errors).toEqual([]);
 		expect(result.content).toBe("{\n\t\"a\": {},\n\t\"b\": []\n}");
 	});
-
 	it("格式化后去掉文件末尾换行", () => {
 		const withNewline = formatJson("{\"a\":1}\n");
 		expect(withNewline.content).toBe("{\n\t\"a\": 1\n}");
@@ -40,14 +36,12 @@ describe("formatJson", () => {
 		const withoutNewline = formatJson("{\"a\":1}");
 		expect(withoutNewline.content).toBe("{\n\t\"a\": 1\n}");
 	});
-
 	it("语法错误能定位到行列", () => {
 		const result = formatJson("{\"a\":1,}");
 		expect(result.errors.length).toBeGreaterThan(0);
 		expect(result.errors[0].line).toBe(1);
 		expect(result.errors[0].column).toBeGreaterThan(0);
 	});
-
 	it("带注释的文件只做语法校验", () => {
 		const result = formatJson("{\n\t// 注释\n\t\"a\": 1\n}\n");
 		expect(result.errors).toEqual([]);

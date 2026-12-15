@@ -1,8 +1,8 @@
-import type { LintContext, LintProblem, LintResult } from "../core/types";
 import Stylelint from "stylelint";
+
+import type { LintContext, LintProblem, LintResult } from "../core/types";
 import stylelintConfig from "../configs/stylelint";
 
-// Stylelint 校验，规则集强制内置，依赖路径在配置中已解析为包内绝对路径
 export async function lintStylelint(context: LintContext): Promise<LintResult> {
 	const result = await Stylelint.lint({
 		config: stylelintConfig,

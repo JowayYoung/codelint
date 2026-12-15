@@ -134,7 +134,7 @@ export default {
 
 | 工具 | 检查内容 |
 | --- | --- |
-| **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序等 |
+| **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序，以及内置的 import / export 排序、函数体去空行、去注释规则 |
 | **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行 |
 | **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；格式化时去掉文件末尾空行 |
 | **Jsonlint** | 字段按字母升序排列、tab 缩进、对象与数组一律展开；格式化时去掉文件末尾换行 |
@@ -159,6 +159,17 @@ export default {
 - 引号风格由 Prettier 统一规范化
 - 锚点、别名、块标量、多文档都会完整保留
 - 格式化后去掉文件末尾换行，文件以最后一个字符结尾
+
+### Eslint 内置格式化规则
+
+`easy-codelint` 内置了四条可自动修复的 Eslint 规则，规则名统一挂在 `codelint` 插件下：
+
+| 规则 | 作用 |
+| --- | --- |
+| `codelint/sort-imports` | import 语句分组排序：第三方与自有模块之间空一行，先 `type` 后普通，再按 `node:` 内置 → `@` 作用域包 → 普通包（自有模块为 `@/` 别名 → 相对路径）细分，副作用样式导入排最后；混合的 `type` 成员会拆成独立的 `import type` 语句 |
+| `codelint/sort-exports` | 相邻的 export 块整体排序：`export type` 块在 `export` 块之前，块内成员按 PascalCase → camelCase → UPPER_SNAKE 分段并按字母升序；含 `export const` 等非排序导出时整组保持原样 |
+| `codelint/no-blank-lines-in-function` | 移除函数、箭头函数与方法体内的空行，模板字符串内的空行不受影响 |
+| `codelint/no-comments` | 移除代码中的行注释与块注释，保留 `///` 三斜线指令 |
 
 ## 程序化调用
 

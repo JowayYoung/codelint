@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { findConfigFile, resolveCodelintConfig } from "../src/utils/config";
+
 import { getLinterIgnores, isLinterFile } from "../src/core/files";
+import { findConfigFile, resolveCodelintConfig } from "../src/utils/config";
 
 describe("resolveCodelintConfig", () => {
 	it("段落缺失时该工具禁用", () => {
@@ -11,18 +12,15 @@ describe("resolveCodelintConfig", () => {
 		expect(resolved.stylelint.enable).toBe(false);
 		expect(resolved.yamllint.enable).toBe(false);
 	});
-
 	it("段落存在时默认启用", () => {
 		const resolved = resolveCodelintConfig({ jsonlint: {} });
 		expect(resolved.jsonlint.enable).toBe(true);
 		expect(resolved.jsonlint.ignores).toEqual([]);
 	});
-
 	it("enable 为 false 时禁用", () => {
 		const resolved = resolveCodelintConfig({ eslint: { enable: false } });
 		expect(resolved.eslint.enable).toBe(false);
 	});
-
 	it("保留用户配置的忽略规则", () => {
 		const resolved = resolveCodelintConfig({ stylelint: { ignores: ["**/legacy/**"] } });
 		expect(resolved.stylelint.enable).toBe(true);
@@ -43,11 +41,9 @@ describe("getLinterIgnores", () => {
 		expect(ignores).toContain("dist");
 		expect(ignores).toContain("**/legacy/**");
 	});
-
 	it("package.json 默认被 jsonlint 排除", () => {
 		expect(getLinterIgnores("jsonlint")).toContain("package.json");
 	});
-
 	it("锁文件默认被 yamllint 排除", () => {
 		expect(getLinterIgnores("yamllint")).toContain("pnpm-lock.yaml");
 	});

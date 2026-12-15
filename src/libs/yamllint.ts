@@ -3,7 +3,6 @@ import { PROBLEM_TEXT } from "../langs";
 import { readTextFile, writeTextFile } from "../utils/fs";
 import { formatYaml } from "../utils/yaml";
 
-// Yamllint 校验，字段字母升序 + 两个空格缩进
 export async function lintYamllint(context: LintContext): Promise<LintResult> {
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;

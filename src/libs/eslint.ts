@@ -1,20 +1,18 @@
-import type { LintContext, LintProblem, LintResult } from "../core/types";
 import type { Linter } from "eslint";
 import { relative, resolve, sep } from "node:path";
 import { ESLint as Eslint } from "eslint";
 import TypescriptEslint from "typescript-eslint";
+
+import type { LintContext, LintProblem, LintResult } from "../core/types";
 import eslintConfig from "../configs/eslint";
 import { findTsConfig, getTsConfigFiles } from "../utils/tsconfig";
 
-// typescript-eslint 的解析器会接管所有 js 与 ts 文件，这些文件都需要能被工程收录
 const PARSED_EXTENSIONS = [".cjs", ".cts", ".html", ".js", ".jsx", ".mjs", ".mts", ".ts", ".tsx", ".vue"];
 
-// 判断文件是否由 typescript-eslint 解析
 function isParsedFile(filePath: string): boolean {
 	return PARSED_EXTENSIONS.some(extension => filePath.endsWith(extension));
 }
 
-// 组装最终生效的 Eslint 配置
 function buildConfig(cwd: string, files: string[]): Linter.Config[] {
 	const base = {
 		languageOptions: {
@@ -25,7 +23,6 @@ function buildConfig(cwd: string, files: string[]): Linter.Config[] {
 		name: "codelint"
 	};
 	const tsConfigPath = findTsConfig(cwd);
-	// 项目内不存在 tsconfig.json 时关闭类型感知规则，保证任意项目都能正常解析
 	if (!tsConfigPath) {
 		return [
 			...eslintConfig,
@@ -33,8 +30,6 @@ function buildConfig(cwd: string, files: string[]): Linter.Config[] {
 			base
 		];
 	}
-	// 项目内存在 tsconfig.json 时只为被其收录的文件开启类型感知
-	// 其余文件若强行开启会因为找不到工程而解析失败
 	const covered = getTsConfigFiles(tsConfigPath);
 	const tsConfigDir = resolve(tsConfigPath, "..");
 	const uncovered = files.filter(file => {
@@ -70,7 +65,6 @@ function buildConfig(cwd: string, files: string[]): Linter.Config[] {
 	];
 }
 
-// Eslint 校验，规则集强制内置，不读取用户目录下的任何配置
 export async function lintEslint(context: LintContext): Promise<LintResult> {
 	const eslint = new Eslint({
 		cwd: context.cwd,

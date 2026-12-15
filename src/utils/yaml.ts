@@ -33,7 +33,6 @@ const PRETTIER_OPTIONS = {
 	useTabs: false
 };
 
-// 取映射键的字符串形式
 function getPairKey(pair: Pair): string {
 	const key = pair.key as { value?: unknown } | null;
 	if (key && typeof key === "object" && "value" in key) {
@@ -42,14 +41,12 @@ function getPairKey(pair: Pair): string {
 	return "";
 }
 
-// 字段按字母升序比较
 function comparePairs(a: Pair, b: Pair): number {
 	const left = getPairKey(a);
 	const right = getPairKey(b);
 	return left < right ? -1 : left > right ? 1 : 0;
 }
 
-// 递归收集文档中所有的映射节点
 function collectMaps(doc: Document): YAMLMap[] {
 	const maps: YAMLMap[] = [];
 	visit(doc, {
@@ -60,14 +57,12 @@ function collectMaps(doc: Document): YAMLMap[] {
 	return maps;
 }
 
-// 按字母升序排序所有映射的字段
 function sortDocument(doc: Document): void {
 	for (const map of collectMaps(doc)) {
 		map.items.sort(comparePairs);
 	}
 }
 
-// 把错误信息转换成行列号
 function toPosition(error: YAMLError): YamlFormatError {
 	const pos = error.linePos?.[0];
 	return {
@@ -77,7 +72,6 @@ function toPosition(error: YAMLError): YamlFormatError {
 	};
 }
 
-// 规范化 YAML：字段字母升序 + 两个空格缩进 + Prettier 格式化
 export async function formatYaml(text: string): Promise<YamlFormatResult> {
 	const docs = parseAllDocuments(text, { prettyErrors: true, uniqueKeys: true });
 	const errors: YamlFormatError[] = [];
@@ -98,7 +92,6 @@ export async function formatYaml(text: string): Promise<YamlFormatResult> {
 	}
 	const middle = docs.map(doc => doc.toString(YAML_OPTIONS)).join("---\n");
 	const formatted = await format(middle, PRETTIER_OPTIONS);
-	// Prettier 总是补一个末尾换行，格式化后不留末尾换行，文件以最后一个字符结尾
 	const content = formatted.replace(/[\r\n]+$/, "");
 	return { content, errors, warnings };
 }

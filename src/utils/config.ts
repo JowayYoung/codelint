@@ -1,7 +1,8 @@
-import type { CodelintConfig, LinterName, ResolvedCodelintConfig } from "../core/types";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { createJiti } from "jiti";
+
+import type { CodelintConfig, LinterName, ResolvedCodelintConfig } from "../core/types";
 import { CONFIG_TEXT } from "../langs";
 
 const CONFIG_NAMES = [
@@ -21,7 +22,6 @@ const jiti = createJiti(import.meta.url, {
 	moduleCache: false
 });
 
-// 从指定目录逐级向上查找配置文件
 export function findConfigFile(cwd: string): string | null {
 	let dir = resolve(cwd);
 	while (true) {
@@ -39,14 +39,12 @@ export function findConfigFile(cwd: string): string | null {
 	}
 }
 
-// 加载配置文件，支持 ts 与 js
 export async function loadCodelintConfig(configPath: string): Promise<CodelintConfig> {
 	const loaded = await jiti.import<Record<string, unknown>>(configPath);
 	const value = (loaded?.default ?? loaded) as CodelintConfig | undefined;
 	return value ?? {};
 }
 
-// 归一化配置：段落缺失即禁用，段落存在则默认启用
 export function resolveCodelintConfig(config: CodelintConfig): ResolvedCodelintConfig {
 	const resolved: ResolvedCodelintConfig = {
 		eslint: { enable: false, ignores: [] },
