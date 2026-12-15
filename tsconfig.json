@@ -50,8 +50,6 @@
 		"codelint.config.ts",
 		"commitlint.config.ts",
 		"czrc.cjs",
-		"eslint.config.ts",
-		"stylelint.config.ts",
 		"tsup.config.ts",
 		"vitest.config.ts"
 	]

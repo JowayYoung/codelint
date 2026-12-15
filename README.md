@@ -238,7 +238,6 @@ src/
 - **同目录内引用用相对路径**：`import { lintEslint } from "./eslint"`，避免桶文件与被引用文件互相引用形成循环依赖
 - **桶文件内部统一聚合导出**：普通模块用 `export * from "./xxx"`；纯类型模块用 `export type * from "./types"`；默认导出模块用 `export { default as X } from "./xxx"`
 - **对外 API 由 `src/export.ts` 统一收口**：只挑选需要公开的类型与函数，不整包透出
-- **根目录配置文件属于独立入口**：`eslint.config.ts`、`stylelint.config.ts` 直接引用所需的单个配置模块，不走桶文件，避免无关工具的配置被一并载入
 
 `.npmrc` 里有两个开关：
 

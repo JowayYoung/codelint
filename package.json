@@ -10,9 +10,9 @@
 		"format",
 		"frontend",
 		"eslint",
-		"stylelint",
-		"markdownlint",
 		"jsonlint",
+		"markdownlint",
+		"stylelint",
 		"yamllint",
 		"prettier",
 		"typescript"
@@ -124,8 +124,7 @@
 	},
 	"files": [
 		"dist",
-		"scripts",
-		".markdownlint.json"
+		"scripts"
 	],
 	"publishConfig": {
 		"access": "public"
