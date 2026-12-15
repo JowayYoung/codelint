@@ -1,6 +1,1 @@
-# 执行提交检查
-if ! npx --no-install commitlint -e; then
-	echo ""
-	echo "请使用 npm run commit 命令提交代码"
-	exit 1
-fi
+commitlint --edit $1

@@ -52,7 +52,7 @@
 		"link": "npm i -g .",
 		"lint": "npm run build && node dist/index.js",
 		"lint:fix": "npm run build && node dist/index.js --fix",
-		"prepare": "node scripts/prepare.mjs",
+		"prepare": "node scripts/prepare.ts",
 		"publish:dry": "npm publish --dry-run",
 		"purge": "rm -rf dist node_modules package-lock.json",
 		"test": "vitest run"
@@ -113,20 +113,16 @@
 		"cz-customizable": "7.5.4",
 		"husky": "9.1.7",
 		"tsup": "9.0.0",
-		"tsx": "4.23.16",
 		"typescript": "6.0.3",
 		"vite": "8.4.4",
 		"vitest": "5.1.2"
 	},
 	"engines": {
-		"node": ">=22.0.0",
-		"npm": ">=10.5.1"
+		"node": ">=26.0.0",
+		"npm": ">=11.12.1"
 	},
 	"files": [
 		"dist",
 		"scripts"
-	],
-	"publishConfig": {
-		"access": "public"
-	}
+	]
 }

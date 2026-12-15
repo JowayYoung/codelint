@@ -40,8 +40,9 @@
 		]
 	},
 	"exclude": [
-		"node_modules",
-		"dist"
+		"coverage",
+		"dist",
+		"node_modules"
 	],
 	"include": [
 		"scripts",
