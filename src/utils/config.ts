@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { createJiti } from "jiti";
 
-import type { CodelintConfig, LinterName, ResolvedCodelintConfig } from "../core/types";
+import type { CodelintConfig, LinterName, ResolvedCodelintConfig } from "../core";
 import { CONFIG_TEXT } from "../langs";
 
 const CONFIG_NAMES = [
@@ -22,7 +22,7 @@ const jiti = createJiti(import.meta.url, {
 	moduleCache: false
 });
 
-export function findConfigFile(cwd: string): string | null {
+function findConfigFile(cwd: string): string | null {
 	let dir = resolve(cwd);
 	while (true) {
 		for (const name of CONFIG_NAMES) {
@@ -39,13 +39,13 @@ export function findConfigFile(cwd: string): string | null {
 	}
 }
 
-export async function loadCodelintConfig(configPath: string): Promise<CodelintConfig> {
+async function loadCodelintConfig(configPath: string): Promise<CodelintConfig> {
 	const loaded = await jiti.import<Record<string, unknown>>(configPath);
 	const value = (loaded?.default ?? loaded) as CodelintConfig | undefined;
 	return value ?? {};
 }
 
-export function resolveCodelintConfig(config: CodelintConfig): ResolvedCodelintConfig {
+function resolveCodelintConfig(config: CodelintConfig): ResolvedCodelintConfig {
 	const resolved: ResolvedCodelintConfig = {
 		eslint: { enable: false, ignores: [] },
 		jsonlint: { enable: false, ignores: [] },
@@ -67,3 +67,5 @@ export function resolveCodelintConfig(config: CodelintConfig): ResolvedCodelintC
 	}
 	return resolved;
 }
+
+export { findConfigFile, loadCodelintConfig, resolveCodelintConfig };

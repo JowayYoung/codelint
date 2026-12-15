@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { getLinterIgnores, isLinterFile } from "../src/core/files";
-import { findConfigFile, resolveCodelintConfig } from "../src/utils/config";
+import { getLinterIgnores, isLinterFile } from "../src/core";
+import { findConfigFile, resolveCodelintConfig } from "../src/utils";
 
 describe("resolveCodelintConfig", () => {
 	it("段落缺失时该工具禁用", () => {

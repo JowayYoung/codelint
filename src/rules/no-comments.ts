@@ -7,7 +7,7 @@ function isHorizontalSpace(char: string): boolean {
 export const noCommentsRule: Rule.RuleModule = {
 	meta: {
 		docs: {
-			description: "禁止代码中出现注释，保留三斜线指令"
+			description: "禁止代码中出现注释，保留三斜线指令与 hashbang"
 		},
 		fixable: "code",
 		messages: {
@@ -22,6 +22,9 @@ export const noCommentsRule: Rule.RuleModule = {
 		return {
 			Program() {
 				for (const comment of sourceCode.getAllComments()) {
+					if ((comment.type as string) === "Shebang") {
+						continue;
+					}
 					const [commentStart, commentEnd] = sourceCode.getRange(comment);
 					const raw = text.slice(commentStart, commentEnd);
 					if (comment.type === "Line" && raw.startsWith("///")) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatJson, hasJsonComment, offsetToPosition } from "../src/utils/json";
+import { formatJson, hasJsonComment, offsetToPosition } from "../src/utils";
 
 describe("formatJson", () => {
 	it("字段按字母升序排列", () => {

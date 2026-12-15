@@ -1,6 +1,6 @@
-export type DeclarationKind = "type" | "value";
+type DeclarationKind = "type" | "value";
 
-export function compareKeys(left: string, right: string): number {
+function compareKeys(left: string, right: string): number {
 	if (left < right) {
 		return -1;
 	}
@@ -10,9 +10,22 @@ export function compareKeys(left: string, right: string): number {
 	return 0;
 }
 
-export function compareKinds(left: DeclarationKind, right: DeclarationKind): number {
+function compareKinds(left: DeclarationKind, right: DeclarationKind): number {
 	if (left === right) {
 		return 0;
 	}
 	return left === "type" ? -1 : 1;
 }
+
+function shapeRank(name: string): number {
+	if (/^[A-Z][A-Z0-9_]*$/.test(name)) {
+		return 2;
+	}
+	if (/^[A-Z]/.test(name)) {
+		return 0;
+	}
+	return 1;
+}
+
+export type { DeclarationKind };
+export { compareKeys, compareKinds, shapeRank };

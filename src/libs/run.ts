@@ -1,10 +1,9 @@
 import { resolve } from "node:path";
 
-import type { LinterReport } from "../core/reporter";
-import type { CodelintResult, LintContext, LintResult, LinterName, RunCodelintOptions } from "../core/types";
-import { findFiles, getLinterIgnores, isLinterFile, LINTER_PATTERNS } from "../core/files";
+import type { CodelintResult, LintContext, LinterName, LinterReport, LintResult, RunCodelintOptions } from "../core";
+import { findFiles, getLinterIgnores, isLinterFile, LINTER_PATTERNS } from "../core";
 import { CONFIG_TEXT } from "../langs";
-import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../utils/config";
+import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../utils";
 import { lintEslint } from "./eslint";
 import { lintJsonlint } from "./jsonlint";
 import { lintMarkdownlint } from "./markdownlint";
@@ -29,7 +28,7 @@ function emptyResult(): LintResult {
 	};
 }
 
-export async function runLinters(options: RunCodelintOptions = {}): Promise<LinterReport[]> {
+async function runLinters(options: RunCodelintOptions = {}): Promise<LinterReport[]> {
 	const cwd = resolve(options.cwd ?? process.cwd());
 	const configPath = options.configPath ? resolve(cwd, options.configPath) : findConfigFile(cwd);
 	if (!configPath) {
@@ -59,7 +58,7 @@ export async function runLinters(options: RunCodelintOptions = {}): Promise<Lint
 	return reports;
 }
 
-export async function runCodelint(options: RunCodelintOptions = {}): Promise<CodelintResult> {
+async function runCodelint(options: RunCodelintOptions = {}): Promise<CodelintResult> {
 	const reports = await runLinters(options);
 	const problems = reports.flatMap(report => report.result.problems);
 	const errorCount = problems.filter(problem => problem.severity === "error").length;
@@ -71,3 +70,5 @@ export async function runCodelint(options: RunCodelintOptions = {}): Promise<Cod
 		warningCount: problems.length - errorCount
 	};
 }
+
+export { runCodelint, runLinters };

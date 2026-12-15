@@ -3,9 +3,9 @@ import { relative, resolve, sep } from "node:path";
 import { ESLint as Eslint } from "eslint";
 import TypescriptEslint from "typescript-eslint";
 
-import type { LintContext, LintProblem, LintResult } from "../core/types";
-import eslintConfig from "../configs/eslint";
-import { findTsConfig, getTsConfigFiles } from "../utils/tsconfig";
+import type { LintContext, LintProblem, LintResult } from "../core";
+import { eslintConfig } from "../configs";
+import { findTsConfig, getTsConfigFiles } from "../utils";
 
 const PARSED_EXTENSIONS = [".cjs", ".cts", ".html", ".js", ".jsx", ".mjs", ".mts", ".ts", ".tsx", ".vue"];
 

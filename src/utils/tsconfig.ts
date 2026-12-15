@@ -11,7 +11,7 @@ interface TsConfigContent {
 	include?: string[]
 }
 
-export function findTsConfig(cwd: string): string | null {
+function findTsConfig(cwd: string): string | null {
 	let dir = resolve(cwd);
 	while (true) {
 		const file = resolve(dir, "tsconfig.json");
@@ -35,7 +35,7 @@ function readTsConfig(tsConfigPath: string): TsConfigContent {
 	return parsed;
 }
 
-export function getTsConfigFiles(tsConfigPath: string): Set<string> {
+function getTsConfigFiles(tsConfigPath: string): Set<string> {
 	const dir = dirname(tsConfigPath);
 	const parsed = readTsConfig(tsConfigPath);
 	const explicit = Array.isArray(parsed.files) ? parsed.files : [];
@@ -65,3 +65,5 @@ export function getTsConfigFiles(tsConfigPath: string): Set<string> {
 	}
 	return covered;
 }
+
+export { findTsConfig, getTsConfigFiles };

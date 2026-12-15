@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { findFiles } from "../src/core/files";
+import { findFiles } from "../src/core";
 
 function createFixture(files: Record<string, string>): string {
 	const dir = mkdtempSync(join(tmpdir(), "easy-codelint-"));

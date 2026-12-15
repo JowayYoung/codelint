@@ -12,7 +12,7 @@ import { defineConfig } from "eslint/config";
 import Globals from "globals";
 import TypescriptEslint from "typescript-eslint";
 
-import CodelintPlugin from "../rules";
+import { codelintPlugin } from "../rules";
 
 const js: Partial<Linter.RulesRecord> = {
 	"handle-callback-err": ["error", "err"],
@@ -29,6 +29,7 @@ const js: Partial<Linter.RulesRecord> = {
 };
 
 const codelint: Partial<Linter.RulesRecord> = {
+	"codelint/aggregate-exports": ["error"],
 	"codelint/no-blank-lines-in-function": ["error"],
 	"codelint/no-comments": ["error"],
 	"codelint/sort-exports": ["error"],
@@ -287,7 +288,7 @@ const eslintConfig = defineConfig({
 	name: "common",
 	plugins: {
 		"@stylistic": StylisticPlugin,
-		"codelint": CodelintPlugin,
+		"codelint": codelintPlugin,
 		"perfectionist": PerfectionistPlugin,
 		"sort-properties": SortPropertiesPlugin
 	}

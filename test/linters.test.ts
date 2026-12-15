@@ -3,9 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { lintEslint } from "../src/libs/eslint";
-import { lintMarkdownlint } from "../src/libs/markdownlint";
-import { lintStylelint } from "../src/libs/stylelint";
+import { lintEslint, lintMarkdownlint, lintStylelint } from "../src/libs";
 
 function createFixture(files: Record<string, string>): string {
 	const dir = mkdtempSync(join(tmpdir(), "easy-codelint-"));

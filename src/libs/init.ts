@@ -28,7 +28,7 @@ export default {
 	}
 } satisfies CodelintConfig;`;
 
-export default function Init(cwd: string = process.cwd()): void {
+export function Init(cwd: string = process.cwd()): void {
 	const configPath = join(resolve(cwd), "codelint.config.ts");
 	if (existsSync(configPath)) {
 		console.log(INIT_TEXT.exists);

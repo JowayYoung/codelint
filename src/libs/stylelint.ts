@@ -1,7 +1,7 @@
 import Stylelint from "stylelint";
 
-import type { LintContext, LintProblem, LintResult } from "../core/types";
-import stylelintConfig from "../configs/stylelint";
+import type { LintContext, LintProblem, LintResult } from "../core";
+import { stylelintConfig } from "../configs";
 
 export async function lintStylelint(context: LintContext): Promise<LintResult> {
 	const result = await Stylelint.lint({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatYaml } from "../src/utils/yaml";
+import { formatYaml } from "../src/utils";
 
 describe("formatYaml", () => {
 	it("字段按字母升序排列", async() => {

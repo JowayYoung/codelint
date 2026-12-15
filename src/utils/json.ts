@@ -1,16 +1,16 @@
 import type { Node, ParseError } from "jsonc-parser";
 import { parseTree, printParseErrorCode, stripComments } from "jsonc-parser";
 
-export interface JsonPosition {
+interface JsonPosition {
 	column: number
 	line: number
 }
 
-export interface JsonFormatError extends JsonPosition {
+interface JsonFormatError extends JsonPosition {
 	message: string
 }
 
-export interface JsonFormatResult {
+interface JsonFormatResult {
 	content: string
 	errors: JsonFormatError[]
 	hasComment: boolean
@@ -18,7 +18,7 @@ export interface JsonFormatResult {
 
 const INDENT = "\t";
 
-export function offsetToPosition(text: string, offset: number): JsonPosition {
+function offsetToPosition(text: string, offset: number): JsonPosition {
 	const lines = text.slice(0, offset).split("\n");
 	return {
 		column: (lines[lines.length - 1] ?? "").length + 1,
@@ -26,7 +26,7 @@ export function offsetToPosition(text: string, offset: number): JsonPosition {
 	};
 }
 
-export function hasJsonComment(text: string): boolean {
+function hasJsonComment(text: string): boolean {
 	return stripComments(text) !== text;
 }
 
@@ -72,7 +72,7 @@ function serializeNode(node: Node, text: string, depth: number): string {
 	return serializeLeaf(node, text);
 }
 
-export function formatJson(text: string): JsonFormatResult {
+function formatJson(text: string): JsonFormatResult {
 	const parseErrors: ParseError[] = [];
 	const root = parseTree(text, parseErrors, { allowTrailingComma: false, disallowComments: false });
 	if (parseErrors.length > 0) {
@@ -102,3 +102,6 @@ export function formatJson(text: string): JsonFormatResult {
 		hasComment: hasJsonComment(text)
 	};
 }
+
+export type { JsonFormatError, JsonFormatResult, JsonPosition };
+export { formatJson, hasJsonComment, offsetToPosition };

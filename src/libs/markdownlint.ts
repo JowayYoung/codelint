@@ -1,10 +1,10 @@
 import { applyFixes } from "markdownlint";
 import { lint } from "markdownlint/promise";
 
-import type { LintContext, LintProblem, LintResult } from "../core/types";
-import markdownlintConfig from "../configs/markdownlint";
+import type { LintContext, LintProblem, LintResult } from "../core";
+import { markdownlintConfig } from "../configs";
 import { PROBLEM_TEXT } from "../langs";
-import { readTextFile, writeTextFile } from "../utils/fs";
+import { readTextFile, writeTextFile } from "../utils";
 
 function trimEndNewlines(text: string): string {
 	return text.replace(/[\r\n]+$/, "");

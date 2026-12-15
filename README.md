@@ -134,7 +134,7 @@ export default {
 
 | 工具 | 检查内容 |
 | --- | --- |
-| **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序，以及内置的 import / export 排序、函数体去空行、去注释规则 |
+| **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序，以及内置的 import / export 排序、export 聚合、函数体去空行、去注释规则 |
 | **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行 |
 | **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；格式化时去掉文件末尾空行 |
 | **Jsonlint** | 字段按字母升序排列、tab 缩进、对象与数组一律展开；格式化时去掉文件末尾换行 |
@@ -162,12 +162,13 @@ export default {
 
 ### Eslint 内置格式化规则
 
-`easy-codelint` 内置了四条可自动修复的 Eslint 规则，规则名统一挂在 `codelint` 插件下：
+`easy-codelint` 内置了五条可自动修复的 Eslint 规则，规则名统一挂在 `codelint` 插件下：
 
 | 规则 | 作用 |
 | --- | --- |
 | `codelint/sort-imports` | import 语句分组排序：第三方与自有模块之间空一行，先 `type` 后普通，再按 `node:` 内置 → `@` 作用域包 → 普通包（自有模块为 `@/` 别名 → 相对路径）细分，副作用样式导入排最后；混合的 `type` 成员会拆成独立的 `import type` 语句 |
 | `codelint/sort-exports` | 相邻的 export 块整体排序：`export type` 块在 `export` 块之前，块内成员按 PascalCase → camelCase → UPPER_SNAKE 分段并按字母升序；含 `export const` 等非排序导出时整组保持原样 |
+| `codelint/aggregate-exports` | 统一 export 写法：文件只有一个 export 时保留在声明上；出现多个 export 时把 `export` 关键字从声明上摘掉，统一在文件末尾输出 `export type { ... }` 与 `export { ... }` 两条独立语句（类型导出与普通导出分开）；`export default`、`export * from` 与 `export { ... } from` 不做处理 |
 | `codelint/no-blank-lines-in-function` | 移除函数、箭头函数与方法体内的空行，模板字符串内的空行不受影响 |
 | `codelint/no-comments` | 移除代码中的行注释与块注释，保留 `///` 三斜线指令 |
 
@@ -210,6 +211,34 @@ npm test             # 单元测试
 npm run link         # 全局安装本工具
 npm run publish:dry  # 试发布
 ```
+
+### 目录结构与引用规范
+
+`src` 下的目录按职责拆分，统一使用复数命名，并统一以 `index.ts` 作为**桶文件（barrel）**对外暴露：
+
+```text
+src/
+├── configs/   # 各工具的内置配置
+│   └── index.ts
+├── core/      # 类型定义、文件检索、结果上报
+│   └── index.ts
+├── langs/     # 文案
+│   └── index.ts
+├── libs/      # 各校验器的执行入口
+│   └── index.ts
+├── rules/     # 内置 Eslint 规则
+│   └── index.ts
+└── utils/     # 通用工具
+    └── index.ts
+```
+
+引用约定：
+
+- **跨目录引用一律走桶文件**：`import { findFiles } from "../core"`，不写 `../core/files`
+- **同目录内引用用相对路径**：`import { lintEslint } from "./eslint"`，避免桶文件与被引用文件互相引用形成循环依赖
+- **桶文件内部统一聚合导出**：普通模块用 `export * from "./xxx"`；纯类型模块用 `export type * from "./types"`；默认导出模块用 `export { default as X } from "./xxx"`
+- **对外 API 由 `src/export.ts` 统一收口**：只挑选需要公开的类型与函数，不整包透出
+- **根目录配置文件属于独立入口**：`eslint.config.ts`、`stylelint.config.ts` 直接引用所需的单个配置模块，不走桶文件，避免无关工具的配置被一并载入
 
 `.npmrc` 里有两个开关：
 

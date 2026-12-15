@@ -1,7 +1,6 @@
-import type { LintContext, LintProblem, LintResult } from "../core/types";
+import type { LintContext, LintProblem, LintResult } from "../core";
 import { PROBLEM_TEXT } from "../langs";
-import { readTextFile, writeTextFile } from "../utils/fs";
-import { formatYaml } from "../utils/yaml";
+import { formatYaml, readTextFile, writeTextFile } from "../utils";
 
 export async function lintYamllint(context: LintContext): Promise<LintResult> {
 	const problems: LintProblem[] = [];

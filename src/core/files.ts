@@ -31,7 +31,7 @@ const LINTER_EXTENSIONS: Record<LinterName, string[]> = {
 	yamllint: [".yaml", ".yml"]
 };
 
-export const LINTER_PATTERNS: Record<LinterName, string[]> = {
+const LINTER_PATTERNS: Record<LinterName, string[]> = {
 	eslint: ["**/*.{cjs,cjsx,cts,ctsx,html,js,jsx,mjs,mjsx,mts,mtsx,ts,tsx,vue}"],
 	jsonlint: ["**/*.json"],
 	markdownlint: ["**/*.{markdown,md}"],
@@ -39,23 +39,23 @@ export const LINTER_PATTERNS: Record<LinterName, string[]> = {
 	yamllint: ["**/*.{yaml,yml}"]
 };
 
-export interface FindFilesOptions {
+interface FindFilesOptions {
 	cwd: string
 	ignores: string[]
 	patterns: string[]
 	targets?: string[]
 }
 
-export function isLinterFile(linter: LinterName, filePath: string): boolean {
+function isLinterFile(linter: LinterName, filePath: string): boolean {
 	const extensions = LINTER_EXTENSIONS[linter];
 	return extensions.some(extension => filePath.endsWith(extension));
 }
 
-export function getLinterIgnores(linter: LinterName, userIgnores: string[] = []): string[] {
+function getLinterIgnores(linter: LinterName, userIgnores: string[] = []): string[] {
 	return [...BUILTIN_IGNORES, ...DEFAULT_IGNORES[linter], ...userIgnores];
 }
 
-export async function findFiles(options: FindFilesOptions): Promise<string[]> {
+async function findFiles(options: FindFilesOptions): Promise<string[]> {
 	const { cwd, ignores, patterns, targets } = options;
 	const matcher = Ignore().add(ignores);
 	const searchPatterns: string[] = [];
@@ -88,3 +88,6 @@ export async function findFiles(options: FindFilesOptions): Promise<string[]> {
 			.join("/")));
 	return [...new Set([...inside, ...outsideFiles])].sort();
 }
+
+export type { FindFilesOptions };
+export { findFiles, getLinterIgnores, isLinterFile, LINTER_PATTERNS };

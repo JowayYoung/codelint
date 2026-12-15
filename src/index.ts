@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { argv, exit, version } from "node:process";
@@ -6,8 +8,8 @@ import Chalk from "chalk";
 import { Command } from "commander";
 import Semver from "semver";
 
-import type { LinterName } from "./core/types";
-import { reportLinter, reportSummary } from "./core/reporter";
+import type { LinterName } from "./core";
+import { reportLinter, reportSummary } from "./core";
 import { ACTION_TEXT, CMD_TEXT, LINTER_TEXT, LINT_TEXT } from "./langs";
 import { Init, runLinters } from "./libs";
 

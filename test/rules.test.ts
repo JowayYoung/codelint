@@ -2,7 +2,7 @@ import { ESLint } from "eslint";
 import TypescriptEslint from "typescript-eslint";
 import { describe, expect, it } from "vitest";
 
-import CodelintPlugin from "../src/rules";
+import { codelintPlugin } from "../src/rules";
 
 async function lint(code: string, rule: string, fix = true): Promise<{ output: string; problems: ESLint.LintResult["messages"] }> {
 	const eslint = new ESLint({
@@ -16,7 +16,7 @@ async function lint(code: string, rule: string, fix = true): Promise<{ output: s
 					sourceType: "module"
 				},
 				plugins: {
-					codelint: CodelintPlugin
+					codelint: codelintPlugin
 				},
 				rules: {
 					[`codelint/${rule}`]: "error"
@@ -113,6 +113,141 @@ describe("codelint/sort-exports", () => {
 	});
 });
 
+describe("codelint/aggregate-exports", () => {
+	it("多个 export 提取到文件末尾并区分 type 与普通导出", async() => {
+		const source = [
+			"export const b = 2;",
+			"export interface A {}",
+			"export function c() {}"
+		].join("\n");
+		const result = await lint(source, "aggregate-exports");
+		const expected = [
+			"const b = 2;",
+			"interface A {}",
+			"function c() {}",
+			"",
+			"export type { A };",
+			"export { b, c };"
+		].join("\n");
+		expect(result.output).toBe(expected);
+	});
+	it("单个 export 时保持原样", async() => {
+		const source = "export const a = 1;";
+		const result = await lint(source, "aggregate-exports", false);
+		expect(result.problems).toEqual([]);
+	});
+	it("已经是末尾聚合形式时不报错", async() => {
+		const source = [
+			"const a = 1;",
+			"const b = 2;",
+			"",
+			"export type { A };",
+			"export { a, b };"
+		].join("\n");
+		const result = await lint(source, "aggregate-exports", false);
+		expect(result.problems).toEqual([]);
+	});
+	it("保留 default 与 re-export 不做处理", async() => {
+		const source = [
+			"export { a } from \"./a\";",
+			"export * from \"./b\";",
+			"export default function main() {}"
+		].join("\n");
+		const result = await lint(source, "aggregate-exports", false);
+		expect(result.problems).toEqual([]);
+	});
+	it("混合 type 成员的导出语句也会被拆分", async() => {
+		const source = [
+			"export const a = 1;",
+			"export { type T, b };"
+		].join("\n");
+		const result = await lint(source, "aggregate-exports");
+		const expected = [
+			"const a = 1;",
+			"",
+			"export type { T };",
+			"export { a, b };"
+		].join("\n");
+		expect(result.output).toBe(expected);
+	});
+	it("保留导出别名", async() => {
+		const source = [
+			"export const a = 1;",
+			"export { b as c };"
+		].join("\n");
+		const result = await lint(source, "aggregate-exports");
+		const expected = [
+			"const a = 1;",
+			"",
+			"export { a, b as c };"
+		].join("\n");
+		expect(result.output).toBe(expected);
+	});
+	it("支持解构与多变量声明", async() => {
+		const source = [
+			"export const { a, b } = obj;",
+			"export const [c] = arr;"
+		].join("\n");
+		const result = await lint(source, "aggregate-exports");
+		expect(result.output).toBe([
+			"const { a, b } = obj;",
+			"const [c] = arr;",
+			"",
+			"export { a, b, c };"
+		].join("\n"));
+	});
+	it("文件中间的 export 会被移动到末尾", async() => {
+		const source = [
+			"export const a = 1;",
+			"const x = 2;",
+			"export const b = 3;",
+			"const y = 4;"
+		].join("\n");
+		const result = await lint(source, "aggregate-exports");
+		expect(result.output).toBe([
+			"const a = 1;",
+			"const x = 2;",
+			"const b = 3;",
+			"const y = 4;",
+			"",
+			"export { a, b };"
+		].join("\n"));
+	});
+	it("enum 归入普通导出，interface 归入类型导出", async() => {
+		const source = [
+			"export enum E { A }",
+			"export interface I {}"
+		].join("\n");
+		const result = await lint(source, "aggregate-exports");
+		expect(result.output).toBe([
+			"enum E { A }",
+			"interface I {}",
+			"",
+			"export type { I };",
+			"export { E };"
+		].join("\n"));
+	});
+	it("保留文件末尾换行", async() => {
+		const source = "export const a = 1;\nexport const b = 2;\n";
+		const result = await lint(source, "aggregate-exports");
+		expect(result.output).toBe("const a = 1;\nconst b = 2;\n\nexport { a, b };\n");
+	});
+	it("成员过多时拆成多行", async() => {
+		const names = Array.from({ length: 15 }, (_, index) => `value${String(index).padStart(2, "0")}`);
+		const source = names.map(name => `export const ${name} = 1;`).join("\n");
+		const result = await lint(source, "aggregate-exports");
+		expect(result.output).toContain("export {\n\tvalue00,");
+		expect(result.output).toContain("\tvalue14\n};");
+	});
+	it("修复结果幂等", async() => {
+		const source = "export const b = 2;\nexport interface A {}\nexport function c() {}";
+		const once = await lint(source, "aggregate-exports");
+		const twice = await lint(once.output, "aggregate-exports");
+		expect(twice.output).toBe(once.output);
+		expect(twice.problems).toEqual([]);
+	});
+});
+
 describe("codelint/no-blank-lines-in-function", () => {
 	it("移除函数与箭头函数体内的空行", async() => {
 		const source = [
@@ -162,6 +297,18 @@ describe("codelint/no-blank-lines-in-function", () => {
 });
 
 describe("codelint/no-comments", () => {
+	it("保留 hashbang 并移除其余注释", async() => {
+		const source = [
+			"#!/usr/bin/env node",
+			"// top",
+			"const a = 1;"
+		].join("\n");
+		const result = await lint(source, "no-comments");
+		expect(result.output).toBe([
+			"#!/usr/bin/env node",
+			"const a = 1;"
+		].join("\n"));
+	});
 	it("移除注释并保留三斜线指令", async() => {
 		const source = [
 			"/// <reference types=\"node\" />",

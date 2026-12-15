@@ -3,16 +3,16 @@ import type { YAMLError } from "yaml";
 import { format } from "prettier";
 import { parseAllDocuments, visit } from "yaml";
 
-export interface YamlPosition {
+interface YamlPosition {
 	column: number
 	line: number
 }
 
-export interface YamlFormatError extends YamlPosition {
+interface YamlFormatError extends YamlPosition {
 	message: string
 }
 
-export interface YamlFormatResult {
+interface YamlFormatResult {
 	content: string
 	errors: YamlFormatError[]
 	warnings: YamlFormatError[]
@@ -72,7 +72,7 @@ function toPosition(error: YAMLError): YamlFormatError {
 	};
 }
 
-export async function formatYaml(text: string): Promise<YamlFormatResult> {
+async function formatYaml(text: string): Promise<YamlFormatResult> {
 	const docs = parseAllDocuments(text, { prettyErrors: true, uniqueKeys: true });
 	const errors: YamlFormatError[] = [];
 	const warnings: YamlFormatError[] = [];
@@ -95,3 +95,6 @@ export async function formatYaml(text: string): Promise<YamlFormatResult> {
 	const content = formatted.replace(/[\r\n]+$/, "");
 	return { content, errors, warnings };
 }
+
+export type { YamlFormatError, YamlFormatResult, YamlPosition };
+export { formatYaml };

@@ -1,7 +1,6 @@
-import type { LintContext, LintProblem, LintResult } from "../core/types";
+import type { LintContext, LintProblem, LintResult } from "../core";
 import { PROBLEM_TEXT } from "../langs";
-import { readTextFile, writeTextFile } from "../utils/fs";
-import { formatJson } from "../utils/json";
+import { formatJson, readTextFile, writeTextFile } from "../utils";
 
 export function lintJsonlint(context: LintContext): LintResult {
 	const problems: LintProblem[] = [];

@@ -1,7 +1,6 @@
 {
 	"name": "easy-codelint",
 	"version": "1.0.0",
-	"license": "MIT",
 	"description": "一个整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Prettier 的一站式前端代码校验工具",
 	"keywords": [
 		"easy-codelint",
@@ -18,6 +17,7 @@
 		"prettier",
 		"typescript"
 	],
+	"license": "MIT",
 	"author": {
 		"name": "JowayYoung",
 		"email": "young.joway@outlook.com"
@@ -32,30 +32,14 @@
 		"url": "https://github.com/JowayYoung/easy-codelint/issues"
 	},
 	"type": "module",
-	"main": "dist/index.js",
+	"main": "dist/export.js",
 	"exports": {
 		".": {
 			"types": "./dist/export.d.ts",
 			"development": "./src/export.ts",
 			"import": "./dist/export.js",
 			"default": "./dist/export.js"
-		},
-		"./eslint": {
-			"types": "./dist/eslint.d.ts",
-			"development": "./src/configs/eslint.ts",
-			"import": "./dist/eslint.js",
-			"default": "./dist/eslint.js"
-		},
-		"./stylelint": {
-			"types": "./dist/stylelint.d.ts",
-			"development": "./src/configs/stylelint.ts",
-			"import": "./dist/stylelint.js",
-			"default": "./dist/stylelint.js"
 		}
-	},
-	"engines": {
-		"node": ">=22.0.0",
-		"npm": ">=10.5.1"
 	},
 	"bin": {
 		"codelint": "dist/index.js"
@@ -72,6 +56,14 @@
 		"publish:dry": "npm publish --dry-run",
 		"purge": "rm -rf dist node_modules package-lock.json",
 		"test": "vitest run"
+	},
+	"config": {
+		"commitizen": {
+			"path": "node_modules/cz-customizable"
+		},
+		"cz-customizable": {
+			"config": "czrc.cjs"
+		}
 	},
 	"dependencies": {
 		"@eslint/js": "10.0.1",
@@ -126,6 +118,10 @@
 		"vite": "8.4.4",
 		"vitest": "5.1.2"
 	},
+	"engines": {
+		"node": ">=22.0.0",
+		"npm": ">=10.5.1"
+	},
 	"files": [
 		"dist",
 		"scripts",
@@ -133,13 +129,5 @@
 	],
 	"publishConfig": {
 		"access": "public"
-	},
-	"config": {
-		"commitizen": {
-			"path": "node_modules/cz-customizable"
-		},
-		"cz-customizable": {
-			"config": "czrc.cjs"
-		}
 	}
 }

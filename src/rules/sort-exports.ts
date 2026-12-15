@@ -1,7 +1,7 @@
 import type { Rule } from "eslint";
 
 import type { DeclarationKind } from "./shared";
-import { compareKeys, compareKinds } from "./shared";
+import { compareKeys, compareKinds, shapeRank } from "./shared";
 
 interface ExportStatement {
 	end: number
@@ -77,16 +77,6 @@ function specifierName(item: string): string {
 
 function specifierKey(item: string): string {
 	return specifierName(item).toLowerCase();
-}
-
-function shapeRank(name: string): number {
-	if (/^[A-Z][A-Z0-9_]*$/.test(name)) {
-		return 2;
-	}
-	if (/^[A-Z]/.test(name)) {
-		return 0;
-	}
-	return 1;
 }
 
 function sortSpecifiers(items: string[]): string[] {

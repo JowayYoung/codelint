@@ -1,13 +1,13 @@
-export type LinterName = "eslint" | "jsonlint" | "markdownlint" | "stylelint" | "yamllint";
+type LinterName = "eslint" | "jsonlint" | "markdownlint" | "stylelint" | "yamllint";
 
-export type LintSeverity = "error" | "warning";
+type LintSeverity = "error" | "warning";
 
-export interface CodelintLinterConfig {
+interface CodelintLinterConfig {
 	enable?: boolean
 	ignores?: string[]
 }
 
-export interface CodelintConfig {
+interface CodelintConfig {
 	eslint?: CodelintLinterConfig
 	jsonlint?: CodelintLinterConfig
 	markdownlint?: CodelintLinterConfig
@@ -15,14 +15,14 @@ export interface CodelintConfig {
 	yamllint?: CodelintLinterConfig
 }
 
-export interface ResolvedLinterConfig {
+interface ResolvedLinterConfig {
 	enable: boolean
 	ignores: string[]
 }
 
-export type ResolvedCodelintConfig = Record<LinterName, ResolvedLinterConfig>;
+type ResolvedCodelintConfig = Record<LinterName, ResolvedLinterConfig>;
 
-export interface LintProblem {
+interface LintProblem {
 	column: number
 	filePath: string
 	fixable?: boolean
@@ -32,13 +32,13 @@ export interface LintProblem {
 	severity: LintSeverity
 }
 
-export interface LintContext {
+interface LintContext {
 	cwd: string
 	files: string[]
 	fix: boolean
 }
 
-export interface LintResult {
+interface LintResult {
 	errorCount: number
 	fixed: boolean
 	fixedCount: number
@@ -46,7 +46,7 @@ export interface LintResult {
 	warningCount: number
 }
 
-export interface RunCodelintOptions {
+interface RunCodelintOptions {
 	configPath?: string
 	cwd?: string
 	files?: string[]
@@ -54,9 +54,23 @@ export interface RunCodelintOptions {
 	linters?: LinterName[]
 }
 
-export interface CodelintResult {
+interface CodelintResult {
 	errorCount: number
 	fixedCount: number
 	problems: LintProblem[]
 	warningCount: number
 }
+
+export type {
+	CodelintConfig,
+	CodelintLinterConfig,
+	CodelintResult,
+	LintContext,
+	LinterName,
+	LintProblem,
+	LintResult,
+	LintSeverity,
+	ResolvedCodelintConfig,
+	ResolvedLinterConfig,
+	RunCodelintOptions
+};
