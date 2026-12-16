@@ -11,7 +11,7 @@
 - **规则强制内置**：Eslint、Stylelint、Prettier 的规则与格式化配置都写死在包里，用户改不了，也不读取用户目录下的任何 Eslint / Stylelint / Prettier 配置
 - **自带格式化**：JSON 与 YAML 既是检查器也是格式化器，校验时自动修复可修复的问题并回写
 - **统一输出**：五个工具的输出风格一致，退出码统一，方便接入 CI
-- **三种形态**：同一个包同时提供 CLI 命令、Node API 与 VS Code 插件
+- **四种方式**：同一个包提供 CLI 命令、Node API 与 VS Code 插件，另外提供 AI Skill（通过 Skills 远程安装），让 AI 写完代码后自己校验并修复到通过
 
 ## 安装
 
@@ -20,6 +20,12 @@ npm i -D easy-codelint
 ```
 
 也可以直接安装 VS Code 插件，无需在项目里安装任何依赖。
+
+给 AI 助手使用时，再安装对应的 Skill：
+
+```bash
+npx skills add JowayYoung/easy-codelint
+```
 
 ## 使用
 
@@ -134,6 +140,19 @@ npm run ext:package
 - `package.json`、各类 lockfile 依旧被 jsonlint 与 yamllint 默认排除，避免与 npm 的写入互相打架
 - 若同时开启了编辑器内置的「保存时格式化」，内置格式化会在本插件修复之后执行，最终格式以内置格式化结果为准
 - 项目存在 `tsconfig.json` 时会开启 Eslint 的类型感知规则，首次校验需要构建 TypeScript 程序，耗时较长
+
+## AI Skill
+
+仓库里的 `skill/SKILL.md` 是一份面向 AI 助手的使用说明，让 AI 在写完代码后自己调用本工具校验并修复到通过：
+
+```bash
+npx skills add JowayYoung/easy-codelint
+```
+
+- Skill 通过 Skills 从仓库远程安装，**不随 npm 包发布**：npm 包只服务于 CLI 与 API，Skill 单独走 Skills 渠道
+- 它不执行校验本身，而是告诉 AI 什么时候调用、怎么调用 CLI / API、怎么解读输出、怎么修复剩余问题
+- 约定 AI 在**本次会话的代码全部写完**后再统一运行一次，不要每生成一个文件就跑一遍
+- 内置了常用风格速查，让 AI 一次写对，减少校验往返
 
 ## 配置说明
 
@@ -270,6 +289,8 @@ npm run ext:package  # 打包 VS Code 插件
 | VS Code 插件 | `main` | `dist-vscode/extension.js` |
 
 VS Code 插件把依赖原样随扩展分发（`build/vsix-deps.ts` 负责装配），因此插件里的运行时行为与 CLI 完全一致，不会出现「编辑器里过了、CI 里没过」。
+
+`skill/` 不在这三种产物里，也不在 `package.json` 的 `files` 中，通过 Skills 从仓库远程安装。
 
 ### 目录结构与引用规范
 
