@@ -1,5 +1,6 @@
 {
 	"name": "easy-codelint",
+	"displayName": "Easy Codelint",
 	"version": "1.0.0",
 	"description": "一个整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Prettier 的一站式前端代码校验工具",
 	"keywords": [
