@@ -1,119 +1,115 @@
 <!doctype html>
 <html lang="zh-CN" class="scroll-smooth">
-<head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>easy-codelint | 一个包管好仓库里所有代码的风格</title>
-	<meta name="description" content="easy-codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖。一个配置文件，一条命令，自动校验并修复代码风格。">
-	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-	<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
-	<meta property="og:type" content="website">
-	<meta property="og:title" content="easy-codelint | 一个包管好仓库里所有代码的风格">
-	<meta property="og:description" content="一个依赖，一个配置文件，一条命令，自动校验并修复代码风格。">
-	<meta property="og:url" content="https://yangzw.vip">
-	<link rel="canonical" href="https://yangzw.vip">
-	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='%2334d399' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>easy-codelint | 一个包管好仓库里所有代码的风格</title>
+		<meta name="description" content="easy-codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖。一个配置文件，一条命令，自动校验并修复代码风格。" />
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="easy-codelint | 一个包管好仓库里所有代码的风格" />
+		<meta property="og:description" content="一个依赖，一个配置文件，一条命令，自动校验并修复代码风格。" />
+		<meta property="og:url" content="https://yangzw.vip" />
+		<link rel="canonical" href="https://yangzw.vip" />
+		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='%2334d399' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script>
-		globalThis.tailwind.config = {
-			darkMode: "media",
-			theme: {
-				extend: {
-					fontFamily: {
-						sans: ["-apple-system", "BlinkMacSystemFont", "\"Segoe UI\"", "\"PingFang SC\"", "\"Hiragino Sans GB\"", "\"Microsoft YaHei\"", "\"Noto Sans CJK SC\"", "sans-serif"],
-						mono: ["ui-monospace", "SFMono-Regular", "\"SF Mono\"", "Menlo", "Consolas", "\"Liberation Mono\"", "\"Noto Sans Mono CJK SC\"", "monospace"]
+		<script src="https://cdn.tailwindcss.com"></script>
+		<script>
+			globalThis.tailwind.config = {
+				darkMode: "media",
+				theme: {
+					extend: {
+						fontFamily: {
+							mono: ["ui-monospace", "SFMono-Regular", '"SF Mono"', "Menlo", "Consolas", '"Liberation Mono"', '"Noto Sans Mono CJK SC"', "monospace"],
+							sans: ["-apple-system", "BlinkMacSystemFont", '"Segoe UI"', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"Noto Sans CJK SC"', "sans-serif"]
+						}
 					}
 				}
-			}
-		};
-	</script>
+			};
+		</script>
 
-	<style>
-		/* 标题折行均分，避免中文标题出现单字孤行 */
-		.balance {
-			text-wrap: balance;
-		}
-
-		/* 滚动进场：只在用户没有关闭动效时启用 */
-		@media (prefers-reduced-motion: no-preference) {
-			[data-reveal] {
-				opacity: 0;
-				transform: translateY(14px);
-				transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-			}
-			[data-reveal].is-in {
-				opacity: 1;
-				transform: none;
-			}
-		}
-	</style>
-	<noscript>
 		<style>
-			[data-reveal] { opacity: 1 !important; transform: none !important; }
+			/* 标题折行均分，避免中文标题出现单字孤行 */
+			.balance {
+				text-wrap: balance;
+			}
+			/* 滚动进场：只在用户没有关闭动效时启用 */
+			@media (prefers-reduced-motion: no-preference) {
+				[data-reveal] {
+					opacity: 0;
+					transform: translateY(14px);
+					transition:
+						opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+						transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+				}
+				[data-reveal].is-in {
+					opacity: 1;
+					transform: none;
+				}
+			}
 		</style>
-	</noscript>
-</head>
+		<noscript>
+			<style>
+				[data-reveal] {
+					opacity: 1 !important;
+					transform: none !important;
+				}
+			</style>
+		</noscript>
+	</head>
 
-<body class="bg-white text-zinc-900 antialiased selection:bg-emerald-200 selection:text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 dark:selection:bg-emerald-500/30 dark:selection:text-zinc-50">
+	<body class="bg-white text-zinc-900 antialiased selection:bg-emerald-200 selection:text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 dark:selection:bg-emerald-500/30 dark:selection:text-zinc-50">
+		<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-zinc-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white">跳到主要内容</a>
 
-	<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-zinc-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white">跳到主要内容</a>
+		<!-- 导航 -->
+		<header class="sticky top-0 z-40 border-b border-zinc-200 bg-white/85 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/85">
+			<nav class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:px-6">
+				<a href="#" class="flex shrink-0 items-center gap-2.5">
+					<span class="flex h-6 w-6 items-center justify-center rounded bg-zinc-900 font-mono text-xs font-semibold text-emerald-400 dark:bg-zinc-100 dark:text-emerald-600">✓</span>
+					<span class="font-mono text-sm font-semibold tracking-tight">easy-codelint</span>
+				</a>
 
-	<!-- 导航 -->
-	<header class="sticky top-0 z-40 border-b border-zinc-200 bg-white/85 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/85">
-		<nav class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:px-6">
-			<a href="#" class="flex shrink-0 items-center gap-2.5">
-				<span class="flex h-6 w-6 items-center justify-center rounded bg-zinc-900 font-mono text-xs font-semibold text-emerald-400 dark:bg-zinc-100 dark:text-emerald-600">✓</span>
-				<span class="font-mono text-sm font-semibold tracking-tight">easy-codelint</span>
-			</a>
-
-			<div class="ml-auto hidden items-center gap-7 text-sm text-zinc-600 md:flex dark:text-zinc-400">
-				<a href="#features" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">特性</a>
-				<a href="#usage" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">用法</a>
-				<a href="#rules" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">内置规则</a>
-				<a href="#faq" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">常见问题</a>
-			</div>
-
-			<a href="https://github.com/JowayYoung/easy-codelint" class="ml-auto flex items-center gap-2 rounded-lg border border-zinc-200 px-3.5 py-1.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-100 active:translate-y-px md:ml-0 dark:border-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-900">
-				GitHub 仓库
-			</a>
-		</nav>
-	</header>
-
-	<main id="main">
-
-		<!-- 首屏 -->
-		<section class="mx-auto max-w-6xl px-5 pb-20 pt-16 sm:px-6 lg:pb-24 lg:pt-20">
-			<div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
-				<div class="lg:col-span-6">
-					<p class="font-mono text-xs tracking-wide text-zinc-500 dark:text-zinc-500">easy-codelint</p>
-					<h1 class="balance mt-4 text-3xl font-semibold leading-[1.15] tracking-tight text-zinc-900 md:text-[2.75rem] lg:text-5xl dark:text-zinc-50">
-						一个包，一条命令，管好仓库的代码风格
-					</h1>
-					<p class="mt-5 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-						easy-codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint 和 Prettier 装进同一个依赖。你只写一个配置文件，剩下的交给它。
-					</p>
-
-					<div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-						<button type="button" data-copy="npm i -D easy-codelint" class="group flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-left font-mono text-sm text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-100 active:translate-y-px dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800">
-							<span class="select-none text-zinc-400">$</span>
-							<span class="select-none">npm i -D easy-codelint</span>
-							<span data-copy-label class="ml-auto select-none text-xs text-zinc-400 transition-opacity">复制</span>
-						</button>
-						<a href="https://github.com/JowayYoung/easy-codelint" class="inline-flex items-center gap-2 text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-emerald-600 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-emerald-400">
-							GitHub 仓库
-							<span aria-hidden="true" class="text-zinc-400">↗</span>
-						</a>
-					</div>
+				<div class="ml-auto hidden items-center gap-7 text-sm text-zinc-600 md:flex dark:text-zinc-400">
+					<a href="#features" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">特性</a>
+					<a href="#usage" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">用法</a>
+					<a href="#rules" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">内置规则</a>
+					<a href="#faq" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">常见问题</a>
 				</div>
 
-				<div class="min-w-0 lg:col-span-6" data-reveal>
-					<div class="overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-						<div class="flex items-center gap-2 border-b border-zinc-200 px-4 py-2.5 dark:border-zinc-800">
-							<span class="font-mono text-xs text-zinc-500 dark:text-zinc-500">codelint</span>
-							<span class="font-mono text-xs text-zinc-400 dark:text-zinc-600">~/projects/app</span>
+				<a href="https://github.com/JowayYoung/easy-codelint" class="ml-auto flex items-center gap-2 rounded-lg border border-zinc-200 px-3.5 py-1.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-100 active:translate-y-px md:ml-0 dark:border-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-900"> GitHub 仓库 </a>
+			</nav>
+		</header>
+
+		<main id="main">
+			<!-- 首屏 -->
+			<section class="mx-auto max-w-6xl px-5 pb-20 pt-16 sm:px-6 lg:pb-24 lg:pt-20">
+				<div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+					<div class="lg:col-span-6">
+						<p class="font-mono text-xs tracking-wide text-zinc-500 dark:text-zinc-500">easy-codelint</p>
+						<h1 class="balance mt-4 text-3xl font-semibold leading-[1.15] tracking-tight text-zinc-900 md:text-[2.75rem] lg:text-5xl dark:text-zinc-50">一个包，一条命令，管好仓库的代码风格</h1>
+						<p class="mt-5 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">easy-codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint 和 Prettier 装进同一个依赖。你只写一个配置文件，剩下的交给它。</p>
+
+						<div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+							<button type="button" data-copy="npm i -D easy-codelint" class="group flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-left font-mono text-sm text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-100 active:translate-y-px dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800">
+								<span class="select-none text-zinc-400">$</span>
+								<span class="select-none">npm i -D easy-codelint</span>
+								<span data-copy-label class="ml-auto select-none text-xs text-zinc-400 transition-opacity">复制</span>
+							</button>
+							<a href="https://github.com/JowayYoung/easy-codelint" class="inline-flex items-center gap-2 text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-emerald-600 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-emerald-400">
+								GitHub 仓库
+								<span aria-hidden="true" class="text-zinc-400">↗</span>
+							</a>
 						</div>
-						<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.75] sm:text-[13px]"><code><span class="text-zinc-400">$</span> <span class="font-semibold text-emerald-700 dark:text-emerald-400">codelint</span>
+					</div>
+
+					<div class="min-w-0 lg:col-span-6" data-reveal>
+						<div class="overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+							<div class="flex items-center gap-2 border-b border-zinc-200 px-4 py-2.5 dark:border-zinc-800">
+								<span class="font-mono text-xs text-zinc-500 dark:text-zinc-500">codelint</span>
+								<span class="font-mono text-xs text-zinc-400 dark:text-zinc-600">~/projects/app</span>
+							</div>
+							<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.75] sm:text-[13px]"><code><span class="text-zinc-400">$</span> <span class="font-semibold text-emerald-700 dark:text-emerald-400">codelint</span>
 
 <span class="text-zinc-500 dark:text-zinc-400">src/demo.ts</span>
   <span class="text-zinc-400">6:8</span>   <span class="text-red-600 dark:text-red-400">error</span>  <span class="text-zinc-700 dark:text-zinc-300">Missing return type on function.</span>
@@ -128,95 +124,79 @@
 <span class="text-emerald-700 dark:text-emerald-400">✔ Yamllint 通过</span>
 <span class="text-emerald-700 dark:text-emerald-400">✔ 已自动修复 5 个文件</span>
 <span class="text-red-600 dark:text-red-400">✖ 发现 2 个问题（2 个错误，0 个警告）</span></code></pre>
+						</div>
 					</div>
 				</div>
-			</div>
-		</section>
+			</section>
 
-		<!-- 核心特性 -->
-		<section id="features" class="border-t border-zinc-200 dark:border-zinc-800">
-			<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
-				<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">
-					不用自己装六个工具
-				</h2>
-				<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-					分开装意味着六个配置文件、六套版本、六个升级节奏，还要在 CI 上适配六种输出。easy-codelint 把它们合成一个依赖和一个配置文件。
-				</p>
+			<!-- 核心特性 -->
+			<section id="features" class="border-t border-zinc-200 dark:border-zinc-800">
+				<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
+					<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">不用自己装六个工具</h2>
+					<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">分开装意味着六个配置文件、六套版本、六个升级节奏，还要在 CI 上适配六种输出。easy-codelint 把它们合成一个依赖和一个配置文件。</p>
 
-				<div class="mt-12 grid gap-4 lg:grid-cols-12">
-					<div class="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-7" data-reveal>
-						<h3 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">只装一个包</h3>
-						<p class="mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							六个工具和它们的插件预设全部是 easy-codelint 的依赖，不用单独安装，也不用自己处理版本冲突。
-						</p>
-						<div class="mt-6 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60">
-							<pre class="overflow-x-auto px-4 py-3.5 font-mono text-xs leading-relaxed"><code><span class="text-zinc-400">$</span> npm i -D easy-codelint
+					<div class="mt-12 grid gap-4 lg:grid-cols-12">
+						<div class="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-7" data-reveal>
+							<h3 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">只装一个包</h3>
+							<p class="mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">六个工具和它们的插件预设全部是 easy-codelint 的依赖，不用单独安装，也不用自己处理版本冲突。</p>
+							<div class="mt-6 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60">
+								<pre class="overflow-x-auto px-4 py-3.5 font-mono text-xs leading-relaxed"><code><span class="text-zinc-400">$</span> npm i -D easy-codelint
 
 <span class="text-zinc-500 dark:text-zinc-400">// 装完就都在你的 node_modules 里</span>
 <span class="text-emerald-700 dark:text-emerald-400">eslint</span>        <span class="text-emerald-700 dark:text-emerald-400">stylelint</span>     <span class="text-emerald-700 dark:text-emerald-400">markdownlint</span>
 <span class="text-emerald-700 dark:text-emerald-400">jsonlint</span>      <span class="text-emerald-700 dark:text-emerald-400">yamllint</span>      <span class="text-emerald-700 dark:text-emerald-400">prettier</span></code></pre>
+							</div>
 						</div>
-					</div>
 
-					<div class="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-5" data-reveal>
-						<h3 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">一个配置文件</h3>
-						<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							每个工具只有 enable 与 ignores 两个参数。段落不存在就不运行，写 enable: false 才关闭。
-						</p>
-						<div class="mt-6 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60">
-							<pre class="overflow-x-auto px-4 py-3.5 font-mono text-xs leading-relaxed"><code><span class="text-zinc-500 dark:text-zinc-400">// codelint.config.ts</span>
+						<div class="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-5" data-reveal>
+							<h3 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">一个配置文件</h3>
+							<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">每个工具只有 enable 与 ignores 两个参数。段落不存在就不运行，写 enable: false 才关闭。</p>
+							<div class="mt-6 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60">
+								<pre class="overflow-x-auto px-4 py-3.5 font-mono text-xs leading-relaxed"><code><span class="text-zinc-500 dark:text-zinc-400">// codelint.config.ts</span>
 <span class="text-violet-700 dark:text-violet-400">export default</span> {
   <span class="text-zinc-700 dark:text-zinc-300">eslint</span>: { <span class="text-zinc-700 dark:text-zinc-300">enable</span>: <span class="text-emerald-700 dark:text-emerald-400">true</span>, <span class="text-zinc-700 dark:text-zinc-300">ignores</span>: [] },
   <span class="text-zinc-700 dark:text-zinc-300">stylelint</span>: { <span class="text-zinc-700 dark:text-zinc-300">enable</span>: <span class="text-emerald-700 dark:text-emerald-400">true</span>, <span class="text-zinc-700 dark:text-zinc-300">ignores</span>: [] }
 };</code></pre>
+							</div>
 						</div>
-					</div>
 
-					<div class="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-5" data-reveal>
-						<h3 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">规则写死在包里</h3>
-						<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							Eslint、Stylelint、Prettier 的规则和格式化配置都内置在包里，你改不了，它也不会去读你机器上的 .eslintrc 和 .prettierrc。团队之间不会因为配置漂移对不齐。
-						</p>
-						<div class="mt-5 space-y-1 font-mono text-xs text-emerald-700 dark:text-emerald-400">
-							<p>codelint/sort-imports</p>
-							<p>codelint/sort-exports</p>
-							<p>codelint/aggregate-exports</p>
+						<div class="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-5" data-reveal>
+							<h3 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">规则写死在包里</h3>
+							<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">Eslint、Stylelint、Prettier 的规则和格式化配置都内置在包里，你改不了，它也不会去读你机器上的 .eslintrc 和 .prettierrc。团队之间不会因为配置漂移对不齐。</p>
+							<div class="mt-5 space-y-1 font-mono text-xs text-emerald-700 dark:text-emerald-400">
+								<p>codelint/sort-imports</p>
+								<p>codelint/sort-exports</p>
+								<p>codelint/aggregate-exports</p>
+							</div>
 						</div>
-					</div>
 
-					<div class="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-7" data-reveal>
-						<h3 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">统一输出，退出码能接 CI</h3>
-						<p class="mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							五个工具的输出风格一致，发现问题退出码为 1，通过为 0。接到流水线或 pre-commit 上不用再适配。
-						</p>
-						<div class="mt-6 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60">
-							<pre class="overflow-x-auto px-4 py-3.5 font-mono text-xs leading-relaxed"><code><span class="text-red-600 dark:text-red-400">✖ Eslint 发现 2 个问题</span>
+						<div class="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-7" data-reveal>
+							<h3 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">统一输出，退出码能接 CI</h3>
+							<p class="mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">五个工具的输出风格一致，发现问题退出码为 1，通过为 0。接到流水线或 pre-commit 上不用再适配。</p>
+							<div class="mt-6 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60">
+								<pre class="overflow-x-auto px-4 py-3.5 font-mono text-xs leading-relaxed"><code><span class="text-red-600 dark:text-red-400">✖ Eslint 发现 2 个问题</span>
 <span class="text-emerald-700 dark:text-emerald-400">✔ Stylelint 通过</span>
 <span class="text-emerald-700 dark:text-emerald-400">✔ 已自动修复 5 个文件</span>
 <span class="text-red-600 dark:text-red-400">✖ 发现 2 个问题（2 个错误，0 个警告）</span></code></pre>
+							</div>
 						</div>
 					</div>
 				</div>
-			</div>
-		</section>
+			</section>
 
-		<!-- 自动修复 -->
-		<section class="border-t border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/30">
-			<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
-				<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">
-					顺手把风格改回来
-				</h2>
-				<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-					下面是真实跑出来的一次改动。import 分组、注释清理、缩进和引号，校验的时候已经写回文件了。
-				</p>
+			<!-- 自动修复 -->
+			<section class="border-t border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/30">
+				<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
+					<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">顺手把风格改回来</h2>
+					<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">下面是真实跑出来的一次改动。import 分组、注释清理、缩进和引号，校验的时候已经写回文件了。</p>
 
-				<div class="mt-12 grid gap-4 lg:grid-cols-2">
-					<div class="min-w-0" data-reveal>
-						<div class="mb-3 flex items-center gap-2">
-							<span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">格式化前</span>
-						</div>
-						<div class="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-							<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.7]"><code><span class="text-zinc-600 dark:text-zinc-400">import</span> { readFileSync } <span class="text-zinc-600 dark:text-zinc-400">from</span> <span class="text-emerald-700 dark:text-emerald-400">"node:fs"</span>;
+					<div class="mt-12 grid gap-4 lg:grid-cols-2">
+						<div class="min-w-0" data-reveal>
+							<div class="mb-3 flex items-center gap-2">
+								<span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">格式化前</span>
+							</div>
+							<div class="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+								<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.7]"><code><span class="text-zinc-600 dark:text-zinc-400">import</span> { readFileSync } <span class="text-zinc-600 dark:text-zinc-400">from</span> <span class="text-emerald-700 dark:text-emerald-400">"node:fs"</span>;
 <span class="text-zinc-600 dark:text-zinc-400">import</span> { format } <span class="text-zinc-600 dark:text-zinc-400">from</span> <span class="text-emerald-700 dark:text-emerald-400">"./format"</span>;
 <span class="text-zinc-600 dark:text-zinc-400">import</span> { helper } <span class="text-zinc-600 dark:text-zinc-400">from</span> <span class="text-emerald-700 dark:text-emerald-400">"./helper"</span>;
 
@@ -227,15 +207,15 @@
     <span class="text-zinc-600 dark:text-zinc-400">const</span> data = JSON.parse(raw);
     <span class="text-zinc-600 dark:text-zinc-400">return</span> format(data, helper);
 }</code></pre>
+							</div>
 						</div>
-					</div>
 
-					<div class="min-w-0" data-reveal>
-						<div class="mb-3 flex items-center gap-2">
-							<span class="font-mono text-xs text-emerald-700 dark:text-emerald-400">格式化后</span>
-						</div>
-						<div class="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-							<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.7]"><code><span class="text-zinc-600 dark:text-zinc-400">import</span> { readFileSync } <span class="text-zinc-600 dark:text-zinc-400">from</span> <span class="text-emerald-700 dark:text-emerald-400">"node:fs"</span>;
+						<div class="min-w-0" data-reveal>
+							<div class="mb-3 flex items-center gap-2">
+								<span class="font-mono text-xs text-emerald-700 dark:text-emerald-400">格式化后</span>
+							</div>
+							<div class="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+								<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.7]"><code><span class="text-zinc-600 dark:text-zinc-400">import</span> { readFileSync } <span class="text-zinc-600 dark:text-zinc-400">from</span> <span class="text-emerald-700 dark:text-emerald-400">"node:fs"</span>;
 
 <span class="text-zinc-600 dark:text-zinc-400">import</span> { format } <span class="text-zinc-600 dark:text-zinc-400">from</span> <span class="text-emerald-700 dark:text-emerald-400">"./format"</span>;
 <span class="text-zinc-600 dark:text-zinc-400">import</span> { helper } <span class="text-zinc-600 dark:text-zinc-400">from</span> <span class="text-emerald-700 dark:text-emerald-400">"./helper"</span>;
@@ -245,65 +225,55 @@
 <span class="bg-emerald-50 dark:bg-emerald-500/10">	const data = JSON.parse(raw);</span>
 <span class="bg-emerald-50 dark:bg-emerald-500/10">	<span class="text-zinc-600 dark:text-zinc-400">return</span> format(data, helper);</span>
 }</code></pre>
+							</div>
 						</div>
 					</div>
+
+					<p class="mt-6 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">JSON 与 YAML 同理：键名按字母升序，缩进统一，文件末尾不留多余空行。</p>
 				</div>
+			</section>
 
-				<p class="mt-6 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-					JSON 与 YAML 同理：键名按字母升序，缩进统一，文件末尾不留多余空行。
-				</p>
-			</div>
-		</section>
+			<!-- 上手三步 -->
+			<section id="usage" class="border-t border-zinc-200 dark:border-zinc-800">
+				<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
+					<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">上手只有三步</h2>
+					<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">装一个依赖，生成一个配置文件，然后把命令接进项目脚本。</p>
 
-		<!-- 上手三步 -->
-		<section id="usage" class="border-t border-zinc-200 dark:border-zinc-800">
-			<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
-				<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">
-					上手只有三步
-				</h2>
-				<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-					装一个依赖，生成一个配置文件，然后把命令接进项目脚本。
-				</p>
-
-				<div class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-12">
-					<div class="min-w-0 lg:col-span-5">
-						<div data-reveal>
-							<h3 class="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">安装依赖</h3>
-							<div class="mt-3 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-								<pre class="overflow-x-auto px-4 py-3 font-mono text-xs"><code>npm i -D easy-codelint</code></pre>
+					<div class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-12">
+						<div class="min-w-0 lg:col-span-5">
+							<div data-reveal>
+								<h3 class="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">安装依赖</h3>
+								<div class="mt-3 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+									<pre class="overflow-x-auto px-4 py-3 font-mono text-xs"><code>npm i -D easy-codelint</code></pre>
+								</div>
 							</div>
-						</div>
 
-						<div class="mt-8 border-t border-zinc-200 pt-8 dark:border-zinc-800" data-reveal>
-							<h3 class="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">生成配置</h3>
-							<div class="mt-3 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-								<pre class="overflow-x-auto px-4 py-3 font-mono text-xs"><code>npm exec codelint init</code></pre>
+							<div class="mt-8 border-t border-zinc-200 pt-8 dark:border-zinc-800" data-reveal>
+								<h3 class="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">生成配置</h3>
+								<div class="mt-3 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+									<pre class="overflow-x-auto px-4 py-3 font-mono text-xs"><code>npm exec codelint init</code></pre>
+								</div>
+								<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">会在当前目录写下 codelint.config.ts，按需增删段落即可。</p>
 							</div>
-							<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-								会在当前目录写下 codelint.config.ts，按需增删段落即可。
-							</p>
-						</div>
 
-						<div class="mt-8 border-t border-zinc-200 pt-8 dark:border-zinc-800" data-reveal>
-							<h3 class="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">接进项目脚本</h3>
-							<div class="mt-3 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-								<pre class="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed"><code><span class="text-zinc-500 dark:text-zinc-500">// package.json</span>
+							<div class="mt-8 border-t border-zinc-200 pt-8 dark:border-zinc-800" data-reveal>
+								<h3 class="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">接进项目脚本</h3>
+								<div class="mt-3 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+									<pre class="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed"><code><span class="text-zinc-500 dark:text-zinc-500">// package.json</span>
 {
   <span class="text-zinc-700 dark:text-zinc-300">"scripts"</span>: {
     <span class="text-zinc-700 dark:text-zinc-300">"lint"</span>: <span class="text-emerald-700 dark:text-emerald-400">"codelint"</span>
   }
 }</code></pre>
+								</div>
 							</div>
 						</div>
-					</div>
 
-					<div class="min-w-0 lg:col-span-7" data-reveal>
-						<h3 class="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">执行校验</h3>
-						<div class="mt-3 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60">
-							<div class="border-b border-zinc-200 px-4 py-2.5 font-mono text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">
-								$ npm run lint
-							</div>
-							<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.75] sm:text-[13px]"><code><span class="text-zinc-500 dark:text-zinc-400">src/demo.ts</span>
+						<div class="min-w-0 lg:col-span-7" data-reveal>
+							<h3 class="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">执行校验</h3>
+							<div class="mt-3 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60">
+								<div class="border-b border-zinc-200 px-4 py-2.5 font-mono text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">$ npm run lint</div>
+								<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.75] sm:text-[13px]"><code><span class="text-zinc-500 dark:text-zinc-400">src/demo.ts</span>
   <span class="text-zinc-400">6:8</span>   <span class="text-red-600 dark:text-red-400">error</span>  <span class="text-zinc-700 dark:text-zinc-300">Missing return type on function.</span>
         <span class="text-zinc-500 dark:text-zinc-500">@typescript-eslint/explicit-function-return-type</span>
   <span class="text-zinc-400">7:13</span>  <span class="text-red-600 dark:text-red-400">error</span>  <span class="text-zinc-700 dark:text-zinc-300">Unexpected any. Specify a different type.</span>
@@ -316,289 +286,246 @@
 <span class="text-emerald-700 dark:text-emerald-400">✔ Yamllint 通过</span>
 <span class="text-emerald-700 dark:text-emerald-400">✔ 已自动修复 5 个文件</span>
 <span class="text-red-600 dark:text-red-400">✖ 发现 2 个问题（2 个错误，0 个警告）</span></code></pre>
+							</div>
+							<p class="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">只想跑其中一个校验器时，直接用子命令：codelint eslint、codelint stylelint、codelint markdownlint、codelint jsonlint、codelint yamllint。也可以指定目录或文件，比如 codelint src。</p>
 						</div>
-						<p class="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							只想跑其中一个校验器时，直接用子命令：codelint eslint、codelint stylelint、codelint markdownlint、codelint jsonlint、codelint yamllint。也可以指定目录或文件，比如 codelint src。
-						</p>
 					</div>
 				</div>
-			</div>
-		</section>
+			</section>
 
-		<!-- 内置规则 -->
-		<section id="rules" class="border-t border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/30">
-			<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
-				<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">
-					内置的五条规则
-				</h2>
-				<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-					除了社区规则集，easy-codelint 还带了自己的五条 Eslint 规则，统一挂在 codelint 插件下，全部可以自动修复。
-				</p>
+			<!-- 内置规则 -->
+			<section id="rules" class="border-t border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/30">
+				<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
+					<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">内置的五条规则</h2>
+					<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">除了社区规则集，easy-codelint 还带了自己的五条 Eslint 规则，统一挂在 codelint 插件下，全部可以自动修复。</p>
 
-				<div class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-					<div data-reveal>
-						<p class="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/sort-imports</p>
-						<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							import 分组排序：内置模块、第三方、自有模块各归其位，type 导入排在普通导入前面。
-						</p>
-					</div>
-					<div data-reveal>
-						<p class="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/sort-exports</p>
-						<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							相邻的 export 块整体排序，类型导出排在普通导出之前。
-						</p>
-					</div>
-					<div data-reveal>
-						<p class="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/aggregate-exports</p>
-						<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							多个导出统一收到文件末尾，类型导出与普通导出分成两条语句。
-						</p>
-					</div>
-					<div data-reveal>
-						<p class="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/no-blank-lines-in-function</p>
-						<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							移除函数、箭头函数和方法体里的空行，模板字符串内的空行不动。
-						</p>
-					</div>
-					<div data-reveal>
-						<p class="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/no-comments</p>
-						<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							移除行注释与块注释，保留 /// 三斜线指令。
-						</p>
-					</div>
-				</div>
-			</div>
-		</section>
-
-		<!-- 语言支持 -->
-		<section class="border-t border-zinc-200 dark:border-zinc-800">
-			<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
-				<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">
-					现在支持什么
-				</h2>
-				<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-					TypeScript 这条链路已经打磨完成，能跑、能自动修、能进 CI。
-				</p>
-
-				<div class="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-12">
-					<div data-reveal>
-						<p class="font-mono text-xs text-zinc-500 dark:text-zinc-500">已支持</p>
-						<dl class="mt-5 space-y-5">
-							<div class="grid grid-cols-3 gap-4 sm:grid-cols-4">
-								<dt class="col-span-3 font-mono text-xs text-zinc-400 sm:col-span-4">代码</dt>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">TypeScript</dd>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">JavaScript</dd>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">JSX / TSX</dd>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">Vue</dd>
-							</div>
-							<div class="grid grid-cols-3 gap-4 sm:grid-cols-4">
-								<dt class="col-span-3 font-mono text-xs text-zinc-400 sm:col-span-4">样式</dt>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">CSS</dd>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">SCSS</dd>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">Less</dd>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">HTML</dd>
-							</div>
-							<div class="grid grid-cols-3 gap-4 sm:grid-cols-4">
-								<dt class="col-span-3 font-mono text-xs text-zinc-400 sm:col-span-4">内容与配置</dt>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">Markdown</dd>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">JSON</dd>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">JSONC</dd>
-								<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">YAML</dd>
-							</div>
-						</dl>
-					</div>
-
-					<div class="lg:border-l lg:border-zinc-200 lg:pl-12 lg:dark:border-zinc-800" data-reveal>
-						<p class="font-mono text-xs text-zinc-500 dark:text-zinc-500">计划中</p>
-						<div class="mt-4 flex flex-wrap gap-2">
-							<span class="rounded border border-dashed border-zinc-300 px-2.5 py-1 font-mono text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-500">Python</span>
-							<span class="rounded border border-dashed border-zinc-300 px-2.5 py-1 font-mono text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-500">Go</span>
-							<span class="rounded border border-dashed border-zinc-300 px-2.5 py-1 font-mono text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-500">更多语言</span>
+					<div class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+						<div data-reveal>
+							<p class="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/sort-imports</p>
+							<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">import 分组排序：内置模块、第三方、自有模块各归其位，type 导入排在普通导入前面。</p>
 						</div>
-						<p class="mt-6 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							Python 和 Go 会用同样的方式接进来：同一个包，同一个配置文件，同一套输出。接进来之后，你依然只需要执行一条命令。
-						</p>
+						<div data-reveal>
+							<p class="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/sort-exports</p>
+							<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">相邻的 export 块整体排序，类型导出排在普通导出之前。</p>
+						</div>
+						<div data-reveal>
+							<p class="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/aggregate-exports</p>
+							<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">多个导出统一收到文件末尾，类型导出与普通导出分成两条语句。</p>
+						</div>
+						<div data-reveal>
+							<p class="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/no-blank-lines-in-function</p>
+							<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">移除函数、箭头函数和方法体里的空行，模板字符串内的空行不动。</p>
+						</div>
+						<div data-reveal>
+							<p class="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/no-comments</p>
+							<p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">移除行注释与块注释，保留 /// 三斜线指令。</p>
+						</div>
 					</div>
 				</div>
-			</div>
-		</section>
+			</section>
 
-		<!-- VS Code 扩展 -->
-		<section class="border-t border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/30">
-			<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
-				<div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
-					<div class="lg:col-span-5">
-						<h2 class="balance text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">
-							编辑器里也顺手
-						</h2>
-						<p class="mt-4 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-							easy-codelint 自带 VS Code 扩展。打开文件就出诊断，保存时自动修复并格式化，命令面板里还有“修复当前文件”。
-						</p>
-						<a href="https://github.com/JowayYoung/easy-codelint" class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-emerald-600 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-emerald-400">
-							GitHub 仓库
-							<span aria-hidden="true" class="text-zinc-400">↗</span>
-						</a>
-					</div>
+			<!-- 语言支持 -->
+			<section class="border-t border-zinc-200 dark:border-zinc-800">
+				<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
+					<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">现在支持什么</h2>
+					<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">TypeScript 这条链路已经打磨完成，能跑、能自动修、能进 CI。</p>
 
-					<div class="min-w-0 lg:col-span-7" data-reveal>
-						<div class="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-							<div class="border-b border-zinc-200 px-4 py-2.5 font-mono text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">
-								settings.json
+					<div class="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-12">
+						<div data-reveal>
+							<p class="font-mono text-xs text-zinc-500 dark:text-zinc-500">已支持</p>
+							<dl class="mt-5 space-y-5">
+								<div class="grid grid-cols-3 gap-4 sm:grid-cols-4">
+									<dt class="col-span-3 font-mono text-xs text-zinc-400 sm:col-span-4">代码</dt>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">TypeScript</dd>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">JavaScript</dd>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">JSX / TSX</dd>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">Vue</dd>
+								</div>
+								<div class="grid grid-cols-3 gap-4 sm:grid-cols-4">
+									<dt class="col-span-3 font-mono text-xs text-zinc-400 sm:col-span-4">样式</dt>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">CSS</dd>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">SCSS</dd>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">Less</dd>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">HTML</dd>
+								</div>
+								<div class="grid grid-cols-3 gap-4 sm:grid-cols-4">
+									<dt class="col-span-3 font-mono text-xs text-zinc-400 sm:col-span-4">内容与配置</dt>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">Markdown</dd>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">JSON</dd>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">JSONC</dd>
+									<dd class="font-mono text-sm text-zinc-700 dark:text-zinc-300">YAML</dd>
+								</div>
+							</dl>
+						</div>
+
+						<div class="lg:border-l lg:border-zinc-200 lg:pl-12 lg:dark:border-zinc-800" data-reveal>
+							<p class="font-mono text-xs text-zinc-500 dark:text-zinc-500">计划中</p>
+							<div class="mt-4 flex flex-wrap gap-2">
+								<span class="rounded border border-dashed border-zinc-300 px-2.5 py-1 font-mono text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-500">Python</span>
+								<span class="rounded border border-dashed border-zinc-300 px-2.5 py-1 font-mono text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-500">Go</span>
+								<span class="rounded border border-dashed border-zinc-300 px-2.5 py-1 font-mono text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-500">更多语言</span>
 							</div>
-							<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.75]"><code>{
+							<p class="mt-6 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">Python 和 Go 会用同样的方式接进来：同一个包，同一个配置文件，同一套输出。接进来之后，你依然只需要执行一条命令。</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- VS Code 扩展 -->
+			<section class="border-t border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/30">
+				<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
+					<div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+						<div class="lg:col-span-5">
+							<h2 class="balance text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">编辑器里也顺手</h2>
+							<p class="mt-4 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">easy-codelint 自带 VS Code 扩展。打开文件就出诊断，保存时自动修复并格式化，命令面板里还有“修复当前文件”。</p>
+							<a href="https://github.com/JowayYoung/easy-codelint" class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-emerald-600 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-emerald-400">
+								GitHub 仓库
+								<span aria-hidden="true" class="text-zinc-400">↗</span>
+							</a>
+						</div>
+
+						<div class="min-w-0 lg:col-span-7" data-reveal>
+							<div class="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+								<div class="border-b border-zinc-200 px-4 py-2.5 font-mono text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">settings.json</div>
+								<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.75]"><code>{
   <span class="text-zinc-700 dark:text-zinc-300">"easy-codelint.enable"</span>: <span class="text-emerald-700 dark:text-emerald-400">true</span>,
   <span class="text-zinc-700 dark:text-zinc-300">"easy-codelint.fixOnSave"</span>: <span class="text-emerald-700 dark:text-emerald-400">true</span>
 }</code></pre>
+							</div>
+							<p class="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">两个开关都可以关掉，只想要诊断不想自动改文件的时候，把 fixOnSave 设成 false 就行。</p>
 						</div>
-						<p class="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							两个开关都可以关掉，只想要诊断不想自动改文件的时候，把 fixOnSave 设成 false 就行。
-						</p>
 					</div>
 				</div>
-			</div>
-		</section>
+			</section>
 
-		<!-- 常见问题 -->
-		<section id="faq" class="border-t border-zinc-200 dark:border-zinc-800">
-			<div class="mx-auto max-w-3xl px-5 py-20 sm:px-6 lg:py-24">
-				<h2 class="balance text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">
-					常见问题
-				</h2>
+			<!-- 常见问题 -->
+			<section id="faq" class="border-t border-zinc-200 dark:border-zinc-800">
+				<div class="mx-auto max-w-3xl px-5 py-20 sm:px-6 lg:py-24">
+					<h2 class="balance text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">常见问题</h2>
 
-				<div class="mt-10 divide-y divide-zinc-200 dark:divide-zinc-800">
-					<details class="group py-5">
-						<summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-medium text-zinc-900 dark:text-zinc-100">
-							还需要自己装 Eslint 吗？
-							<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
-						</summary>
-						<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							不用。Eslint、Stylelint、Markdownlint、Prettier 以及它们的插件预设都是 easy-codelint 的依赖，装 easy-codelint 就够了。
-						</p>
-					</details>
+					<div class="mt-10 divide-y divide-zinc-200 dark:divide-zinc-800">
+						<details class="group py-5">
+							<summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-medium text-zinc-900 dark:text-zinc-100">
+								还需要自己装 Eslint 吗？
+								<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
+							</summary>
+							<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">不用。Eslint、Stylelint、Markdownlint、Prettier 以及它们的插件预设都是 easy-codelint 的依赖，装 easy-codelint 就够了。</p>
+						</details>
 
-					<details class="group py-5">
-						<summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-medium text-zinc-900 dark:text-zinc-100">
-							它会读我项目里的 .eslintrc 或 .prettierrc 吗？
-							<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
-						</summary>
-						<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							不会。规则和格式化配置都内置在包里，你改不了，它也不会去读用户目录下的任何 Eslint、Stylelint、Prettier 配置。团队之间不会因为配置漂移对不齐。
-						</p>
-					</details>
+						<details class="group py-5">
+							<summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-medium text-zinc-900 dark:text-zinc-100">
+								它会读我项目里的 .eslintrc 或 .prettierrc 吗？
+								<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
+							</summary>
+							<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">不会。规则和格式化配置都内置在包里，你改不了，它也不会去读用户目录下的任何 Eslint、Stylelint、Prettier 配置。团队之间不会因为配置漂移对不齐。</p>
+						</details>
 
-					<details class="group py-5">
-						<summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-medium text-zinc-900 dark:text-zinc-100">
-							它会直接改我的文件吗？
-							<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
-						</summary>
-						<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							会。JSON 与 YAML 在校验时会自动修复并回写，Eslint 与 Stylelint 也会修复能自动修的问题。改不动的部分会列出行号和规则名，交给人判断。
-						</p>
-					</details>
+						<details class="group py-5">
+							<summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-medium text-zinc-900 dark:text-zinc-100">
+								它会直接改我的文件吗？
+								<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
+							</summary>
+							<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">会。JSON 与 YAML 在校验时会自动修复并回写，Eslint 与 Stylelint 也会修复能自动修的问题。改不动的部分会列出行号和规则名，交给人判断。</p>
+						</details>
 
-					<details class="group py-5">
-						<summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-medium text-zinc-900 dark:text-zinc-100">
-							能接进 CI 或 pre-commit 吗？
-							<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
-						</summary>
-						<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							可以。发现问题退出码为 1，通过为 0，输出风格统一，不需要为不同工具各写一套处理。
-						</p>
-					</details>
+						<details class="group py-5">
+							<summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-medium text-zinc-900 dark:text-zinc-100">
+								能接进 CI 或 pre-commit 吗？
+								<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
+							</summary>
+							<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">可以。发现问题退出码为 1，通过为 0，输出风格统一，不需要为不同工具各写一套处理。</p>
+						</details>
 
-					<details class="group py-5">
-						<summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-medium text-zinc-900 dark:text-zinc-100">
-							多个包的项目怎么跑？
-							<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
-						</summary>
-						<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-							配置文件查找会从当前目录逐级向上，也可以用 -c 指定配置文件路径、用 -r 指定项目根目录。多包仓库里按包分别运行即可。
-						</p>
-					</details>
-				</div>
-			</div>
-		</section>
-
-		<!-- 结尾 CTA -->
-		<section class="border-t border-zinc-200 dark:border-zinc-800">
-			<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
-				<div class="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
-					<h2 class="max-w-xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">
-						交给一条命令
-					</h2>
-					<div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-						<button type="button" data-copy="npm i -D easy-codelint" class="group flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-left font-mono text-sm text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-100 active:translate-y-px dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800">
-							<span class="select-none text-zinc-400">$</span>
-							<span class="select-none">npm i -D easy-codelint</span>
-							<span data-copy-label class="ml-auto select-none text-xs text-zinc-400 transition-opacity">复制</span>
-						</button>
-						<a href="https://github.com/JowayYoung/easy-codelint" class="inline-flex items-center justify-center rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-700 active:translate-y-px dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white">
-							GitHub 仓库
-						</a>
+						<details class="group py-5">
+							<summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-base font-medium text-zinc-900 dark:text-zinc-100">
+								多个包的项目怎么跑？
+								<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
+							</summary>
+							<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">配置文件查找会从当前目录逐级向上，也可以用 -c 指定配置文件路径、用 -r 指定项目根目录。多包仓库里按包分别运行即可。</p>
+						</details>
 					</div>
 				</div>
+			</section>
+
+			<!-- 结尾 CTA -->
+			<section class="border-t border-zinc-200 dark:border-zinc-800">
+				<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
+					<div class="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
+						<h2 class="max-w-xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">交给一条命令</h2>
+						<div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+							<button type="button" data-copy="npm i -D easy-codelint" class="group flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-left font-mono text-sm text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-100 active:translate-y-px dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800">
+								<span class="select-none text-zinc-400">$</span>
+								<span class="select-none">npm i -D easy-codelint</span>
+								<span data-copy-label class="ml-auto select-none text-xs text-zinc-400 transition-opacity">复制</span>
+							</button>
+							<a href="https://github.com/JowayYoung/easy-codelint" class="inline-flex items-center justify-center rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-700 active:translate-y-px dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"> GitHub 仓库 </a>
+						</div>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="border-t border-zinc-200 dark:border-zinc-800">
+			<div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
+				<div class="flex items-center gap-2.5">
+					<span class="flex h-6 w-6 items-center justify-center rounded bg-zinc-900 font-mono text-xs font-semibold text-emerald-400 dark:bg-zinc-100 dark:text-emerald-600">✓</span>
+					<span class="font-mono text-sm font-semibold tracking-tight">easy-codelint</span>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
+					<a href="https://github.com/JowayYoung/easy-codelint" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">GitHub 仓库</a>
+					<a href="https://www.npmjs.com/package/easy-codelint" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">npm</a>
+					<a href="mailto:young.joway@outlook.com" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">young.joway@outlook.com</a>
+				</div>
+
+				<p class="text-sm text-zinc-500 dark:text-zinc-500">MIT License, 作者 JowayYoung</p>
 			</div>
-		</section>
-	</main>
+		</footer>
 
-	<footer class="border-t border-zinc-200 dark:border-zinc-800">
-		<div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
-			<div class="flex items-center gap-2.5">
-				<span class="flex h-6 w-6 items-center justify-center rounded bg-zinc-900 font-mono text-xs font-semibold text-emerald-400 dark:bg-zinc-100 dark:text-emerald-600">✓</span>
-				<span class="font-mono text-sm font-semibold tracking-tight">easy-codelint</span>
-			</div>
-
-			<div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-				<a href="https://github.com/JowayYoung/easy-codelint" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">GitHub 仓库</a>
-				<a href="https://www.npmjs.com/package/easy-codelint" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">npm</a>
-				<a href="mailto:young.joway@outlook.com" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">young.joway@outlook.com</a>
-			</div>
-
-			<p class="text-sm text-zinc-500 dark:text-zinc-500">MIT License, 作者 JowayYoung</p>
-		</div>
-	</footer>
-
-	<script>
-		for (const button of document.querySelectorAll("[data-copy]")) {
-			button.addEventListener("click", async () => {
-				const label = button.querySelector("[data-copy-label]");
-				try {
-					await navigator.clipboard.writeText(button.dataset.copy);
-					if (label) {
-						label.textContent = "已复制";
-						setTimeout(() => {
-							label.textContent = "复制";
-						}, 1600);
+		<script>
+			for (const button of document.querySelectorAll("[data-copy]")) {
+				button.addEventListener("click", async () => {
+					const label = button.querySelector("[data-copy-label]");
+					try {
+						await navigator.clipboard.writeText(button.dataset.copy);
+						if (label) {
+							label.textContent = "已复制";
+							setTimeout(() => {
+								label.textContent = "复制";
+							}, 1600);
+						}
+					} catch {
+						if (label) {
+							label.textContent = "请手动复制";
+							setTimeout(() => {
+								label.textContent = "复制";
+							}, 1600);
+						}
 					}
-				} catch {
-					if (label) {
-						label.textContent = "请手动复制";
-						setTimeout(() => {
-							label.textContent = "复制";
-						}, 1600);
-					}
-				}
-			});
-		}
-
-		const targets = document.querySelectorAll("[data-reveal]");
-		if ("IntersectionObserver" in window) {
-			const observer = new IntersectionObserver(entries => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						entry.target.classList.add("is-in");
-						observer.unobserve(entry.target);
-					}
-				}
-			}, { rootMargin: "0px 0px -10% 0px", threshold: 0.1 });
-			for (const target of targets) {
-				observer.observe(target);
+				});
 			}
-		} else {
-			for (const target of targets) {
-				target.classList.add("is-in");
+
+			const targets = document.querySelectorAll("[data-reveal]");
+			if ("IntersectionObserver" in window) {
+				const observer = new IntersectionObserver(
+					entries => {
+						for (const entry of entries) {
+							if (entry.isIntersecting) {
+								entry.target.classList.add("is-in");
+								observer.unobserve(entry.target);
+							}
+						}
+					},
+					{ rootMargin: "0px 0px -10% 0px", threshold: 0.1 }
+				);
+				for (const target of targets) {
+					observer.observe(target);
+				}
+			} else {
+				for (const target of targets) {
+					target.classList.add("is-in");
+				}
 			}
-		}
-	</script>
-</body>
+		</script>
+	</body>
 </html>
