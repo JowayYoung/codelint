@@ -33,11 +33,10 @@
 		"url": "https://github.com/JowayYoung/easy-codelint/issues"
 	},
 	"type": "module",
-	"main": "./dist-vscode/extension.js",
+	"main": "./dist/export.js",
 	"exports": {
 		".": {
 			"types": "./dist/export.d.ts",
-			"development": "./src/export.ts",
 			"import": "./dist/export.js",
 			"default": "./dist/export.js"
 		}

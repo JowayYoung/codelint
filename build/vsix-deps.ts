@@ -34,6 +34,7 @@ function stageManifest(): void {
 	const manifest = readManifest();
 	const staged: Record<string, unknown> = { ...manifest };
 	delete staged.files;
+	staged.main = "./dist-vscode/extension.js";
 	writeFileSync(join(STAGE, "package.json"), `${JSON.stringify(staged, null, "\t")}\n`, "utf8");
 }
 
