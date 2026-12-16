@@ -32,7 +32,7 @@ function listPackages(): string[] {
 
 function stageManifest(): void {
 	const manifest = readManifest();
-	const staged = { ...manifest } as Record<string, unknown>;
+	const staged: Record<string, unknown> = { ...manifest };
 	delete staged.files;
 	writeFileSync(join(STAGE, "package.json"), `${JSON.stringify(staged, null, "\t")}\n`, "utf8");
 }

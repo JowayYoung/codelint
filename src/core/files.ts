@@ -8,8 +8,6 @@ import type { LinterName } from "./types";
 const BUILTIN_IGNORES = [
 	".git",
 	".next",
-	".turbo",
-	"build",
 	"coverage",
 	"dist",
 	"dist-vscode",
