@@ -3,7 +3,7 @@ import type { CodelintConfig } from "./src/export.ts";
 export default {
 	eslint: {
 		enable: true,
-		ignores: []
+		ignores: ["public/**"]
 	},
 	jsonlint: {
 		enable: true,
@@ -15,7 +15,7 @@ export default {
 	},
 	stylelint: {
 		enable: true,
-		ignores: []
+		ignores: ["public/**"]
 	},
 	yamllint: {
 		enable: true,

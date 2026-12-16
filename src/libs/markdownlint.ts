@@ -1,55 +1,76 @@
+import type { LintError } from "markdownlint";
 import { applyFixes } from "markdownlint";
 import { lint } from "markdownlint/promise";
 
-import type { LintContext, LintProblem, LintResult } from "../core";
+import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../core";
 import { markdownlintConfig } from "../configs";
 import { readTextFile, writeTextFile } from "../utils";
+
+interface MarkdownContentResult {
+	content: string
+	problems: LintProblem[]
+}
 
 function trimEndNewlines(text: string): string {
 	return text.replace(/[\r\n]+$/, "");
 }
 
-export async function lintMarkdownlint(context: LintContext): Promise<LintResult> {
-	const contents: Record<string, string> = {};
-	for (const file of context.files) {
-		contents[file] = readTextFile(file);
-	}
+function toProblems(errors: LintError[], filePath: string): LintProblem[] {
+	return errors.map(error => ({
+		column: error.errorRange?.[0] ?? 1,
+		endColumn: error.errorRange ? error.errorRange[0] + error.errorRange[1] : undefined,
+		endLine: error.lineNumber,
+		filePath,
+		fixable: Boolean(error.fixInfo),
+		line: error.lineNumber ?? 1,
+		message: error.errorDetail ?? error.ruleDescription,
+		rule: error.ruleNames[0] ?? "markdownlint",
+		severity: error.severity === "error" ? "error" : "warning"
+	}));
+}
+
+async function lintContents(contents: Record<string, string>): Promise<Map<string, MarkdownContentResult>> {
 	const results = await lint({
 		config: markdownlintConfig,
 		handleRuleFailures: true,
 		strings: contents
 	});
-	const problems: LintProblem[] = [];
-	let fixedCount = 0;
+	const output = new Map<string, MarkdownContentResult>();
 	const fixedContents: Record<string, string> = {};
 	for (const [file, errors] of Object.entries(results)) {
-		const fixed = trimEndNewlines(applyFixes(contents[file], errors));
-		if (fixed === contents[file]) {
-			continue;
+		const content = trimEndNewlines(applyFixes(contents[file], errors));
+		if (content !== contents[file]) {
+			fixedContents[file] = content;
 		}
-		writeTextFile(file, fixed);
-		fixedContents[file] = fixed;
-		fixedCount++;
+		output.set(file, { content, problems: toProblems(errors, file) });
 	}
-	const rechecked = fixedCount > 0
-		? await lint({
+	if (Object.keys(fixedContents).length > 0) {
+		const rechecked = await lint({
 			config: markdownlintConfig,
 			handleRuleFailures: true,
 			strings: fixedContents
-		})
-		: {};
-	for (const [file, errors] of Object.entries({ ...results, ...rechecked })) {
-		for (const error of errors) {
-			problems.push({
-				column: error.errorRange?.[0] ?? 1,
-				filePath: file,
-				fixable: Boolean(error.fixInfo),
-				line: error.lineNumber ?? 1,
-				message: error.errorDetail ?? error.ruleDescription,
-				rule: error.ruleNames[0] ?? "markdownlint",
-				severity: error.severity === "error" ? "error" : "warning"
-			});
+		});
+		for (const [file, errors] of Object.entries(rechecked)) {
+			output.set(file, { content: fixedContents[file], problems: toProblems(errors, file) });
 		}
+	}
+	return output;
+}
+
+async function lintMarkdownlint(context: LintContext): Promise<LintResult> {
+	const contents: Record<string, string> = {};
+	for (const file of context.files) {
+		contents[file] = readTextFile(file);
+	}
+	const output = await lintContents(contents);
+	const problems: LintProblem[] = [];
+	let fixedCount = 0;
+	for (const [file, result] of output) {
+		if (result.content !== contents[file]) {
+			writeTextFile(file, result.content);
+			fixedCount++;
+		}
+		problems.push(...result.problems);
 	}
 	const errorCount = problems.filter(problem => problem.severity === "error").length;
 	return {
@@ -59,3 +80,16 @@ export async function lintMarkdownlint(context: LintContext): Promise<LintResult
 		warningCount: problems.length - errorCount
 	};
 }
+
+async function lintMarkdownlintText(options: TextLintOptions): Promise<TextLintResult> {
+	const output = await lintContents({ [options.filePath]: options.text });
+	const result = output.get(options.filePath);
+	const content = result?.content ?? options.text;
+	return {
+		content,
+		fixed: content !== options.text,
+		problems: result?.problems ?? []
+	};
+}
+
+export { lintMarkdownlint, lintMarkdownlintText };

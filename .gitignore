@@ -2,4 +2,6 @@
 .claude
 coverage
 dist
+dist-vscode
 node_modules
+*.vsix

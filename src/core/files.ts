@@ -12,8 +12,11 @@ const BUILTIN_IGNORES = [
 	"build",
 	"coverage",
 	"dist",
+	"dist-vscode",
 	"node_modules"
 ];
+
+const LINTER_NAMES: LinterName[] = ["eslint", "jsonlint", "markdownlint", "stylelint", "yamllint"];
 
 const DEFAULT_IGNORES: Record<LinterName, string[]> = {
 	eslint: [],
@@ -49,6 +52,10 @@ interface FindFilesOptions {
 function isLinterFile(linter: LinterName, filePath: string): boolean {
 	const extensions = LINTER_EXTENSIONS[linter];
 	return extensions.some(extension => filePath.endsWith(extension));
+}
+
+function getLinterNamesForFile(filePath: string): LinterName[] {
+	return LINTER_NAMES.filter(name => isLinterFile(name, filePath));
 }
 
 function getLinterIgnores(linter: LinterName, userIgnores: string[] = []): string[] {
@@ -90,4 +97,11 @@ async function findFiles(options: FindFilesOptions): Promise<string[]> {
 }
 
 export type { FindFilesOptions };
-export { findFiles, getLinterIgnores, isLinterFile, LINTER_PATTERNS };
+export {
+	findFiles,
+	getLinterIgnores,
+	getLinterNamesForFile,
+	isLinterFile,
+	LINTER_NAMES,
+	LINTER_PATTERNS
+};

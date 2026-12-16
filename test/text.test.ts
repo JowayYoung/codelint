@@ -1,0 +1,131 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { runCodelintText } from "../src/libs";
+
+function createFixture(): string {
+	return mkdtempSync(join(tmpdir(), "easy-codelint-"));
+}
+
+describe("runCodelintText", () => {
+	it("没有配置文件时默认开启全部校验器", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.json"),
+			text: "{\"name\":\"demo\"}\n"
+		});
+		expect(result.fixed).toBe(true);
+		expect(result.content).toBe("{\n\t\"name\": \"demo\"\n}");
+	});
+	it("json 会重排字段并改用 tab 缩进", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.json"),
+			text: "{\"name\":\"demo\",\"version\":\"1.0.0\"}\n"
+		});
+		expect(result.content).toBe("{\n\t\"name\": \"demo\",\n\t\"version\": \"1.0.0\"\n}");
+	});
+	it("yaml 会重排字段并改用两个空格缩进", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.yaml"),
+			text: "version: 1.0.0\nscripts:\n    build: echo hi\n"
+		});
+		expect(result.content).toBe("scripts:\n  build: echo hi\nversion: 1.0.0");
+	});
+	it("css 会修复颜色写法与缩进", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.css"),
+			text: ".a {\n  color: #FFFFFF;\n}\n"
+		});
+		expect(result.content).toBe(".a {\n\tcolor: #fff;\n}\n");
+	});
+	it("markdown 会去掉行尾空格与末尾空行", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.md"),
+			text: "# 标题\n\n正文   \n"
+		});
+		expect(result.content).toBe("# 标题\n\n正文");
+	});
+	it("ts 会排序 import 并移除注释", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.ts"),
+			text: "import { b } from \"./b\";\nimport { a } from \"./a\";\n// 注释\n"
+		});
+		expect(result.content).toBe("import { a } from \"./a\";\nimport { b } from \"./b\";");
+	});
+	it("语法错误会被报出且不修改内容", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.json"),
+			text: "{\"a\":1,}\n"
+		});
+		expect(result.fixed).toBe(false);
+		expect(result.problems[0].rule).toBe("syntax");
+		expect(result.problems[0].severity).toBe("error");
+	});
+	it("问题会带上来源校验器名称", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.json"),
+			text: "{\"a\":1,}\n"
+		});
+		expect(result.problems[0].linter).toBe("jsonlint");
+	});
+	it("被忽略的文件不会参与校验", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "package.json"),
+			text: "{\"name\":\"demo\"}\n"
+		});
+		expect(result.fixed).toBe(false);
+		expect(result.problems).toEqual([]);
+	});
+	it("配置中禁用的校验器不会运行", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			config: {
+				eslint: { enable: false, ignores: [] },
+				jsonlint: { enable: false, ignores: [] },
+				markdownlint: { enable: false, ignores: [] },
+				stylelint: { enable: false, ignores: [] },
+				yamllint: { enable: false, ignores: [] }
+			},
+			cwd: dir,
+			filePath: join(dir, "a.json"),
+			text: "{\"name\":\"demo\"}\n"
+		});
+		expect(result.fixed).toBe(false);
+		expect(result.content).toBe("{\"name\":\"demo\"}\n");
+	});
+	it("自定义忽略规则会生效", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			config: {
+				eslint: { enable: true, ignores: [] },
+				jsonlint: { enable: true, ignores: ["**/legacy/**"] },
+				markdownlint: { enable: true, ignores: [] },
+				stylelint: { enable: true, ignores: [] },
+				yamllint: { enable: true, ignores: [] }
+			},
+			cwd: dir,
+			filePath: join(dir, "legacy", "a.json"),
+			text: "{\"name\":\"demo\"}\n"
+		});
+		expect(result.fixed).toBe(false);
+	});
+});

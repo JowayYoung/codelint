@@ -24,9 +24,12 @@ type ResolvedCodelintConfig = Record<LinterName, ResolvedLinterConfig>;
 
 interface LintProblem {
 	column: number
+	endColumn?: number
+	endLine?: number
 	filePath: string
 	fixable?: boolean
 	line: number
+	linter?: LinterName
 	message: string
 	rule: string
 	severity: LintSeverity
@@ -58,6 +61,20 @@ interface CodelintResult {
 	warningCount: number
 }
 
+interface TextLintOptions {
+	config?: ResolvedCodelintConfig
+	cwd: string
+	filePath: string
+	linters?: LinterName[]
+	text: string
+}
+
+interface TextLintResult {
+	content: string
+	fixed: boolean
+	problems: LintProblem[]
+}
+
 export type {
 	CodelintConfig,
 	CodelintLinterConfig,
@@ -69,5 +86,7 @@ export type {
 	LintSeverity,
 	ResolvedCodelintConfig,
 	ResolvedLinterConfig,
-	RunCodelintOptions
+	RunCodelintOptions,
+	TextLintOptions,
+	TextLintResult
 };

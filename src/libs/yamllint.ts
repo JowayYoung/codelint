@@ -1,37 +1,48 @@
-import type { LintContext, LintProblem, LintResult } from "../core";
+import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../core";
 import { formatYaml, readTextFile, writeTextFile } from "../utils";
 
-export async function lintYamllint(context: LintContext): Promise<LintResult> {
+async function lintYamllintText(options: TextLintOptions): Promise<TextLintResult> {
+	const result = await formatYaml(options.text);
+	const problems: LintProblem[] = [];
+	for (const error of result.errors) {
+		problems.push({
+			column: error.column,
+			filePath: options.filePath,
+			line: error.line,
+			message: error.message,
+			rule: "syntax",
+			severity: "error"
+		});
+	}
+	for (const warning of result.warnings) {
+		problems.push({
+			column: warning.column,
+			filePath: options.filePath,
+			line: warning.line,
+			message: warning.message,
+			rule: "syntax",
+			severity: "warning"
+		});
+	}
+	const fixed = result.errors.length === 0 && result.content !== options.text;
+	return {
+		content: fixed ? result.content : options.text,
+		fixed,
+		problems
+	};
+}
+
+async function lintYamllint(context: LintContext): Promise<LintResult> {
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
 	for (const file of context.files) {
 		const text = readTextFile(file);
-		const result = await formatYaml(text);
-		for (const error of result.errors) {
-			problems.push({
-				column: error.column,
-				filePath: file,
-				line: error.line,
-				message: error.message,
-				rule: "syntax",
-				severity: "error"
-			});
+		const result = await lintYamllintText({ cwd: context.cwd, filePath: file, text });
+		problems.push(...result.problems);
+		if (result.fixed) {
+			writeTextFile(file, result.content);
+			fixedCount++;
 		}
-		for (const warning of result.warnings) {
-			problems.push({
-				column: warning.column,
-				filePath: file,
-				line: warning.line,
-				message: warning.message,
-				rule: "syntax",
-				severity: "warning"
-			});
-		}
-		if (result.errors.length > 0 || result.content === text) {
-			continue;
-		}
-		writeTextFile(file, result.content);
-		fixedCount++;
 	}
 	const errorCount = problems.filter(problem => problem.severity === "error").length;
 	return {
@@ -41,3 +52,5 @@ export async function lintYamllint(context: LintContext): Promise<LintResult> {
 		warningCount: problems.length - errorCount
 	};
 }
+
+export { lintYamllint, lintYamllintText };

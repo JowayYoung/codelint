@@ -1,5 +1,5 @@
 import type { ParseError } from "jsonc-parser";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import ignore from "ignore";
 import { parse as parseJsonc } from "jsonc-parser";
@@ -10,6 +10,13 @@ interface TsConfigContent {
 	files?: string[]
 	include?: string[]
 }
+
+interface TsConfigFilesCache {
+	files: Set<string>
+	mtime: number
+}
+
+const tsConfigFilesCache = new Map<string, TsConfigFilesCache>();
 
 function findTsConfig(cwd: string): string | null {
 	let dir = resolve(cwd);
@@ -35,7 +42,7 @@ function readTsConfig(tsConfigPath: string): TsConfigContent {
 	return parsed;
 }
 
-function getTsConfigFiles(tsConfigPath: string): Set<string> {
+function collectTsConfigFiles(tsConfigPath: string): Set<string> {
 	const dir = dirname(tsConfigPath);
 	const parsed = readTsConfig(tsConfigPath);
 	const explicit = Array.isArray(parsed.files) ? parsed.files : [];
@@ -64,6 +71,17 @@ function getTsConfigFiles(tsConfigPath: string): Set<string> {
 		}
 	}
 	return covered;
+}
+
+function getTsConfigFiles(tsConfigPath: string): Set<string> {
+	const mtime = statSync(tsConfigPath).mtimeMs;
+	const cached = tsConfigFilesCache.get(tsConfigPath);
+	if (cached?.mtime === mtime) {
+		return cached.files;
+	}
+	const files = collectTsConfigFiles(tsConfigPath);
+	tsConfigFilesCache.set(tsConfigPath, { files, mtime });
+	return files;
 }
 
 export { findTsConfig, getTsConfigFiles };

@@ -11,12 +11,15 @@
 - **规则强制内置**：Eslint、Stylelint、Prettier 的规则与格式化配置都写死在包里，用户改不了，也不读取用户目录下的任何 Eslint / Stylelint / Prettier 配置
 - **自带格式化**：JSON 与 YAML 既是检查器也是格式化器，校验时自动修复可修复的问题并回写
 - **统一输出**：五个工具的输出风格一致，退出码统一，方便接入 CI
+- **三种形态**：同一个包同时提供 CLI 命令、Node API 与 VS Code 插件
 
 ## 安装
 
 ```bash
 npm i -D easy-codelint
 ```
+
+也可以直接安装 VS Code 插件，无需在项目里安装任何依赖。
 
 ## 使用
 
@@ -96,6 +99,41 @@ npx codelint src/main.ts
 | `-h, --help` | 查看帮助 |
 
 退出码：`0` 表示通过，`1` 表示发现问题或配置错误。
+
+## VS Code 插件
+
+同一个包也能打成 VS Code 插件，装上即用，不需要在项目里安装任何依赖，也不需要写配置文件。
+
+```bash
+npm run ext:package
+```
+
+产物是根目录下的 `easy-codelint-<version>.vsix`，用 `code --install-extension easy-codelint-<version>.vsix` 安装。
+
+### 行为
+
+- **诊断**：打开或修改文件后自动校验，问题以波浪线标出，来源与规则名会显示在问题面板里
+- **保存即修复**：保存文件时自动执行可修复的格式化与修复（import 排序、JSON 字段排序、YAML 缩进、CSS 颜色写法等），一次保存对应一次撤销
+- **修复当前文件**：命令面板执行 `Easy Codelint: 修复当前文件`
+
+### 设置项
+
+| 设置项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `easy-codelint.enable` | `true` | 启用校验与自动修复 |
+| `easy-codelint.fixOnSave` | `true` | 保存文件时自动修复并格式化 |
+
+### 与配置文件的关系
+
+- 工作区里存在 `codelint.config.*` 时，插件按其中的 `enable` 与 `ignores` 执行
+- 不存在时，五个校验器默认全部开启，忽略规则沿用内置规则
+
+### 注意事项
+
+- 插件只作用于 `file` 协议的文件，未保存的虚拟文档与无扩展名文件会被跳过
+- `package.json`、各类 lockfile 依旧被 jsonlint 与 yamllint 默认排除，避免与 npm 的写入互相打架
+- 若同时开启了编辑器内置的「保存时格式化」，内置格式化会在本插件修复之后执行，最终格式以内置格式化结果为准
+- 项目存在 `tsconfig.json` 时会开启 Eslint 的类型感知规则，首次校验需要构建 TypeScript 程序，耗时较长
 
 ## 配置说明
 
@@ -180,6 +218,20 @@ const result = await runCodelint({
 console.log(result.errorCount, result.warningCount);
 ```
 
+也可以对一段文本做校验并拿到修复后的内容（VS Code 插件用的就是这层接口）：
+
+```ts
+import { runCodelintText } from "easy-codelint";
+
+const result = await runCodelintText({
+	cwd: process.cwd(),
+	filePath: "src/main.ts",
+	text: "const msg = 'demo'"
+});
+
+console.log(result.content, result.problems);
+```
+
 也可以单独取到内置的配置对象：
 
 ```ts
@@ -204,7 +256,20 @@ npm run lint         # 用本工具校验并自动修复本仓库
 npm test             # 单元测试
 npm run link         # 全局安装本工具
 npm run publish:dry  # 试发布
+npm run ext:package  # 打包 VS Code 插件
 ```
+
+### 打包形态
+
+一个 `package.json` 同时承载三种产物：
+
+| 产物 | 入口 | 产物目录 |
+| --- | --- | --- |
+| npm 包 | `exports` | `dist/` |
+| CLI 命令 | `bin` | `dist/index.js` |
+| VS Code 插件 | `main` | `dist-vscode/extension.js` |
+
+VS Code 插件把依赖原样随扩展分发（`build/vsix-deps.ts` 负责装配），因此插件里的运行时行为与 CLI 完全一致，不会出现「编辑器里过了、CI 里没过」。
 
 ### 目录结构与引用规范
 
@@ -222,7 +287,9 @@ src/
 │   └── index.ts
 ├── rules/     # 内置 Eslint 规则
 │   └── index.ts
-└── utils/     # 通用工具
+├── utils/     # 通用工具
+│   └── index.ts
+└── vscode/    # VS Code 插件的接入层
     └── index.ts
 ```
 

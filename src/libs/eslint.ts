@@ -1,19 +1,42 @@
-import type { Linter } from "eslint";
+import type { ESLint as EslintType, Linter } from "eslint";
 import { relative, resolve, sep } from "node:path";
 import { ESLint as Eslint } from "eslint";
 import TypescriptEslint from "typescript-eslint";
 
-import type { LintContext, LintProblem, LintResult } from "../core";
+import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../core";
 import { eslintConfig } from "../configs";
 import { findTsConfig, getTsConfigFiles } from "../utils";
 
+type EslintMode = "typed" | "untyped";
+
 const PARSED_EXTENSIONS = [".cjs", ".cts", ".html", ".js", ".jsx", ".mjs", ".mts", ".ts", ".tsx", ".vue"];
+
+const eslintCache = new Map<string, Eslint>();
 
 function isParsedFile(filePath: string): boolean {
 	return PARSED_EXTENSIONS.some(extension => filePath.endsWith(extension));
 }
 
-function buildConfig(cwd: string, files: string[]): Linter.Config[] {
+function toRelativePath(base: string, file: string): string {
+	return relative(base, file).split(sep)
+		.join("/");
+}
+
+function getEslintMode(cwd: string, file: string): EslintMode {
+	const tsConfigPath = findTsConfig(cwd);
+	if (!tsConfigPath) {
+		return "untyped";
+	}
+	if (!isParsedFile(file)) {
+		return "typed";
+	}
+	const covered = getTsConfigFiles(tsConfigPath);
+	const tsConfigDir = resolve(tsConfigPath, "..");
+	const key = toRelativePath(tsConfigDir, file);
+	return key.startsWith("..") || !covered.has(key) ? "untyped" : "typed";
+}
+
+function buildConfig(cwd: string, mode: EslintMode): Linter.Config[] {
 	const base = {
 		languageOptions: {
 			parserOptions: {
@@ -22,57 +45,66 @@ function buildConfig(cwd: string, files: string[]): Linter.Config[] {
 		},
 		name: "codelint"
 	};
-	const tsConfigPath = findTsConfig(cwd);
-	if (!tsConfigPath) {
+	if (mode === "untyped") {
 		return [
 			...eslintConfig,
 			TypescriptEslint.configs.disableTypeChecked,
 			base
 		];
 	}
-	const covered = getTsConfigFiles(tsConfigPath);
-	const tsConfigDir = resolve(tsConfigPath, "..");
-	const uncovered = files.filter(file => {
-		if (!isParsedFile(file)) {
-			return false;
-		}
-		const key = relative(tsConfigDir, file).split(sep)
-			.join("/");
-		return !key.startsWith("..") && !covered.has(key);
-	});
-	if (uncovered.length === 0) {
-		return [
-			...eslintConfig,
-			base
-		];
-	}
 	return [
 		...eslintConfig,
-		{
-			files: uncovered.map(file => relative(cwd, file).split(sep)
-				.join("/")),
-			languageOptions: {
-				parserOptions: {
-					program: null,
-					project: false,
-					projectService: false
-				}
-			},
-			name: "codelint uncovered",
-			rules: TypescriptEslint.configs.disableTypeChecked.rules
-		},
 		base
 	];
 }
 
-export async function lintEslint(context: LintContext): Promise<LintResult> {
+function getEslint(cwd: string, mode: EslintMode): Eslint {
+	const key = `${cwd}|${mode}`;
+	const cached = eslintCache.get(key);
+	if (cached) {
+		return cached;
+	}
 	const eslint = new Eslint({
-		cwd: context.cwd,
+		cwd,
 		fix: true,
-		overrideConfig: buildConfig(context.cwd, context.files),
+		overrideConfig: buildConfig(cwd, mode),
 		overrideConfigFile: true
 	});
-	const results = await eslint.lintFiles(context.files);
+	eslintCache.set(key, eslint);
+	return eslint;
+}
+
+function toProblems(messages: Linter.LintMessage[], filePath: string): LintProblem[] {
+	return messages.map(message => ({
+		column: message.column ?? 1,
+		endColumn: message.endColumn,
+		endLine: message.endLine,
+		filePath,
+		fixable: Boolean(message.fix),
+		line: message.line ?? 1,
+		message: message.message,
+		rule: message.ruleId ?? "eslint",
+		severity: message.severity === 2 ? "error" : "warning"
+	}));
+}
+
+async function lintEslint(context: LintContext): Promise<LintResult> {
+	const typed: string[] = [];
+	const untyped: string[] = [];
+	for (const file of context.files) {
+		if (getEslintMode(context.cwd, file) === "typed") {
+			typed.push(file);
+		} else {
+			untyped.push(file);
+		}
+	}
+	const results: EslintType.LintResult[] = [];
+	if (typed.length > 0) {
+		results.push(...await getEslint(context.cwd, "typed").lintFiles(typed));
+	}
+	if (untyped.length > 0) {
+		results.push(...await getEslint(context.cwd, "untyped").lintFiles(untyped));
+	}
 	await Eslint.outputFixes(results);
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
@@ -80,17 +112,7 @@ export async function lintEslint(context: LintContext): Promise<LintResult> {
 		if (result.output !== undefined) {
 			fixedCount++;
 		}
-		for (const message of result.messages) {
-			problems.push({
-				column: message.column ?? 1,
-				filePath: result.filePath,
-				fixable: Boolean(message.fix),
-				line: message.line ?? 1,
-				message: message.message,
-				rule: message.ruleId ?? "eslint",
-				severity: message.severity === 2 ? "error" : "warning"
-			});
-		}
+		problems.push(...toProblems(result.messages, result.filePath));
 	}
 	const errorCount = problems.filter(problem => problem.severity === "error").length;
 	return {
@@ -100,3 +122,24 @@ export async function lintEslint(context: LintContext): Promise<LintResult> {
 		warningCount: problems.length - errorCount
 	};
 }
+
+async function lintEslintText(options: TextLintOptions): Promise<TextLintResult> {
+	const mode = getEslintMode(options.cwd, options.filePath);
+	const eslint = getEslint(options.cwd, mode);
+	const results = await eslint.lintText(options.text, { filePath: options.filePath, warnIgnored: false });
+	const problems: LintProblem[] = [];
+	let content = options.text;
+	for (const result of results) {
+		if (result.output !== undefined) {
+			content = result.output;
+		}
+		problems.push(...toProblems(result.messages, options.filePath));
+	}
+	return {
+		content,
+		fixed: content !== options.text,
+		problems
+	};
+}
+
+export { lintEslint, lintEslintText };

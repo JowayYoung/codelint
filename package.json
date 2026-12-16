@@ -22,6 +22,7 @@
 		"name": "JowayYoung",
 		"email": "young.joway@outlook.com"
 	},
+	"publisher": "JowayYoung",
 	"homepage": "https://github.com/JowayYoung",
 	"repository": {
 		"type": "git",
@@ -32,7 +33,7 @@
 		"url": "https://github.com/JowayYoung/easy-codelint/issues"
 	},
 	"type": "module",
-	"main": "dist/export.js",
+	"main": "./dist-vscode/extension.js",
 	"exports": {
 		".": {
 			"types": "./dist/export.d.ts",
@@ -49,20 +50,14 @@
 		"check": "tsc --noEmit",
 		"commit": "git add -A . && git-cz",
 		"dev": "tsup --watch",
+		"ext:package": "npm run build && node build/vsix-deps.ts",
+		"ext:publish": "npm run build && node build/vsix-deps.ts --publish",
 		"link": "npm i -g .",
 		"lint": "tsup && node dist/index.js && npm run check",
 		"prepare": "node build/prepare.ts",
 		"publish:dry": "npm publish --dry-run",
-		"purge": "rm -rf dist node_modules package-lock.json",
+		"purge": "rm -rf dist dist-vscode node_modules package-lock.json",
 		"test": "vitest run"
-	},
-	"config": {
-		"commitizen": {
-			"path": "node_modules/cz-customizable"
-		},
-		"cz-customizable": {
-			"config": "czrc.cjs"
-		}
 	},
 	"dependencies": {
 		"@eslint/js": "10.0.1",
@@ -96,6 +91,7 @@
 		"stylelint-order": "9.0.0",
 		"stylelint-prettier": "5.1.0",
 		"tinyglobby": "0.2.17",
+		"typescript": "6.0.3",
 		"typescript-eslint": "8.76.0",
 		"vue-eslint-parser": "10.5.1",
 		"yaml": "2.9.1"
@@ -107,21 +103,79 @@
 		"@types/eslint": "9.6.1",
 		"@types/node": "26.6.12",
 		"@types/semver": "7.8.0",
+		"@types/vscode": "1.101.0",
 		"@vitest/coverage-v8": "5.1.2",
+		"@vscode/vsce": "4.1.1",
 		"commitizen": "6.1.0",
 		"cz-customizable": "7.5.4",
 		"husky": "9.1.7",
 		"tsup": "9.0.0",
-		"typescript": "6.0.3",
 		"vite": "8.4.4",
 		"vitest": "5.1.2"
 	},
+	"config": {
+		"commitizen": {
+			"path": "node_modules/cz-customizable"
+		},
+		"cz-customizable": {
+			"config": "czrc.cjs"
+		}
+	},
 	"engines": {
 		"node": ">=26.0.0",
-		"npm": ">=11.12.1"
+		"npm": ">=11.12.1",
+		"vscode": ">1.100.0"
 	},
 	"files": [
 		"build",
 		"dist"
-	]
+	],
+	"categories": [
+		"Formatters",
+		"Linters"
+	],
+	"activationEvents": [
+		"onLanguage:css",
+		"onLanguage:html",
+		"onLanguage:javascript",
+		"onLanguage:javascriptreact",
+		"onLanguage:json",
+		"onLanguage:jsonc",
+		"onLanguage:less",
+		"onLanguage:markdown",
+		"onLanguage:scss",
+		"onLanguage:typescript",
+		"onLanguage:typescriptreact",
+		"onLanguage:vue",
+		"onLanguage:yaml"
+	],
+	"contributes": {
+		"commands": [
+			{
+				"command": "easy-codelint.fixDocument",
+				"title": "修复当前文件",
+				"category": "Easy Codelint"
+			}
+		],
+		"configuration": {
+			"title": "Easy Codelint",
+			"properties": {
+				"easy-codelint.enable": {
+					"type": "boolean",
+					"default": true,
+					"description": "启用 easy-codelint 的代码校验与自动修复"
+				},
+				"easy-codelint.fixOnSave": {
+					"type": "boolean",
+					"default": true,
+					"description": "保存文件时自动修复并格式化"
+				}
+			}
+		}
+	},
+	"capabilities": {
+		"untrustedWorkspaces": {
+			"supported": false
+		}
+	}
 }
