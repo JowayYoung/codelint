@@ -39,8 +39,10 @@ function stageManifest(): void {
 }
 
 function stageFiles(): void {
-	for (const name of ["README.md", "LICENSE", ".vscodeignore"]) {
-		cpSync(resolve(ROOT, name), join(STAGE, name));
+	for (const name of ["README.md", "LICENSE", ".vscodeignore", "public/icon.png"]) {
+		const destination = join(STAGE, name);
+		mkdirSync(dirname(destination), { recursive: true });
+		cpSync(resolve(ROOT, name), destination);
 	}
 	const target = join(STAGE, "dist-vscode");
 	mkdirSync(target, { recursive: true });

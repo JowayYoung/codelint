@@ -123,15 +123,11 @@
 	"engines": {
 		"node": ">=26.0.0",
 		"npm": ">=11.12.1",
-		"vscode": ">1.100.0"
+		"vscode": "^1.146.0"
 	},
 	"files": [
 		"build",
 		"dist"
-	],
-	"categories": [
-		"Formatters",
-		"Linters"
 	],
 	"activationEvents": [
 		"onLanguage:css",
@@ -147,6 +143,15 @@
 		"onLanguage:typescriptreact",
 		"onLanguage:vue",
 		"onLanguage:yaml"
+	],
+	"capabilities": {
+		"untrustedWorkspaces": {
+			"supported": false
+		}
+	},
+	"categories": [
+		"Formatters",
+		"Linters"
 	],
 	"contributes": {
 		"commands": [
@@ -172,9 +177,5 @@
 			}
 		}
 	},
-	"capabilities": {
-		"untrustedWorkspaces": {
-			"supported": false
-		}
-	}
+	"icon": "public/icon.png"
 }
