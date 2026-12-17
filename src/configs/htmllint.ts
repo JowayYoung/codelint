@@ -22,9 +22,12 @@ const closesParagraph = [
 	"article",
 	"aside",
 	"blockquote",
+	"dd",
 	"details",
+	"dialog",
 	"div",
 	"dl",
+	"dt",
 	"fieldset",
 	"figcaption",
 	"figure",
@@ -39,6 +42,7 @@ const closesParagraph = [
 	"header",
 	"hgroup",
 	"hr",
+	"li",
 	"main",
 	"menu",
 	"nav",
@@ -47,11 +51,15 @@ const closesParagraph = [
 	"pre",
 	"search",
 	"section",
+	"summary",
 	"table",
 	"ul"
 ];
 
 const impliedClose: Record<string, string[]> = {
+	body: ["head"],
+	caption: ["caption", "colgroup", "tbody", "td", "tfoot", "th", "thead", "tr"],
+	colgroup: ["caption", "colgroup", "tbody", "td", "tfoot", "th", "thead", "tr"],
 	dd: ["dd", "dt"],
 	dt: ["dd", "dt"],
 	li: ["li"],
@@ -59,17 +67,22 @@ const impliedClose: Record<string, string[]> = {
 	option: ["option"],
 	rp: ["rp", "rt"],
 	rt: ["rp", "rt"],
-	tbody: ["tbody", "tfoot", "thead"],
-	td: ["td", "th"],
-	tfoot: ["tbody", "tfoot", "thead"],
-	th: ["td", "th"],
-	thead: ["tbody", "tfoot", "thead"],
-	tr: ["td", "th", "tr"]
+	tbody: ["caption", "colgroup", "tbody", "td", "tfoot", "th", "thead", "tr"],
+	td: ["caption", "colgroup", "td", "th"],
+	tfoot: ["caption", "colgroup", "tbody", "td", "tfoot", "th", "thead", "tr"],
+	th: ["caption", "colgroup", "td", "th"],
+	thead: ["caption", "colgroup", "tbody", "td", "tfoot", "th", "thead", "tr"],
+	tr: ["caption", "colgroup", "td", "th", "tr"]
 };
 
 const optionalEndTags = [
+	"body",
+	"caption",
+	"colgroup",
 	"dd",
 	"dt",
+	"head",
+	"html",
 	"li",
 	"optgroup",
 	"option",

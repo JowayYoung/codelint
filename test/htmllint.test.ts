@@ -82,6 +82,45 @@ describe("formatHtml", () => {
 		expect(result.errors).toEqual([]);
 		expect(result.content).toBe("<svg>\n\t<path d=\"M0 0\" />\n</svg>");
 	});
+	it("块级标签隐式闭合段落", () => {
+		for (const tag of ["dd", "dialog", "dt", "li", "summary"]) {
+			const result = formatHtml(`<p>a<${tag}>b</${tag}>`);
+			expect(result.errors).toEqual([]);
+			expect(result.content).toBe(`<p>a</p>\n<${tag}>b</${tag}>`);
+		}
+	});
+	it("文档结构标签的结束标签可省略", () => {
+		const result = formatHtml("<html><head><title>x</title><body><div>a</div>");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe([
+			"<html>",
+			"\t<head>",
+			"\t\t<title>x</title>",
+			"\t</head>",
+			"\t<body>",
+			"\t\t<div>a</div>",
+			"\t</body>",
+			"</html>"
+		].join("\n"));
+	});
+	it("表格标签隐式闭合前序标签", () => {
+		const result = formatHtml("<table><caption>x<colgroup><col><tbody><tr><td>a<td>b</table>");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe([
+			"<table>",
+			"\t<caption>x</caption>",
+			"\t<colgroup>",
+			"\t\t<col>",
+			"\t</colgroup>",
+			"\t<tbody>",
+			"\t\t<tr>",
+			"\t\t\t<td>a</td>",
+			"\t\t\t<td>b</td>",
+			"\t\t</tr>",
+			"\t</tbody>",
+			"</table>"
+		].join("\n"));
+	});
 });
 
 describe("lintHtml", () => {
