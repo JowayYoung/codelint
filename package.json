@@ -5,6 +5,7 @@
 	"description": "一个整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Prettier 的一站式前端代码校验工具",
 	"keywords": [
 		"easy-codelint",
+		"fast-codelint",
 		"codelint",
 		"lint",
 		"check",
@@ -52,6 +53,7 @@
 		"dev": "tsup --watch",
 		"ext:package": "npm run build && node build/vsix-deps.ts",
 		"ext:publish": "npm run build && node build/vsix-deps.ts --publish",
+		"icon": "node build/icon.ts",
 		"link": "npm i -g .",
 		"lint": "tsup && node dist/index.js && npm run check",
 		"prepare": "node build/prepare.ts",
