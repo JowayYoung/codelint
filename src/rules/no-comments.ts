@@ -64,6 +64,13 @@ export const noCommentsRule: Rule.RuleModule = {
 						while (end < firstLineEnd && isHorizontalSpace(text[end])) {
 							end += 1;
 						}
+					} else if (before.trim() !== "") {
+						const previous = text[start - 1];
+						if (previous === "(" || previous === "[" || previous === "{") {
+							while (end < firstLineEnd && isHorizontalSpace(text[end])) {
+								end += 1;
+							}
+						}
 					}
 					context.report({
 						loc: sourceCode.getLoc(comment),

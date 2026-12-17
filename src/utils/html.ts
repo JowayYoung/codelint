@@ -5,6 +5,57 @@ const RAW_TEXT_SET = new Set(rawTextElements);
 const CLOSES_PARAGRAPH = new Set(closesParagraph);
 const OPTIONAL_END_TAGS = new Set(optionalEndTags);
 const PRESERVE_ELEMENTS = new Set(["pre", "textarea"]);
+const INLINE_ELEMENTS = new Set([
+	"a",
+	"abbr",
+	"area",
+	"audio",
+	"b",
+	"bdi",
+	"bdo",
+	"br",
+	"button",
+	"canvas",
+	"cite",
+	"code",
+	"data",
+	"del",
+	"dfn",
+	"em",
+	"embed",
+	"i",
+	"iframe",
+	"img",
+	"input",
+	"ins",
+	"kbd",
+	"label",
+	"map",
+	"mark",
+	"meter",
+	"object",
+	"output",
+	"picture",
+	"progress",
+	"q",
+	"ruby",
+	"s",
+	"samp",
+	"select",
+	"small",
+	"source",
+	"span",
+	"strong",
+	"sub",
+	"sup",
+	"textarea",
+	"time",
+	"track",
+	"u",
+	"var",
+	"video",
+	"wbr"
+]);
 
 type HtmlTokenKind = "close" | "comment" | "declaration" | "element" | "open" | "raw" | "text";
 
@@ -36,6 +87,7 @@ interface HtmlError {
 	line: number
 	message: string
 	name: string
+	rule: string
 }
 
 interface HtmlTree {
@@ -78,21 +130,20 @@ function findTagEnd(text: string, index: number): number {
 	return -1;
 }
 
-function findRawTextEnd(text: string, from: number, name: string): number {
-	const lower = text.toLowerCase();
+function findRawTextEnd(lower: string, from: number, name: string): number {
 	const needle = `</${name}`;
 	let index = lower.indexOf(needle, from);
 	while (index !== -1) {
-		const after = text[index + needle.length];
+		const after = lower[index + needle.length];
 		if (after === undefined || after === ">" || after === "/" || /\s/.test(after)) {
 			return index;
 		}
 		index = lower.indexOf(needle, index + 1);
 	}
-	return text.length;
+	return lower.length;
 }
 
-function scanHtml(text: string): HtmlToken[] {
+function scanHtml(text: string, lower: string): HtmlToken[] {
 	const tokens: HtmlToken[] = [];
 	let index = 0;
 	let textStart = 0;
@@ -145,7 +196,7 @@ function scanHtml(text: string): HtmlToken[] {
 			index = stop;
 			textStart = stop;
 			if (RAW_TEXT_SET.has(name) && !raw.endsWith("/>")) {
-				const rawEnd = findRawTextEnd(text, index, name);
+				const rawEnd = findRawTextEnd(lower, index, name);
 				if (rawEnd > index) {
 					tokens.push({ kind: "raw", name, start: index, text: text.slice(index, rawEnd) });
 				}
@@ -160,11 +211,28 @@ function scanHtml(text: string): HtmlToken[] {
 	return tokens;
 }
 
-function offsetToPosition(text: string, offset: number): HtmlPosition {
-	const lines = text.slice(0, offset).split("\n");
-	return {
-		column: (lines[lines.length - 1] ?? "").length + 1,
-		line: lines.length
+function createOffsetToPosition(text: string): (offset: number) => HtmlPosition {
+	const starts = [0];
+	for (let index = 0; index < text.length; index++) {
+		if (text[index] === "\n") {
+			starts.push(index + 1);
+		}
+	}
+	return (offset: number): HtmlPosition => {
+		let low = 0;
+		let high = starts.length - 1;
+		while (low < high) {
+			const mid = Math.floor((low + high + 1) / 2);
+			if (starts[mid] <= offset) {
+				low = mid;
+			} else {
+				high = mid - 1;
+			}
+		}
+		return {
+			column: offset - starts[low] + 1,
+			line: low + 1
+		};
 	};
 }
 
@@ -214,11 +282,7 @@ function reindentRaw(raw: string, depth: number): string[] {
 }
 
 function normalizeText(text: string): string {
-	if (text.includes("\n")) {
-		return text.replace(/\s+/g, " ")
-			.trim();
-	}
-	return text.replace(/[ \t]+/g, " ");
+	return text.replace(/\s+/g, " ");
 }
 
 function renderInline(nodes: HtmlNode[]): string {
@@ -229,6 +293,15 @@ function renderInline(nodes: HtmlNode[]): string {
 			continue;
 		}
 		if (node.kind === "element") {
+			if (PRESERVE_ELEMENTS.has(node.name)) {
+				out += node.openText + node.inner + node.closeText;
+				continue;
+			}
+			const raw = node.children.find(child => child.kind === "raw");
+			if (raw) {
+				out += node.openText + raw.openText + node.closeText;
+				continue;
+			}
 			out += node.openText + renderInline(node.children) + node.closeText;
 			continue;
 		}
@@ -250,6 +323,13 @@ function renderRawElement(node: HtmlNode, depth: number, out: string[]): void {
 	out.push(indent + node.closeText);
 }
 
+function isInlineChild(node: HtmlNode): boolean {
+	if (node.kind === "text" || node.kind === "comment") {
+		return true;
+	}
+	return node.kind === "element" && INLINE_ELEMENTS.has(node.name);
+}
+
 function renderElement(node: HtmlNode, depth: number, out: string[]): void {
 	const indent = "\t".repeat(depth);
 	if (PRESERVE_ELEMENTS.has(node.name)) {
@@ -260,46 +340,61 @@ function renderElement(node: HtmlNode, depth: number, out: string[]): void {
 		renderRawElement(node, depth, out);
 		return;
 	}
-	if (!node.children.some(child => child.kind === "element")) {
-		out.push(indent + node.openText + renderInline(node.children) + node.closeText);
+	const hasElement = node.children.some(child => child.kind === "element");
+	if (!hasElement) {
+		const content = renderInline(node.children).trim();
+		out.push(indent + node.openText + content + node.closeText);
 		return;
 	}
 	out.push(indent + node.openText);
 	if (node.closeText === "") {
 		return;
 	}
-	renderChildren(node.children, depth + 1, out);
+	const hasBlockElement = node.children.some(child => child.kind === "element" && !INLINE_ELEMENTS.has(child.name));
+	if (hasBlockElement) {
+		renderChildren(node.children, depth + 1, out);
+	} else {
+		const content = renderInline(node.children).trim();
+		if (content !== "") {
+			out.push(`${"\t".repeat(depth + 1)}${content}`);
+		}
+	}
 	out.push(indent + node.closeText);
 }
 
 function renderChildren(children: HtmlNode[], depth: number, out: string[]): void {
 	const indent = "\t".repeat(depth);
-	let textRun: string[] = [];
-	const flushText = (): void => {
-		const content = textRun.join(" ").trim();
-		textRun = [];
+	let run: HtmlNode[] = [];
+	const flushRun = (): void => {
+		if (run.length === 0) {
+			return;
+		}
+		const content = renderInline(run).trim();
+		run = [];
 		if (content !== "") {
 			out.push(indent + content);
 		}
 	};
 	for (const child of children) {
+		if (isInlineChild(child)) {
+			run.push(child);
+			continue;
+		}
+		flushRun();
 		if (child.kind === "element") {
-			flushText();
 			renderElement(child, depth, out);
 			continue;
 		}
 		if (child.kind === "comment" || child.kind === "declaration") {
-			flushText();
 			out.push(indent + child.openText);
-			continue;
 		}
-		textRun.push(child.openText.trim());
 	}
-	flushText();
+	flushRun();
 }
 
 function buildTree(text: string): HtmlTree {
 	const errors: HtmlError[] = [];
+	const offsetToPosition = createOffsetToPosition(text);
 	const root: HtmlNode = { children: [], closeText: "", contentStart: 0, inner: "", kind: "element", name: "#root", openText: "", start: 0 };
 	const stack: HtmlNode[] = [root];
 	const current = (): HtmlNode => stack[stack.length - 1];
@@ -310,7 +405,7 @@ function buildTree(text: string): HtmlTree {
 		}
 		node.closeText = `</${node.name}>`;
 	};
-	for (const token of scanHtml(text)) {
+	for (const token of scanHtml(text, text.toLowerCase())) {
 		if (token.kind === "text" || token.kind === "comment" || token.kind === "declaration" || token.kind === "raw") {
 			current().children.push({
 				children: [],
@@ -326,6 +421,14 @@ function buildTree(text: string): HtmlTree {
 		}
 		if (token.kind === "close") {
 			if (VOID_SET.has(token.name)) {
+				const position = offsetToPosition(token.start);
+				errors.push({
+					column: position.column,
+					line: position.line,
+					message: `空元素 <${token.name}> 不允许结束标签`,
+					name: token.name,
+					rule: "unexpected-close-tag"
+				});
 				continue;
 			}
 			let index = -1;
@@ -336,6 +439,14 @@ function buildTree(text: string): HtmlTree {
 				}
 			}
 			if (index === -1) {
+				const position = offsetToPosition(token.start);
+				errors.push({
+					column: position.column,
+					line: position.line,
+					message: `标签 </${token.name}> 没有对应的开始标签`,
+					name: token.name,
+					rule: "unexpected-close-tag"
+				});
 				continue;
 			}
 			for (let cursor = stack.length - 1; cursor > index; cursor--) {
@@ -344,12 +455,13 @@ function buildTree(text: string): HtmlTree {
 				if (OPTIONAL_END_TAGS.has(implicit.name)) {
 					continue;
 				}
-				const position = offsetToPosition(text, implicit.start);
+				const position = offsetToPosition(implicit.start);
 				errors.push({
 					column: position.column,
 					line: position.line,
 					message: `标签 <${implicit.name}> 未闭合`,
-					name: implicit.name
+					name: implicit.name,
+					rule: "unclosed-tag"
 				});
 			}
 			stack[index].closeText = token.text;
@@ -359,8 +471,21 @@ function buildTree(text: string): HtmlTree {
 		}
 		const name = token.name;
 		if (CLOSES_PARAGRAPH.has(name)) {
-			while (stack.length > 1 && current().name === "p") {
-				popImplicit();
+			let paragraphIndex = -1;
+			for (let cursor = stack.length - 1; cursor > 0; cursor--) {
+				const stackName = stack[cursor].name;
+				if (stackName === "p") {
+					paragraphIndex = cursor;
+					break;
+				}
+				if (!INLINE_ELEMENTS.has(stackName)) {
+					break;
+				}
+			}
+			if (paragraphIndex !== -1) {
+				while (stack.length > paragraphIndex) {
+					popImplicit();
+				}
 			}
 		}
 		const closes = impliedClose[name];
@@ -393,12 +518,13 @@ function buildTree(text: string): HtmlTree {
 			node.closeText = `</${node.name}>`;
 			continue;
 		}
-		const position = offsetToPosition(text, node.start);
+		const position = offsetToPosition(node.start);
 		errors.push({
 			column: position.column,
 			line: position.line,
 			message: `标签 <${node.name}> 未闭合`,
-			name: node.name
+			name: node.name,
+			rule: "unclosed-tag"
 		});
 	}
 	return { errors, root };

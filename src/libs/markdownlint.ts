@@ -11,6 +11,14 @@ interface MarkdownContentResult {
 	problems: LintProblem[]
 }
 
+interface MarkdownLintConfig {
+	config: typeof markdownlintConfig
+	handleRuleFailures: boolean
+	strings: Record<string, string>
+}
+
+const MAX_FIX_ROUNDS = 5;
+
 function toProblems(errors: LintError[], filePath: string): LintProblem[] {
 	return errors.map(error => ({
 		column: error.errorRange?.[0] ?? 1,
@@ -25,30 +33,44 @@ function toProblems(errors: LintError[], filePath: string): LintProblem[] {
 	}));
 }
 
-async function lintContents(contents: Record<string, string>, fix: boolean): Promise<Map<string, MarkdownContentResult>> {
-	const results = await lint({
+async function lintErrors(strings: Record<string, string>): Promise<Record<string, LintError[]>> {
+	const options: MarkdownLintConfig = {
 		config: markdownlintConfig,
 		handleRuleFailures: true,
-		strings: contents
-	});
+		strings
+	};
+	return await lint(options);
+}
+
+async function lintContents(contents: Record<string, string>, fix: boolean): Promise<Map<string, MarkdownContentResult>> {
 	const output = new Map<string, MarkdownContentResult>();
-	const fixedContents: Record<string, string> = {};
-	for (const [file, errors] of Object.entries(results)) {
-		const content = fix ? stripTrailingNewlines(applyFixes(contents[file], errors)) : contents[file];
-		if (content !== contents[file]) {
-			fixedContents[file] = content;
+	const errorsMap = { ...await lintErrors(contents) };
+	const current = { ...contents };
+	if (fix) {
+		for (let round = 0; round < MAX_FIX_ROUNDS; round++) {
+			const changed: Record<string, string> = {};
+			for (const [file, errors] of Object.entries(errorsMap)) {
+				const base = current[file] ?? contents[file];
+				const next = stripTrailingNewlines(applyFixes(base, errors));
+				if (next !== base) {
+					current[file] = next;
+					changed[file] = next;
+				}
+			}
+			if (Object.keys(changed).length === 0) {
+				break;
+			}
+			const rechecked = await lintErrors(changed);
+			for (const [file, errors] of Object.entries(rechecked)) {
+				errorsMap[file] = errors;
+			}
 		}
-		output.set(file, { content, problems: toProblems(errors, file) });
 	}
-	if (fix && Object.keys(fixedContents).length > 0) {
-		const rechecked = await lint({
-			config: markdownlintConfig,
-			handleRuleFailures: true,
-			strings: fixedContents
+	for (const file of Object.keys(contents)) {
+		output.set(file, {
+			content: fix ? current[file] : contents[file],
+			problems: toProblems(errorsMap[file] ?? [], file)
 		});
-		for (const [file, errors] of Object.entries(rechecked)) {
-			output.set(file, { content: fixedContents[file], problems: toProblems(errors, file) });
-		}
 	}
 	return output;
 }

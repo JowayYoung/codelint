@@ -25,9 +25,16 @@ function listPackages(): string[] {
 		cwd: ROOT,
 		encoding: "utf8"
 	});
-	return result.stdout.split("\n")
+	if (result.error) {
+		throw result.error;
+	}
+	const packages = result.stdout.split("\n")
 		.map(line => line.trim())
 		.filter(line => line.length > 0 && resolve(line) !== ROOT);
+	if (result.status !== 0 && packages.length === 0) {
+		throw new Error(result.stderr || "获取生产依赖失败");
+	}
+	return packages;
 }
 
 function stageManifest(): void {
@@ -86,8 +93,11 @@ function packageExtension(): void {
 	cpSync(join(STAGE, `${manifest.name}-${manifest.version}.vsix`), resolve(ROOT, `${manifest.name}-${manifest.version}.vsix`));
 }
 
-stageManifest();
-stageFiles();
-stageDependencies();
-packageExtension();
-rmSync(STAGE, { force: true, recursive: true });
+try {
+	stageManifest();
+	stageFiles();
+	stageDependencies();
+	packageExtension();
+} finally {
+	rmSync(STAGE, { force: true, recursive: true });
+}

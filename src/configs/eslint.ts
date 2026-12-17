@@ -46,7 +46,8 @@ const ts: Partial<Linter.RulesRecord> = {
 	"@typescript-eslint/no-unsafe-argument": ["off"],
 	"@typescript-eslint/no-unused-expressions": ["error", { allowShortCircuit: true, allowTernary: true }],
 	"@typescript-eslint/strict-boolean-expressions": ["off"],
-	"@typescript-eslint/strict-void-return": ["off"]
+	"@typescript-eslint/strict-void-return": ["off"],
+	"@typescript-eslint/triple-slash-reference": ["off"]
 };
 
 const love: Partial<Linter.RulesRecord> = {

@@ -79,16 +79,15 @@ describe("findFiles", () => {
 		});
 		expect(files).toEqual([join(dir, "a.json")]);
 	});
-	it("不存在的目标会被跳过", async() => {
+	it("不存在的目标会报错", async() => {
 		const dir = createFixture({
 			"a.json": "{}"
 		});
-		const files = await findFiles({
+		await expect(findFiles({
 			cwd: dir,
 			ignores: [],
 			patterns: ["**/*.json"],
 			targets: ["not-exist.json"]
-		});
-		expect(files).toEqual([join(dir, "a.json")]);
+		})).rejects.toThrow("路径不存在");
 	});
 });

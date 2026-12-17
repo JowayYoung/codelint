@@ -8,7 +8,7 @@ function toProblems(errors: HtmlError[], filePath: string): LintProblem[] {
 		filePath,
 		line: error.line,
 		message: error.message,
-		rule: "unclosed-tag",
+		rule: error.rule,
 		severity: "error"
 	}));
 }

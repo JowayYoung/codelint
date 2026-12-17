@@ -2,7 +2,8 @@ import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintRes
 import { formatYaml, readTextFile, writeTextFile } from "../utils";
 
 async function lintYamllintText(options: TextLintOptions): Promise<TextLintResult> {
-	const result = await formatYaml(options.text);
+	const fix = options.fix ?? true;
+	const result = await formatYaml(options.text, { format: fix });
 	const problems: LintProblem[] = [];
 	for (const error of result.errors) {
 		problems.push({
@@ -25,7 +26,7 @@ async function lintYamllintText(options: TextLintOptions): Promise<TextLintResul
 		});
 	}
 	const fixable = result.errors.length === 0 && result.content !== options.text;
-	const fixed = fixable && (options.fix ?? true);
+	const fixed = fixable && fix;
 	return {
 		content: fixed ? result.content : options.text,
 		fixed,

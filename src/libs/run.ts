@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 
 import type { CodelintResult, LintContext, LinterName, LinterReport, LintResult, RunCodelintOptions } from "../core";
-import { findFiles, getLinterIgnores, getPrettierIgnores, isLinterFile, isPrettierScope, LINTER_ORDER, LINTER_PATTERNS } from "../core";
+import { discoverFiles, filterByIgnores, getLinterIgnores, getPrettierIgnores, isLinterFile, isPrettierScope, LINTER_ORDER } from "../core";
 import { CONFIG_TEXT } from "../langs";
 import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../utils";
 import { lintEslint } from "./eslint";
@@ -39,15 +39,13 @@ async function runLinters(options: RunCodelintOptions = {}): Promise<LinterRepor
 	}
 	const config = resolveCodelintConfig(await loadCodelintConfig(configPath));
 	const names = options.linters ?? LINTER_ORDER.filter(name => config[name].enable);
+	const discovered = await discoverFiles(cwd, options.files);
 	const reports: LinterReport[] = [];
 	for (const name of names) {
 		const isPrettier = name === "prettier";
-		const files = (await findFiles({
-			cwd,
-			ignores: isPrettier ? getPrettierIgnores(config) : getLinterIgnores(name, config[name].ignores),
-			patterns: LINTER_PATTERNS[name],
-			targets: options.files
-		})).filter(file => isPrettier ? isPrettierScope(file) : isLinterFile(name, file));
+		const ignores = isPrettier ? getPrettierIgnores(config) : getLinterIgnores(name, config[name].ignores);
+		const files = filterByIgnores(cwd, discovered, ignores)
+			.filter(file => isPrettier ? isPrettierScope(file) : isLinterFile(name, file));
 		if (files.length === 0) {
 			reports.push({ name, result: emptyResult() });
 			continue;

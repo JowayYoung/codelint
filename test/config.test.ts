@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getLinterIgnores, isLinterFile } from "../src/core";
+import { getLinterIgnores, isLinterFile, isPrettierFile } from "../src/core";
 import { findConfigFile, resolveCodelintConfig } from "../src/utils";
 
 describe("resolveCodelintConfig", () => {
@@ -72,5 +72,10 @@ describe("isLinterFile", () => {
 		expect(isLinterFile("prettier", "/a/b.ts")).toBe(false);
 		expect(isLinterFile("prettier", "/a/b.html")).toBe(false);
 		expect(isLinterFile("prettier", "/a/b.json")).toBe(false);
+	});
+	it("prettier 能识别大小写混合的内置文件名", () => {
+		expect(isPrettierFile("/a/README")).toBe(true);
+		expect(isPrettierFile("/a/CITATION.cff")).toBe(true);
+		expect(isPrettierFile("/a/.prettierrc")).toBe(true);
 	});
 });

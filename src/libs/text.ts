@@ -28,14 +28,25 @@ function getIgnores(name: LinterName, config: ResolvedCodelintConfig): string[] 
 		: getLinterIgnores(name, config[name].ignores);
 }
 
+const ignoreMatchers = new Map<string, ReturnType<typeof Ignore>>();
+
+function getIgnoreMatcher(ignores: string[]): ReturnType<typeof Ignore> {
+	const key = ignores.join("\n");
+	let matcher = ignoreMatchers.get(key);
+	if (!matcher) {
+		matcher = Ignore().add(ignores);
+		ignoreMatchers.set(key, matcher);
+	}
+	return matcher;
+}
+
 function isIgnored(filePath: string, ignores: string[], cwd: string): boolean {
 	const relativePath = relative(cwd, filePath).split(sep)
 		.join("/");
-	if (relativePath.startsWith("..")) {
+	if (relativePath === ".." || relativePath.startsWith("../")) {
 		return false;
 	}
-	return Ignore().add(ignores)
-		.ignores(relativePath);
+	return getIgnoreMatcher(ignores).ignores(relativePath);
 }
 
 function supportsFile(name: LinterName, filePath: string): boolean {

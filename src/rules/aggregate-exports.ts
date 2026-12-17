@@ -266,9 +266,11 @@ function buildStatements(candidates: ExportCandidate[]): string[] {
 
 function buildAggregatedText(text: string, candidates: ExportCandidate[], statements: string[]): string {
 	const ranges = mergeRanges(candidates.map(candidate => candidate.range));
-	const stripped = applyRanges(text, ranges).replace(/\s+$/, "");
+	const stripped = applyRanges(text, ranges).replace(/^\s+/, "")
+		.replace(/\s+$/, "");
 	const trailing = /\s*$/.exec(text)?.[0] ?? "";
-	return `${stripped}\n\n${statements.join("\n")}${trailing}`;
+	const prefix = stripped === "" ? "" : `${stripped}\n\n`;
+	return `${prefix}${statements.join("\n")}${trailing}`;
 }
 
 export const aggregateExportsRule: Rule.RuleModule = {

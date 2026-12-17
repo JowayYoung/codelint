@@ -59,7 +59,7 @@ function reportSummary(reports: LinterReport[], fixedCount: number): void {
 	const errorCount = problems.filter(problem => problem.severity === "error").length;
 	const warningCount = problems.length - errorCount;
 	if (fixedCount > 0) {
-		console.log(greenBright(`✔ 已自动修复 ${fixedCount} 个文件`));
+		console.log(greenBright(`✔ 已自动修复 ${fixedCount} 处`));
 	}
 	if (problems.length === 0) {
 		console.log(greenBright("✔ 校验通过，未发现问题"));

@@ -10,7 +10,7 @@ import Semver from "semver";
 
 import type { LinterName } from "./core";
 import { LINTER_NAMES, reportLinter, reportSummary } from "./core";
-import { ACTION_TEXT, CMD_TEXT, LINTER_TEXT, LINT_TEXT } from "./langs";
+import { ACTION_TEXT, CMD_TEXT, LINT_TEXT, LINTER_TEXT } from "./langs";
 import { Init, runLinters } from "./libs";
 
 interface CliOptions {
@@ -23,6 +23,10 @@ interface CliOptions {
 if (Semver.lt(version, "v26.0.0")) {
 	console.log(CMD_TEXT.judgeNode);
 	exit(1);
+}
+
+if (argv.includes("-p") || argv.includes("--plain")) {
+	Chalk.level = 0;
 }
 
 const root = dirname(fileURLToPath(import.meta.url));

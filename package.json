@@ -130,7 +130,6 @@
 		"vscode": "^1.146.0"
 	},
 	"files": [
-		"build",
 		"dist"
 	],
 	"activationEvents": [

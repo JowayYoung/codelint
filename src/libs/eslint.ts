@@ -1,5 +1,5 @@
 import type { ESLint as EslintType, Linter } from "eslint";
-import { relative, resolve, sep } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { ESLint as Eslint } from "eslint";
 import TypescriptEslint from "typescript-eslint";
 
@@ -9,17 +9,20 @@ import { findTsConfig, getTsConfigFiles } from "../utils";
 
 type EslintMode = "typed" | "untyped";
 
-const PARSED_EXTENSIONS = [".cjs", ".cts", ".html", ".js", ".jsx", ".mjs", ".mts", ".ts", ".tsx", ".vue"];
-
 const eslintCache = new Map<string, Eslint>();
-
-function isParsedFile(filePath: string): boolean {
-	return PARSED_EXTENSIONS.some(extension => filePath.endsWith(extension));
-}
 
 function toRelativePath(base: string, file: string): string {
 	return relative(base, file).split(sep)
 		.join("/");
+}
+
+function isOutsidePath(path: string): boolean {
+	return path === ".." || path.startsWith("../") || isAbsolute(path);
+}
+
+function getTsConfigRoot(cwd: string): string {
+	const tsConfigPath = findTsConfig(cwd);
+	return tsConfigPath ? resolve(tsConfigPath, "..") : cwd;
 }
 
 function getEslintMode(cwd: string, file: string): EslintMode {
@@ -27,20 +30,20 @@ function getEslintMode(cwd: string, file: string): EslintMode {
 	if (!tsConfigPath) {
 		return "untyped";
 	}
-	if (!isParsedFile(file)) {
-		return "typed";
-	}
-	const covered = getTsConfigFiles(tsConfigPath);
 	const tsConfigDir = resolve(tsConfigPath, "..");
 	const key = toRelativePath(tsConfigDir, file);
-	return key.startsWith("..") || !covered.has(key) ? "untyped" : "typed";
+	if (isOutsidePath(key)) {
+		return "untyped";
+	}
+	const covered = getTsConfigFiles(tsConfigPath, key);
+	return covered.has(key) ? "typed" : "untyped";
 }
 
 function buildConfig(cwd: string, mode: EslintMode): Linter.Config[] {
 	const base = {
 		languageOptions: {
 			parserOptions: {
-				tsconfigRootDir: cwd
+				tsconfigRootDir: getTsConfigRoot(cwd)
 			}
 		},
 		name: "codelint"
@@ -59,7 +62,8 @@ function buildConfig(cwd: string, mode: EslintMode): Linter.Config[] {
 }
 
 function getEslint(cwd: string, mode: EslintMode, fix: boolean): Eslint {
-	const key = `${cwd}|${mode}|${fix}`;
+	const tsConfigRoot = getTsConfigRoot(cwd);
+	const key = `${cwd}|${tsConfigRoot}|${mode}|${fix}`;
 	const cached = eslintCache.get(key);
 	if (cached) {
 		return cached;
@@ -98,13 +102,11 @@ async function lintEslint(context: LintContext): Promise<LintResult> {
 			untyped.push(file);
 		}
 	}
-	const results: EslintType.LintResult[] = [];
-	if (typed.length > 0) {
-		results.push(...await getEslint(context.cwd, "typed", true).lintFiles(typed));
-	}
-	if (untyped.length > 0) {
-		results.push(...await getEslint(context.cwd, "untyped", true).lintFiles(untyped));
-	}
+	const [typedResults, untypedResults] = await Promise.all([
+		typed.length > 0 ? getEslint(context.cwd, "typed", true).lintFiles(typed) : Promise.resolve([]),
+		untyped.length > 0 ? getEslint(context.cwd, "untyped", true).lintFiles(untyped) : Promise.resolve([])
+	]);
+	const results: EslintType.LintResult[] = [...typedResults, ...untypedResults];
 	await Eslint.outputFixes(results);
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;

@@ -18,6 +18,11 @@ describe("formatJson", () => {
 		expect(result.errors).toEqual([]);
 		expect(result.content).toBe("{\n\t\"a\": 1e10,\n\t\"b\": 0.50\n}");
 	});
+	it("保留字符串与字段名的原始转义写法", () => {
+		const result = formatJson("{\"s\":\"\\u0041\\/b\"}");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("{\n\t\"s\": \"\\u0041\\/b\"\n}");
+	});
 	it("整数字段名保持字典序而不是数字序", () => {
 		const result = formatJson("{\"10\":\"a\",\"2\":\"b\",\"1\":\"c\"}");
 		expect(result.errors).toEqual([]);

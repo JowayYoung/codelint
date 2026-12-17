@@ -65,4 +65,20 @@ describe("formatYaml", () => {
 		expect(result.content).toContain("version: 1.0.0 # 版本");
 		expect(result.content.indexOf("version")).toBeLessThan(result.content.indexOf("name"));
 	});
+	it("含锚点与别名的文档不排序且不崩溃", async() => {
+		const result = await formatYaml("b: &x 1\na: *x\n");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("b: &x 1\na: *x");
+	});
+	it("含合并键的文档不排序", async() => {
+		const result = await formatYaml("base: &base\n  z: 1\nchild:\n  b: 2\n  <<: *base\n");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toContain("z: 1");
+		expect(result.content.indexOf("z: 1")).toBeLessThan(result.content.indexOf("b: 2"));
+	});
+	it("多文档之间只保留一个分隔符", async() => {
+		const result = await formatYaml("b: 1\na: 2\n---\nd: 1\nc: 2\n");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("a: 2\nb: 1\n---\nc: 2\nd: 1");
+	});
 });

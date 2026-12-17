@@ -5,6 +5,7 @@ export type {
 	LinterName,
 	LintProblem,
 	LintResult,
+	RunCodelintOptions,
 	TextLintOptions,
 	TextLintResult
 } from "./core";

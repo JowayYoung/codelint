@@ -58,17 +58,22 @@ async function lintPrettierText(options: TextLintOptions): Promise<TextLintResul
 }
 
 async function lintPrettier(context: LintContext): Promise<LintResult> {
-	const problems: LintProblem[] = [];
-	let fixedCount = 0;
-	for (const file of context.files) {
+	const entries = await Promise.all(context.files.map(async file => {
 		const text = readTextFileSafe(file);
 		if (text === null) {
+			return null;
+		}
+		return { file, result: await lintPrettierText({ cwd: context.cwd, filePath: file, text }) };
+	}));
+	const problems: LintProblem[] = [];
+	let fixedCount = 0;
+	for (const entry of entries) {
+		if (!entry) {
 			continue;
 		}
-		const result = await lintPrettierText({ cwd: context.cwd, filePath: file, text });
-		problems.push(...result.problems);
-		if (result.fixed) {
-			writeTextFile(file, result.content);
+		problems.push(...entry.result.problems);
+		if (entry.result.fixed) {
+			writeTextFile(entry.file, entry.result.content);
 			fixedCount++;
 		}
 	}

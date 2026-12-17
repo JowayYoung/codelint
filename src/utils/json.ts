@@ -47,9 +47,6 @@ function getPropertyKey(node: Node): string {
 }
 
 function serializeLeaf(node: Node, text: string): string {
-	if (node.type === "string") {
-		return JSON.stringify(String(node.value));
-	}
 	return text.slice(node.offset, node.offset + node.length);
 }
 
@@ -68,9 +65,11 @@ function serializeNode(node: Node, text: string, depth: number, sort: boolean): 
 			})
 			: children;
 		const items = properties.map(property => {
+			const key = property.children?.[0];
 			const value = property.children?.[1];
 			const serialized = value ? serializeNode(value, text, depth + 1, sort) : "null";
-			return `${pad}${INDENT}${JSON.stringify(getPropertyKey(property))}: ${serialized}`;
+			const keyText = key ? serializeLeaf(key, text) : JSON.stringify(getPropertyKey(property));
+			return `${pad}${INDENT}${keyText}: ${serialized}`;
 		});
 		return `{\n${items.join(",\n")}\n${pad}}`;
 	}
@@ -87,7 +86,7 @@ function serializeNode(node: Node, text: string, depth: number, sort: boolean): 
 
 function formatWithComments(text: string): string {
 	const range = { length: text.length, offset: 0 };
-	return applyEdits(text, formatJsonc(text, range, JSONC_FORMAT_OPTIONS));
+	return applyEdits(text, formatJsonc(text, range, JSONC_FORMAT_OPTIONS)).replace(/[\r\n]+$/, "");
 }
 
 function formatJson(text: string, options: JsonFormatOptions = {}): JsonFormatResult {

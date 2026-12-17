@@ -1,8 +1,15 @@
 import type { LintResult as StylelintResult } from "stylelint";
+import { join } from "node:path";
 import Stylelint from "stylelint";
 
 import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../core";
 import { stylelintConfig } from "../configs";
+
+const DISABLED_IGNORE_FILE = "__easy_codelint_no_ignore__";
+
+function getIgnorePath(cwd: string): string {
+	return join(cwd, DISABLED_IGNORE_FILE);
+}
 
 function toProblems(item: StylelintResult, filePath: string): LintProblem[] {
 	const problems: LintProblem[] = [];
@@ -49,7 +56,8 @@ async function lintStylelint(context: LintContext): Promise<LintResult> {
 		config: stylelintConfig,
 		cwd: context.cwd,
 		files: context.files,
-		fix: true
+		fix: true,
+		ignorePath: getIgnorePath(context.cwd)
 	});
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
@@ -76,7 +84,8 @@ async function lintStylelintText(options: TextLintOptions): Promise<TextLintResu
 		computeEditInfo: !fix,
 		config: stylelintConfig,
 		cwd: options.cwd,
-		fix
+		fix,
+		ignorePath: getIgnorePath(options.cwd)
 	});
 	const item = result.results[0];
 	if (!item || item.ignored) {

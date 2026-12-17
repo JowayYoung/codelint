@@ -1,22 +1,15 @@
-import type { ParseError } from "jsonc-parser";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
-import ignore from "ignore";
-import { parse as parseJsonc } from "jsonc-parser";
-import { globSync } from "tinyglobby";
-
-interface TsConfigContent {
-	exclude?: string[]
-	files?: string[]
-	include?: string[]
-}
+import Ts from "typescript";
 
 interface TsConfigFilesCache {
+	checkedAt: number
 	files: Set<string>
 	mtime: number
 }
 
 const tsConfigFilesCache = new Map<string, TsConfigFilesCache>();
+const REFRESH_INTERVAL = 1000;
 
 function findTsConfig(cwd: string): string | null {
 	let dir = resolve(cwd);
@@ -33,54 +26,32 @@ function findTsConfig(cwd: string): string | null {
 	}
 }
 
-function readTsConfig(tsConfigPath: string): TsConfigContent {
-	const errors: ParseError[] = [];
-	const parsed = parseJsonc(readFileSync(tsConfigPath, "utf8"), errors, { allowTrailingComma: true }) as TsConfigContent | undefined;
-	if (errors.length > 0 || !parsed) {
-		return {};
-	}
-	return parsed;
-}
-
 function collectTsConfigFiles(tsConfigPath: string): Set<string> {
 	const dir = dirname(tsConfigPath);
-	const parsed = readTsConfig(tsConfigPath);
-	const explicit = Array.isArray(parsed.files) ? parsed.files : [];
-	const includes = Array.isArray(parsed.include) ? parsed.include : [];
-	const excludes = Array.isArray(parsed.exclude) ? parsed.exclude : ["node_modules"];
-	const patterns = includes.length > 0 ? includes : explicit.length > 0 ? [] : ["**/*"];
-	const matcher = ignore().add(excludes);
 	const covered = new Set<string>();
-	if (patterns.length > 0) {
-		const matched = globSync(patterns, {
-			cwd: dir,
-			dot: true,
-			onlyFiles: true
-		});
-		for (const file of matched) {
-			if (!matcher.ignores(file)) {
-				covered.add(file);
-			}
-		}
+	const read = Ts.readConfigFile(tsConfigPath, path => Ts.sys.readFile(path));
+	if (read.error !== undefined || read.config === undefined) {
+		return covered;
 	}
-	for (const file of explicit) {
-		const absolute = resolve(dir, file);
-		if (existsSync(absolute)) {
-			covered.add(relative(dir, absolute).split(sep)
-				.join("/"));
-		}
+	const parsed = Ts.parseJsonConfigFileContent(read.config, Ts.sys, dir, undefined, tsConfigPath);
+	for (const file of parsed.fileNames) {
+		covered.add(relative(dir, file).split(sep)
+			.join("/"));
 	}
 	return covered;
 }
 
-function getTsConfigFiles(tsConfigPath: string): Set<string> {
+function getTsConfigFiles(tsConfigPath: string, probe?: string): Set<string> {
 	const mtime = statSync(tsConfigPath).mtimeMs;
+	const now = Date.now();
 	const cached = tsConfigFilesCache.get(tsConfigPath);
 	if (cached?.mtime === mtime) {
-		return cached.files;
+		if (!probe || cached.files.has(probe) || now - cached.checkedAt < REFRESH_INTERVAL) {
+			return cached.files;
+		}
 	}
 	const files = collectTsConfigFiles(tsConfigPath);
-	tsConfigFilesCache.set(tsConfigPath, { files, mtime });
+	tsConfigFilesCache.set(tsConfigPath, { checkedAt: now, files, mtime });
 	return files;
 }
 

@@ -45,7 +45,7 @@ node_modules/.bin/codelint init
 ## 核心循环
 
 1. 运行 `node_modules/.bin/codelint -p <改动文件>`。
-2. 运行时会把**可自动修复的问题就地改好并写回磁盘**：import / export 排序与聚合、缩进引号分号等格式、函数体内空行、注释移除、CSS 属性排序、JSON 与 YAML 键排序和缩进、HTML 缩进与未闭合标签校验、Markdown 末尾空行、其他文件交给 Prettier 格式化或仅去掉末尾空行。命令输出的 `problems` 是自动修复**之后**仍然剩余的，`已自动修复 N 个文件` 表示哪些文件被改写过。带注释的 JSON / YAML 只做格式化，不会重排字段。
+2. 运行时会把**可自动修复的问题就地改好并写回磁盘**：import / export 排序与聚合、缩进引号分号等格式、函数体内空行、注释移除、CSS 属性排序、JSON 与 YAML 键排序和缩进、HTML 缩进与未闭合标签校验、Markdown 末尾空行、其他文件交给 Prettier 格式化或仅去掉末尾空行。命令输出的 `problems` 是自动修复**之后**仍然剩余的，`已自动修复 N 处` 表示产生了多少次文件修复。带注释的 JSON / YAML 只做格式化，不会重排字段。
 3. 逐条修复剩余问题：error 必须清零，warning 也尽量处理干净。改完重新运行上一步命令。
 4. 直到命令输出 `校验通过，未发现问题` 且退出码为 `0`。
 
@@ -57,15 +57,15 @@ node_modules/.bin/codelint init
 
 - 缩进用 tab，字符串用双引号，语句结尾带分号，对象和数组不写尾逗号
 - 对象键按字母升序
-- import 分组排序；类型导入用 `import type`；副作用导入放最后
+- import 分组排序，命名成员按字母升序；类型导入用 `import type`；副作用导入放最后
 - 一个文件有多个导出时，统一把 `export` 放到文件末尾：先 `export type { ... }` 再 `export { ... }`，成员按 PascalCase → camelCase → UPPER_SNAKE 分段并按字母升序
 - 函数、箭头函数、方法体内不写空行
 - **代码里不写行注释和块注释**（只有 `///` 三斜线指令会保留），写了会被直接删掉。需要解释的东西写在最终回复里，不要写成代码注释
 - CSS / SCSS 遵循 stylelint 标准与属性排序；`rpx` 单位可用
-- JSON：键升序、tab 缩进、对象与数组展开；含注释的 JSON 只做格式化，不重排字段；`package.json` 始终不重排字段
-- YAML：键升序（序列顺序不变）、2 空格缩进；含注释的 YAML 只做格式化，不重排字段
+- JSON：键升序、tab 缩进、对象与数组展开，数字与字符串保留原始写法；含注释的 JSON 只做格式化，不重排字段；`package.json` 始终不重排字段
+- YAML：键升序（序列顺序不变）、2 空格缩进；含注释或锚点 / 别名 / 合并键的 YAML 保持原顺序
 - Markdown：遵循 markdownlint 默认规则，文件末尾不留空行
-- HTML：tab 缩进、按标签层级展开、清理空行、标签必须闭合；先过 stylelint / eslint，最后再由 htmllint 格式化
+- HTML：tab 缩进、按标签层级展开、清理空行、内联元素保持同一行、标签必须闭合且不能有多余结束标签；先过 stylelint / eslint，最后再由 htmllint 格式化
 - 其余文件（如 json5、graphql、handlebars、mdx 等）：交给 Prettier 格式化并去掉末尾空行；Prettier 不支持的文件只去掉末尾空行
 
 ## 解读输出

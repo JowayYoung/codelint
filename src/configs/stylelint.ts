@@ -101,7 +101,6 @@ const orderRules = {
 		"grid-auto-columns",
 		"gap",
 		"row-gap",
-		"column-gap",
 		"grid-area",
 		"grid-row",
 		"grid-column",
@@ -186,7 +185,7 @@ const orderRules = {
 		"background-origin",
 		"background-clip",
 		"background-attachment",
-		"bakground-composite",
+		"background-composite",
 		"mask",
 		"mask-mode",
 		"mask-image",
@@ -326,6 +325,9 @@ const stylelintConfig: Config = {
 		"**/node_modules/**"
 	],
 	overrides: [{
+		customSyntax: require.resolve("postcss"),
+		files: ["**/*.css"]
+	}, {
 		customSyntax: require.resolve("postcss-html"),
 		files: ["**/*.html", "**/*.vue"]
 	}, {
@@ -333,7 +335,7 @@ const stylelintConfig: Config = {
 		files: ["**/*.less"]
 	}, {
 		customSyntax: require.resolve("postcss-scss"),
-		files: ["**/*.css", "**/*.scss"]
+		files: ["**/*.scss"]
 	}],
 	plugins: [
 		require.resolve("stylelint-order"),

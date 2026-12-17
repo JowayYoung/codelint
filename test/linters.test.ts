@@ -99,6 +99,36 @@ describe("lintEslint", () => {
 			"}"
 		].join("\n"));
 	});
+	it("tsconfig 未开启 allowJs 时 js 文件不会触发解析错误", async() => {
+		const dir = createFixture({
+			"a.js": "var x = 1;\nconsole.log(x)\n",
+			"tsconfig.json": JSON.stringify({
+				compilerOptions: {
+					module: "ESNext",
+					noEmit: true,
+					strict: true,
+					target: "ES2022"
+				},
+				include: ["*"]
+			})
+		});
+		const result = await lintEslint({
+			cwd: dir,
+			files: [join(dir, "a.js")]
+		});
+		expect(result.problems.some(problem => problem.message.includes("Parsing error"))).toBe(false);
+	});
+	it("tsconfig 未收录的 cjsx 文件不会触发解析错误", async() => {
+		const dir = createFixture({
+			"a.cjsx": "import React from \"react\";\nexport default function App() { return <div>hi</div> }\n",
+			"tsconfig.json": TSCONFIG
+		});
+		const result = await lintEslint({
+			cwd: dir,
+			files: [join(dir, "a.cjsx")]
+		});
+		expect(result.problems.some(problem => problem.message.includes("Parsing error"))).toBe(false);
+	});
 });
 
 describe("lintStylelint", () => {
@@ -160,5 +190,28 @@ describe("lintMarkdownlint", () => {
 		});
 		expect(result.fixedCount).toBe(1);
 		expect(result.problems.some(problem => problem.rule === "MD040")).toBe(true);
+	});
+	it("css 文件按标准 CSS 语法解析", async() => {
+		const dir = createFixture({
+			"a.css": "a {\n\tcolor: red; // scss\n}\n"
+		});
+		const result = await lintStylelint({
+			cwd: dir,
+			files: [join(dir, "a.css")]
+		});
+		expect(result.problems.some(problem => problem.message.includes("Unknown word"))).toBe(true);
+	});
+	it("不会读取用户目录下的 .stylelintignore", async() => {
+		const dir = createFixture({
+			".stylelintignore": "a.css\n",
+			"a.css": "a{color:red}\n"
+		});
+		const file = join(dir, "a.css");
+		const result = await lintStylelint({
+			cwd: dir,
+			files: [file]
+		});
+		expect(result.fixedCount).toBe(1);
+		expect(readFileSync(file, "utf8")).toBe("a {\n\tcolor: red;\n}\n");
 	});
 });

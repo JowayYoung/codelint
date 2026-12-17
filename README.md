@@ -116,7 +116,7 @@ npx codelint src/main.ts
 | `-v, --version` | 查看版本号 |
 | `-h, --help` | 查看帮助 |
 
-退出码：`0` 表示通过，`1` 表示发现问题或配置错误。
+退出码：`0` 表示没有 error（可能仍有 warning），`1` 表示存在 error 或配置 / 运行错误。
 
 ## VS Code 插件
 
@@ -148,7 +148,7 @@ npm run ext:package
 
 ### 注意事项
 
-- 插件只作用于 `file` 协议的文件，未保存的虚拟文档与无扩展名文件会被跳过
+- 插件只作用于 `file` 协议的文件，未保存的虚拟文档与无扩展名且 Prettier 无法识别的文件会被跳过
 - 各类 lockfile 依旧被 jsonlint、yamllint 与 prettier 默认排除，避免与包管理器的写入互相打架；`package.json` 会参与校验与格式化，但字段保持原有顺序
 - 若同时开启了编辑器内置的「保存时格式化」，内置格式化会在本插件修复之后执行，最终格式以内置格式化结果为准
 - 项目存在 `tsconfig.json` 时会开启 Eslint 的类型感知规则，首次校验需要构建 TypeScript 程序，耗时较长
@@ -202,12 +202,12 @@ export default {
 
 | 工具 | 检查内容 |
 | --- | --- |
-| **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序，以及内置的 import / export 排序、export 聚合、函数体去空行、去注释规则 |
+| **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序，以及内置的 import / export 排序（含成员）、export 聚合、函数体去空行、去注释规则 |
 | **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行 |
 | **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；格式化时去掉文件末尾空行 |
 | **Jsonlint** | 字段按字母升序排列（`package.json` 除外，保持原有顺序）、tab 缩进、对象与数组一律展开；格式化时去掉文件末尾换行 |
-| **Yamllint** | 字段按字母升序排列、两个空格缩进、引号风格规范化；格式化时去掉文件末尾换行 |
-| **Htmllint** | 自研 HTML 校验与格式化：按标签层级用 tab 缩进、清理空行、保留 `pre` / `textarea` 内部空白，校验未闭合标签，去掉文件末尾换行 |
+| **Yamllint** | 字段按字母升序排列（含锚点、别名或合并键的文档跳过排序）、两个空格缩进、引号风格规范化；格式化时去掉文件末尾换行 |
+| **Htmllint** | 自研 HTML 校验与格式化：按标签层级用 tab 缩进、清理空行、保留 `pre` / `textarea` 内部空白、内联元素保持同一行不额外插入空白，校验未闭合与非法结束标签，去掉文件末尾换行 |
 | **Prettier** | 只接管未被上述校验器覆盖的文件：Prettier 能识别的格式负责格式化并去掉末尾空行，识别不了的只去掉末尾空行；跳过忽略规则命中的文件与各类 lockfile，二进制文件不处理 |
 
 ### 文件类型归属
@@ -232,7 +232,7 @@ export default {
 - 含注释的 JSON 文件只做格式化，**不重排字段**，注释与原有顺序完整保留
 - 缩进使用 **tab**
 - 对象与数组一律展开，不做同行压缩
-- 数字保留原始写法，不会丢失精度
+- 数字与字符串保留原始写法（包括转义序列），不会丢失精度
 - `.jsonc` 允许尾随逗号，`.json` 不允许
 - `package.json` 会参与校验与格式化，但**不重排字段**，保持包管理器维护的原有顺序
 - `package-lock.json`、`composer.lock`、`*.min.json` 默认排除
@@ -240,11 +240,11 @@ export default {
 
 **YAML**：
 
-- 无注释的 YAML 文件字段按字母升序排列（**序列元素的顺序保持不变**）
+- 无注释且不含锚点、别名、合并键的 YAML 文件字段按字母升序排列（**序列元素的顺序保持不变**）；含引用或合并键的文档保持原顺序以保留引用关系
 - 含注释的 YAML 文件只做格式化，**不重排字段**，注释与原有顺序完整保留
 - 缩进使用 **两个空格**
 - 引号风格由 Prettier 统一规范化
-- 锚点、别名、块标量、多文档都会完整保留
+- 锚点、别名、块标量、多文档都会完整保留，多文档之间只保留一个 `---` 分隔符
 - `pnpm-lock.yaml`、`bun.lock` 默认排除
 - 格式化后去掉文件末尾换行，文件以最后一个字符结尾
 
@@ -253,7 +253,8 @@ export default {
 - 缩进使用 **tab**，按标签层级自动展开
 - 移除块级标签之间的多余空行
 - `pre`、`textarea` 内部空白原样保留；`script`、`style` 只重排整体缩进基准，内部相对缩进保留
-- 未闭合标签报 `unclosed-tag` 错误且不修改文件；`li`、`p`、`td` 等可选结束标签会自动补全不报错
+- 内联元素与相邻文本保持在同一行，不引入额外空白节点；容器内只有内联内容时整体占一行
+- 未闭合标签报 `unclosed-tag` 错误，多余的结束标签或给空元素写结束标签报 `unexpected-close-tag` 错误，存在错误时不修改文件；`li`、`p`、`td` 等可选结束标签会自动补全不报错
 - 格式化后去掉文件末尾换行，文件以最后一个字符结尾
 
 ### Eslint 内置格式化规则
@@ -262,7 +263,7 @@ export default {
 
 | 规则 | 作用 |
 | --- | --- |
-| `codelint/sort-imports` | import 语句分组排序：第三方与自有模块之间空一行，先 `type` 后普通，再按 `node:` 内置 → `@` 作用域包 → 普通包（自有模块为 `@/` 别名 → 相对路径）细分，副作用样式导入排最后；混合的 `type` 成员会拆成独立的 `import type` 语句 |
+| `codelint/sort-imports` | import 语句分组排序：第三方与自有模块之间空一行，先 `type` 后普通，再按 `node:` 内置 → `@` 作用域包 → 普通包（自有模块为 `@/` 别名 → 相对路径）细分，副作用样式导入排最后；命名导入成员按字母排序；混合的 `type` 成员会拆成独立的 `import type` 语句并保留导入属性 |
 | `codelint/sort-exports` | 相邻的 export 块整体排序：`export type` 块在 `export` 块之前，块内成员按 PascalCase → camelCase → UPPER_SNAKE 分段并按字母升序；含 `export const` 等非排序导出时整组保持原样 |
 | `codelint/aggregate-exports` | 统一 export 写法：文件只有一个 export 时保留在声明上；出现多个 export 时把 `export` 关键字从声明上摘掉，统一在文件末尾输出 `export type { ... }` 与 `export { ... }` 两条独立语句（类型导出与普通导出分开）；`export default`、`export * from` 与 `export { ... } from` 不做处理 |
 | `codelint/no-blank-lines-in-function` | 移除函数、箭头函数与方法体内的空行，模板字符串内的空行不受影响 |

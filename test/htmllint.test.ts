@@ -39,8 +39,7 @@ describe("formatHtml", () => {
 			"\t</head>",
 			"\t<body>",
 			"\t\t<div class=\"a\" id=\"b\">",
-			"\t\t\t<span>hi</span>",
-			"\t\t\t<img src=\"x.png\" alt=\"x\">",
+			"\t\t\t<span>hi</span><img src=\"x.png\" alt=\"x\">",
 			"\t\t</div>",
 			"\t\t<script>",
 			"\t\t\tconst cfg = { a: 1, b: 2 };",
@@ -71,7 +70,8 @@ describe("formatHtml", () => {
 			column: 1,
 			line: 2,
 			message: "标签 <span> 未闭合",
-			name: "span"
+			name: "span",
+			rule: "unclosed-tag"
 		}]);
 	});
 	it("移除末尾换行", () => {
@@ -151,5 +151,18 @@ describe("lintHtml", () => {
 		expect(result.errorCount).toBe(1);
 		expect(result.problems[0].rule).toBe("unclosed-tag");
 		expect(readFileSync(file, "utf8")).toBe(source);
+	});
+	it("内联元素保持同一行不引入额外空白", () => {
+		expect(formatHtml("<p>Hello <b>world</b>!</p>").content).toBe("<p>\n\tHello <b>world</b>!\n</p>");
+		expect(formatHtml("<div><span>a</span><span>b</span></div>").content).toBe("<div>\n\t<span>a</span><span>b</span>\n</div>");
+	});
+	it("多行文本会归一化空白并正确缩进", () => {
+		const result = formatHtml("<div>Hello\nworld<span>x</span></div>");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("<div>\n\tHello world<span>x</span>\n</div>");
+	});
+	it("非法结束标签会报错且不修改文件", () => {
+		const result = formatHtml("<div><img></img></div>");
+		expect(result.errors.map(error => error.rule)).toEqual(["unexpected-close-tag"]);
 	});
 });

@@ -47,6 +47,7 @@ const GROUP_INDEX: Record<GroupName, number> = {
 const EXTERNAL_LAST_GROUP = GROUP_INDEX["external-value-plain"];
 
 const SIDE_EFFECT_PATTERN = /^import\s+["']/;
+const STYLE_IMPORT_PATTERN = /\.(?:css|less|sass|scss|styl|stylus)$/i;
 const DIRECTIVE_PATTERN = /^use (?:client|server)$/;
 
 function resolveGroup(specifier: string, kind: "type" | "value" | "style"): GroupName {
@@ -78,14 +79,98 @@ function memberName(specifier: SpecifierNode): string {
 	return imported === local ? imported : `${imported} as ${local}`;
 }
 
-function getKind(declaration: DeclarationNode, text: string): "type" | "value" | "style" {
+function compareSpecifiers(left: SpecifierNode, right: SpecifierNode): number {
+	const byImported = compareKeys(getIdentifierName(left.imported).toLowerCase(), getIdentifierName(right.imported).toLowerCase());
+	if (byImported === 0) {
+		return compareKeys(left.local.name.toLowerCase(), right.local.name.toLowerCase());
+	}
+	return byImported;
+}
+
+function sortSpecifiers(specifiers: SpecifierNode[]): SpecifierNode[] {
+	return [...specifiers].sort(compareSpecifiers);
+}
+
+function getTrailer(declaration: DeclarationNode, text: string, sourceCode: Rule.RuleContext["sourceCode"]): string {
+	const sourceRange = sourceCode.getRange(declaration.source);
+	const declarationRange = sourceCode.getRange(declaration);
+	const tail = text.slice(sourceRange[1] - declarationRange[0]).trim();
+	const semicolon = tail.endsWith(";") ? ";" : "";
+	const attributes = tail.replace(/;\s*$/, "").trim();
+	const quoted = sourceCode.getText(declaration.source);
+	return `from ${quoted}${attributes === "" ? "" : ` ${attributes}`}${semicolon}`;
+}
+
+function renderDeclaration(declaration: DeclarationNode, text: string, sourceCode: Rule.RuleContext["sourceCode"]): string {
 	if (declaration.importKind === "type") {
-		return "type";
+		const named = declaration.specifiers.filter((item): item is SpecifierNode => item.type === "ImportSpecifier");
+		if (named.length <= 1) {
+			return text;
+		}
+		const names = sortSpecifiers(named).map(memberName);
+		return `import type { ${names.join(", ")} } ${getTrailer(declaration, text, sourceCode)}`;
 	}
-	if (SIDE_EFFECT_PATTERN.test(text.trim())) {
-		return "style";
+	const named = declaration.specifiers.filter((item): item is SpecifierNode => item.type === "ImportSpecifier" && (item as SpecifierNode).importKind !== "type");
+	if (named.length <= 1) {
+		return text;
 	}
-	return "value";
+	const namespace = declaration.specifiers.find(item => item.type === "ImportNamespaceSpecifier");
+	if (namespace) {
+		return text;
+	}
+	const defaultSpecifier = declaration.specifiers.find(item => item.type === "ImportDefaultSpecifier");
+	const binding = defaultSpecifier ? defaultSpecifier.local.name : null;
+	const names = sortSpecifiers(named).map(memberName);
+	const prefix = binding === null ? "" : `${binding}, `;
+	return `import ${prefix}{ ${names.join(", ")} } ${getTrailer(declaration, text, sourceCode)}`;
+}
+
+function buildStatements(declaration: DeclarationNode, text: string, sourceCode: Rule.RuleContext["sourceCode"]): ImportStatement[] {
+	const source = String(declaration.source.value);
+	const sideEffect = SIDE_EFFECT_PATTERN.test(text.trim());
+	if (declaration.importKind !== "type" && !sideEffect) {
+		const typeSpecifiers = declaration.specifiers.filter((item): item is SpecifierNode => item.type === "ImportSpecifier" && (item as SpecifierNode).importKind === "type");
+		if (typeSpecifiers.length > 0) {
+			const trailer = getTrailer(declaration, text, sourceCode);
+			const typeNames = sortSpecifiers(typeSpecifiers).map(memberName);
+			const typeGroup = GROUP_INDEX[resolveGroup(source, "type")];
+			const statements: ImportStatement[] = [{
+				group: typeGroup,
+				key: source.toLowerCase(),
+				text: `import type { ${typeNames.join(", ")} } ${trailer}`
+			}];
+			const valueSpecifiers = declaration.specifiers.filter((item): item is SpecifierNode => item.type === "ImportSpecifier" && (item as SpecifierNode).importKind !== "type");
+			const defaultSpecifier = declaration.specifiers.find(item => item.type === "ImportDefaultSpecifier");
+			const binding = defaultSpecifier ? defaultSpecifier.local.name : null;
+			const valueGroup = GROUP_INDEX[resolveGroup(source, "value")];
+			if (valueSpecifiers.length > 0) {
+				const names = sortSpecifiers(valueSpecifiers).map(memberName);
+				const prefix = binding === null ? "" : `${binding}, `;
+				statements.push({
+					group: valueGroup,
+					key: source.toLowerCase(),
+					text: `import ${prefix}{ ${names.join(", ")} } ${trailer}`
+				});
+			} else if (binding !== null) {
+				statements.push({
+					group: valueGroup,
+					key: source.toLowerCase(),
+					text: `import ${binding} ${trailer}`
+				});
+			}
+			return statements;
+		}
+	}
+	const kind = sideEffect && STYLE_IMPORT_PATTERN.test(source)
+		? "style"
+		: declaration.importKind === "type"
+			? "type"
+			: "value";
+	return [{
+		group: GROUP_INDEX[resolveGroup(source, kind)],
+		key: source.toLowerCase(),
+		text: renderDeclaration(declaration, text, sourceCode)
+	}];
 }
 
 function renderBlock(statements: ImportStatement[]): string {
@@ -143,13 +228,15 @@ export const sortImportsRule: Rule.RuleModule = {
 				const last = declarations[declarations.length - 1];
 				const blockStart = sourceCode.getRange(first)[0];
 				const blockEnd = sourceCode.getRange(last)[1];
+				const firstLoc = sourceCode.getLoc(first);
 				const lastLoc = sourceCode.getLoc(last);
 				const hasComments = sourceCode.getAllComments().some(comment => {
 					const [commentStart, commentEnd] = sourceCode.getRange(comment);
 					const inside = commentStart >= blockStart && commentEnd <= blockEnd;
 					const commentLoc = sourceCode.getLoc(comment);
 					const trailing = commentStart >= blockEnd && commentLoc.start.line === lastLoc.end.line;
-					return inside || trailing;
+					const leading = commentEnd <= blockStart && commentLoc.end.line === firstLoc.start.line;
+					return inside || trailing || leading;
 				});
 				if (hasComments) {
 					return;
@@ -157,43 +244,7 @@ export const sortImportsRule: Rule.RuleModule = {
 				const statements: ImportStatement[] = [];
 				for (const declaration of declarations) {
 					const text = sourceCode.getText(declaration);
-					const kind = getKind(declaration, text);
-					const specifier = declaration.source.value;
-					const group = GROUP_INDEX[resolveGroup(String(specifier), kind)];
-					const key = String(specifier).toLowerCase();
-					const typeSpecifiers = declaration.specifiers.filter((item): item is SpecifierNode => item.type === "ImportSpecifier" && (item as SpecifierNode).importKind === "type");
-					if (declaration.importKind !== "type" && typeSpecifiers.length > 0) {
-						const typeNames = typeSpecifiers.map(memberName);
-						const quoted = sourceCode.getText(declaration.source);
-						const semicolon = text.trimEnd().endsWith(";") ? ";" : "";
-						const trailer = `from ${quoted}${semicolon}`;
-						const typeGroup = GROUP_INDEX[resolveGroup(String(specifier), "type")];
-						statements.push({
-							group: typeGroup,
-							key,
-							text: `import type { ${typeNames.join(", ")} } ${trailer}`
-						});
-						const valueSpecifiers = declaration.specifiers.filter((item): item is SpecifierNode => item.type === "ImportSpecifier" && (item as SpecifierNode).importKind !== "type");
-						const defaultSpecifier = declaration.specifiers.find(item => item.type === "ImportDefaultSpecifier");
-						const binding = defaultSpecifier ? defaultSpecifier.local.name : null;
-						if (valueSpecifiers.length > 0) {
-							const names = valueSpecifiers.map(memberName);
-							const prefix = binding === null ? "" : `${binding}, `;
-							statements.push({
-								group,
-								key,
-								text: `import ${prefix}{ ${names.join(", ")} } ${trailer}`
-							});
-						} else if (binding !== null) {
-							statements.push({
-								group,
-								key,
-								text: `import ${binding} ${trailer}`
-							});
-						}
-					} else {
-						statements.push({ group, key, text });
-					}
+					statements.push(...buildStatements(declaration, text, sourceCode));
 				}
 				const updated = renderBlock(statements);
 				const original = sourceCode.text.slice(blockStart, blockEnd);

@@ -71,6 +71,30 @@ describe("codelint/sort-imports", () => {
 			"import React, { useState } from \"react\";"
 		].join("\n"));
 	});
+	it("排序命名导入成员并保留导入属性", async() => {
+		const source = "import def, { type B, type A, c } from \"./x\" with { type: \"json\" };";
+		const result = await lint(source, "sort-imports");
+		expect(result.output).toBe([
+			"import type { A, B } from \"./x\" with { type: \"json\" };",
+			"import def, { c } from \"./x\" with { type: \"json\" };"
+		].join("\n"));
+	});
+	it("副作用 js 导入按内部相对路径排序而不是样式组", async() => {
+		const source = [
+			"import \"pkg\";",
+			"import \"./side\";",
+			"import { a } from \"pkg\";",
+			"import \"./style.css\";"
+		].join("\n");
+		const result = await lint(source, "sort-imports");
+		expect(result.output).toBe([
+			"import \"pkg\";",
+			"import { a } from \"pkg\";",
+			"",
+			"import \"./side\";",
+			"import \"./style.css\";"
+		].join("\n"));
+	});
 });
 
 describe("codelint/sort-exports", () => {
