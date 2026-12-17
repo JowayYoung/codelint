@@ -174,6 +174,7 @@ export {
 	getLinterNamesForFile,
 	getPrettierIgnores,
 	isLinterFile,
+	isOutsidePath,
 	isPrettierFile,
 	isPrettierScope,
 	keepsFieldOrder,

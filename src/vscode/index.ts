@@ -2,13 +2,16 @@ import type { TextDocument } from "vscode";
 import { dirname, extname } from "node:path";
 import * as vscode from "vscode";
 
-import { getLinterNamesForFile, isPrettierScope } from "../core";
+import type { LinterName } from "../core";
+import { getLinterNamesForFile, isPrettierScope, LINTER_NAMES } from "../core";
 import { toDiagnostic } from "./diagnostic";
 import { LintService } from "./service";
 
 const DEBOUNCE_DELAY = 300;
 const MAX_TEXT_LENGTH = 1_000_000;
 const NOTHING_TO_FIX = "easy-codelint：未发现可修复的问题";
+const DISABLED_TEXT = "easy-codelint：已禁用，请在设置中开启";
+const FIX_ACTION_TITLE = "Easy Codelint：修复所有可自动修复的问题";
 
 function getSetting<T>(key: string, fallback: T): T {
 	return vscode.workspace.getConfiguration("easy-codelint").get<T>(key, fallback);
@@ -28,6 +31,14 @@ function isSupported(document: TextDocument): boolean {
 function fullRange(document: TextDocument): vscode.Range {
 	const text = document.getText();
 	return new vscode.Range(document.positionAt(0), document.positionAt(text.length));
+}
+
+function isOwnDiagnostic(diagnostic: vscode.Diagnostic): boolean {
+	const source = diagnostic.source;
+	if (!source) {
+		return false;
+	}
+	return source === "easy-codelint" || LINTER_NAMES.includes(source as LinterName);
 }
 
 function activate(context: vscode.ExtensionContext): void {
@@ -148,6 +159,10 @@ function activate(context: vscode.ExtensionContext): void {
 		if (!editor) {
 			return;
 		}
+		if (!getSetting("enable", true)) {
+			vscode.window.setStatusBarMessage(DISABLED_TEXT, 3000);
+			return;
+		}
 		const edits = await buildFix(editor.document);
 		if (edits.length === 0) {
 			vscode.window.setStatusBarMessage(NOTHING_TO_FIX, 3000);
@@ -158,6 +173,30 @@ function activate(context: vscode.ExtensionContext): void {
 				builder.replace(edit.range, edit.newText);
 			}
 		});
+	}));
+	context.subscriptions.push(vscode.languages.registerCodeActionsProvider({ scheme: "file" }, {
+		async provideCodeActions(document, _range, context) {
+			if (!getSetting("enable", true) || !isSupported(document)) {
+				return [];
+			}
+			if (!context.diagnostics.some(diagnostic => isOwnDiagnostic(diagnostic))) {
+				return [];
+			}
+			const edits = await buildFix(document);
+			if (edits.length === 0) {
+				return [];
+			}
+			const edit = new vscode.WorkspaceEdit();
+			for (const item of edits) {
+				edit.replace(document.uri, item.range, item.newText);
+			}
+			const action = new vscode.CodeAction(FIX_ACTION_TITLE, vscode.CodeActionKind.QuickFix);
+			action.edit = edit;
+			action.isPreferred = true;
+			return [action];
+		}
+	}, {
+		providedCodeActionKinds: [vscode.CodeActionKind.QuickFix]
 	}));
 	for (const document of vscode.workspace.textDocuments) {
 		void lintDocument(document);

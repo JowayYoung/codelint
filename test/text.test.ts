@@ -197,4 +197,12 @@ describe("runCodelintText", () => {
 		});
 		expect(result.problems.some(problem => problem.rule === "@typescript-eslint/no-unused-vars")).toBe(true);
 	});
+	it("filePath 位于 cwd 外时会抛错", async() => {
+		const dir = createFixture();
+		await expect(runCodelintText({
+			cwd: dir,
+			filePath: join(tmpdir(), "outside.json"),
+			text: "{\"name\":\"demo\"}\n"
+		})).rejects.toThrow("filePath 必须位于 cwd 内");
+	});
 });

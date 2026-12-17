@@ -1,8 +1,8 @@
-import { relative, sep } from "node:path";
+import { relative, resolve, sep } from "node:path";
 import Ignore from "ignore";
 
 import type { LinterName, LintProblem, ResolvedCodelintConfig, TextLintOptions, TextLintResult } from "../core";
-import { getLinterIgnores, getPrettierIgnores, isLinterFile, isPrettierScope, LINTER_ORDER } from "../core";
+import { getLinterIgnores, getPrettierIgnores, isLinterFile, isOutsidePath, isPrettierScope, LINTER_ORDER } from "../core";
 import { defaultCodelintConfig } from "../utils";
 import { lintEslintText } from "./eslint";
 import { lintHtmlText } from "./htmllint";
@@ -43,10 +43,15 @@ function getIgnoreMatcher(ignores: string[]): ReturnType<typeof Ignore> {
 function isIgnored(filePath: string, ignores: string[], cwd: string): boolean {
 	const relativePath = relative(cwd, filePath).split(sep)
 		.join("/");
-	if (relativePath === ".." || relativePath.startsWith("../")) {
-		return false;
-	}
 	return getIgnoreMatcher(ignores).ignores(relativePath);
+}
+
+function resolveInsideCwd(cwd: string, filePath: string): string {
+	const absolute = resolve(cwd, filePath);
+	if (isOutsidePath(relative(cwd, absolute))) {
+		throw new Error(`filePath 必须位于 cwd 内：${filePath}`);
+	}
+	return absolute;
 }
 
 function supportsFile(name: LinterName, filePath: string): boolean {
@@ -56,6 +61,7 @@ function supportsFile(name: LinterName, filePath: string): boolean {
 async function runCodelintText(options: TextLintOptions): Promise<TextLintResult> {
 	const config = options.config ?? defaultCodelintConfig();
 	const names = options.linters ?? LINTER_ORDER;
+	const filePath = resolveInsideCwd(options.cwd, options.filePath);
 	const problems: LintProblem[] = [];
 	let content = options.text;
 	let fixed = false;
@@ -63,13 +69,13 @@ async function runCodelintText(options: TextLintOptions): Promise<TextLintResult
 		if (!config[name].enable) {
 			continue;
 		}
-		if (!supportsFile(name, options.filePath)) {
+		if (!supportsFile(name, filePath)) {
 			continue;
 		}
-		if (isIgnored(options.filePath, getIgnores(name, config), options.cwd)) {
+		if (isIgnored(filePath, getIgnores(name, config), options.cwd)) {
 			continue;
 		}
-		const result = await TEXT_RUNNERS[name]({ ...options, text: content });
+		const result = await TEXT_RUNNERS[name]({ ...options, filePath, text: content });
 		problems.push(...result.problems.map(problem => ({ ...problem, linter: name })));
 		if (result.fixed) {
 			content = result.content;
