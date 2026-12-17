@@ -89,11 +89,20 @@ describe("runCodelintText", () => {
 		const dir = createFixture();
 		const result = await runCodelintText({
 			cwd: dir,
-			filePath: join(dir, "package.json"),
+			filePath: join(dir, "package-lock.json"),
 			text: "{\"name\":\"demo\"}\n"
 		});
 		expect(result.fixed).toBe(false);
 		expect(result.problems).toEqual([]);
+	});
+	it("package.json 会格式化但不重排字段", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "package.json"),
+			text: "{\"version\":\"1.0.0\",\"name\":\"demo\"}\n"
+		});
+		expect(result.content).toBe("{\n\t\"version\": \"1.0.0\",\n\t\"name\": \"demo\"\n}");
 	});
 	it("配置中禁用的校验器不会运行", async() => {
 		const dir = createFixture();

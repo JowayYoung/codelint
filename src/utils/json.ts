@@ -18,6 +18,7 @@ interface JsonFormatResult {
 
 interface JsonFormatOptions {
 	allowTrailingComma?: boolean
+	sort?: boolean
 }
 
 const INDENT = "\t";
@@ -117,8 +118,9 @@ function formatJson(text: string, options: JsonFormatOptions = {}): JsonFormatRe
 		};
 	}
 	const hasComment = hasJsonComment(text);
+	const sort = options.sort ?? !hasComment;
 	return {
-		content: hasComment ? formatWithComments(text) : serializeNode(root, text, 0, true),
+		content: hasComment ? formatWithComments(text) : serializeNode(root, text, 0, sort),
 		errors: [],
 		hasComment
 	};

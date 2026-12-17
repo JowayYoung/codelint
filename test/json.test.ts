@@ -61,6 +61,11 @@ describe("formatJson", () => {
 		const result = formatJson("{\"a\":1,}", { allowTrailingComma: true });
 		expect(result.errors).toEqual([]);
 	});
+	it("关闭排序后保持字段原序", () => {
+		const result = formatJson("{\"version\":\"1.0.0\",\"name\":\"demo\"}", { sort: false });
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("{\n\t\"version\": \"1.0.0\",\n\t\"name\": \"demo\"\n}");
+	});
 });
 
 describe("hasJsonComment", () => {

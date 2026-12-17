@@ -22,7 +22,7 @@ interface CliOptions {
 	root: string
 }
 
-if (Semver.lt(version, "v22.0.0")) {
+if (Semver.lt(version, "v26.0.0")) {
 	console.log(CMD_TEXT.judgeNode);
 	exit(1);
 }

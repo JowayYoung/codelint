@@ -41,10 +41,12 @@ describe("getLinterIgnores", () => {
 		expect(ignores).toContain("dist");
 		expect(ignores).toContain("**/legacy/**");
 	});
-	it("package.json 默认被 jsonlint 排除", () => {
-		expect(getLinterIgnores("jsonlint")).toContain("package.json");
+	it("package.json 不再被 jsonlint 排除", () => {
+		expect(getLinterIgnores("jsonlint")).not.toContain("package.json");
 	});
-	it("锁文件默认被 yamllint 排除", () => {
+	it("锁文件默认被排除", () => {
+		expect(getLinterIgnores("jsonlint")).toContain("package-lock.json");
+		expect(getLinterIgnores("jsonlint")).toContain("composer.lock");
 		expect(getLinterIgnores("yamllint")).toContain("pnpm-lock.yaml");
 	});
 });

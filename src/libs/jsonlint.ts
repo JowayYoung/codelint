@@ -1,8 +1,12 @@
 import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../core";
+import { keepsFieldOrder } from "../core";
 import { formatJson, readTextFile, writeTextFile } from "../utils";
 
 function lintJsonlintText(options: TextLintOptions): TextLintResult {
-	const result = formatJson(options.text, { allowTrailingComma: options.filePath.endsWith(".jsonc") });
+	const result = formatJson(options.text, {
+		allowTrailingComma: options.filePath.endsWith(".jsonc"),
+		sort: !keepsFieldOrder(options.filePath)
+	});
 	const problems: LintProblem[] = [];
 	for (const error of result.errors) {
 		problems.push({

@@ -55,6 +55,19 @@ describe("lintJsonlint", () => {
 		expect(result.problems[0].rule).toBe("syntax");
 		expect(readFileSync(file, "utf8")).toBe(source);
 	});
+	it("package.json 会格式化但不重排字段", () => {
+		const dir = createFixture({
+			"package.json": "{\"version\":\"1.0.0\",\"name\":\"demo\"}\n"
+		});
+		const file = join(dir, "package.json");
+		const result = lintJsonlint({
+			cwd: dir,
+			files: [file]
+		});
+		expect(result.fixedCount).toBe(1);
+		expect(result.problems).toEqual([]);
+		expect(readFileSync(file, "utf8")).toBe("{\n\t\"version\": \"1.0.0\",\n\t\"name\": \"demo\"\n}");
+	});
 });
 
 describe("lintYamllint", () => {

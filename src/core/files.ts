@@ -1,5 +1,5 @@
 import { existsSync, statSync } from "node:fs";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 import Ignore from "ignore";
 import { glob } from "tinyglobby";
 
@@ -18,11 +18,13 @@ const LINTER_NAMES: LinterName[] = ["eslint", "jsonlint", "markdownlint", "style
 
 const DEFAULT_IGNORES: Record<LinterName, string[]> = {
 	eslint: [],
-	jsonlint: ["*.min.json", "composer.lock", "package-lock.json", "package.json"],
+	jsonlint: ["*.min.json", "composer.lock", "package-lock.json"],
 	markdownlint: [],
 	stylelint: [],
 	yamllint: ["bun.lock", "pnpm-lock.yaml"]
 };
+
+const FIELD_ORDER_FILES = ["package.json"];
 
 const LINTER_EXTENSIONS: Record<LinterName, string[]> = {
 	eslint: [".cjs", ".cjsx", ".cts", ".ctsx", ".html", ".js", ".jsx", ".mjs", ".mjsx", ".mts", ".mtsx", ".ts", ".tsx", ".vue"],
@@ -58,6 +60,10 @@ function getLinterNamesForFile(filePath: string): LinterName[] {
 
 function getLinterIgnores(linter: LinterName, userIgnores: string[] = []): string[] {
 	return [...BUILTIN_IGNORES, ...DEFAULT_IGNORES[linter], ...userIgnores];
+}
+
+function keepsFieldOrder(filePath: string): boolean {
+	return FIELD_ORDER_FILES.includes(basename(filePath));
 }
 
 async function findFiles(options: FindFilesOptions): Promise<string[]> {
@@ -100,6 +106,7 @@ export {
 	getLinterIgnores,
 	getLinterNamesForFile,
 	isLinterFile,
+	keepsFieldOrder,
 	LINTER_NAMES,
 	LINTER_PATTERNS
 };
