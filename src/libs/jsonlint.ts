@@ -14,7 +14,8 @@ function lintJsonlintText(options: TextLintOptions): TextLintResult {
 			severity: "error"
 		});
 	}
-	const fixed = result.errors.length === 0 && !result.hasComment && result.content !== options.text;
+	const fixable = result.errors.length === 0 && !result.hasComment && result.content !== options.text;
+	const fixed = fixable && (options.fix ?? true);
 	return {
 		content: fixed ? result.content : options.text,
 		fixed,

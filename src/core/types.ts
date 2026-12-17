@@ -65,6 +65,7 @@ interface TextLintOptions {
 	config?: ResolvedCodelintConfig
 	cwd: string
 	filePath: string
+	fix?: boolean
 	linters?: LinterName[]
 	text: string
 }

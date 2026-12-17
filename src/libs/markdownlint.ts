@@ -29,7 +29,7 @@ function toProblems(errors: LintError[], filePath: string): LintProblem[] {
 	}));
 }
 
-async function lintContents(contents: Record<string, string>): Promise<Map<string, MarkdownContentResult>> {
+async function lintContents(contents: Record<string, string>, fix: boolean): Promise<Map<string, MarkdownContentResult>> {
 	const results = await lint({
 		config: markdownlintConfig,
 		handleRuleFailures: true,
@@ -38,13 +38,13 @@ async function lintContents(contents: Record<string, string>): Promise<Map<strin
 	const output = new Map<string, MarkdownContentResult>();
 	const fixedContents: Record<string, string> = {};
 	for (const [file, errors] of Object.entries(results)) {
-		const content = trimEndNewlines(applyFixes(contents[file], errors));
+		const content = fix ? trimEndNewlines(applyFixes(contents[file], errors)) : contents[file];
 		if (content !== contents[file]) {
 			fixedContents[file] = content;
 		}
 		output.set(file, { content, problems: toProblems(errors, file) });
 	}
-	if (Object.keys(fixedContents).length > 0) {
+	if (fix && Object.keys(fixedContents).length > 0) {
 		const rechecked = await lint({
 			config: markdownlintConfig,
 			handleRuleFailures: true,
@@ -62,7 +62,7 @@ async function lintMarkdownlint(context: LintContext): Promise<LintResult> {
 	for (const file of context.files) {
 		contents[file] = readTextFile(file);
 	}
-	const output = await lintContents(contents);
+	const output = await lintContents(contents, true);
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
 	for (const [file, result] of output) {
@@ -82,7 +82,7 @@ async function lintMarkdownlint(context: LintContext): Promise<LintResult> {
 }
 
 async function lintMarkdownlintText(options: TextLintOptions): Promise<TextLintResult> {
-	const output = await lintContents({ [options.filePath]: options.text });
+	const output = await lintContents({ [options.filePath]: options.text }, options.fix ?? true);
 	const result = output.get(options.filePath);
 	const content = result?.content ?? options.text;
 	return {

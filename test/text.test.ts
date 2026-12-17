@@ -128,4 +128,60 @@ describe("runCodelintText", () => {
 		});
 		expect(result.fixed).toBe(false);
 	});
+	it("fix 为 false 时只校验不修改内容", async() => {
+		const dir = createFixture();
+		const text = "import { b } from \"./b\";\nimport { a } from \"./a\";\n// 注释\n";
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.ts"),
+			fix: false,
+			text
+		});
+		expect(result.fixed).toBe(false);
+		expect(result.content).toBe(text);
+	});
+	it("fix 为 false 时可修复的问题也会被报出", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.ts"),
+			fix: false,
+			text: "import { b } from \"./b\";\nimport { a } from \"./a\";\n// 注释\n"
+		});
+		expect(result.problems.length).toBeGreaterThan(0);
+		expect(result.problems.every(problem => problem.linter !== undefined)).toBe(true);
+	});
+	it("fix 为 false 时 css 问题会被报出", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.css"),
+			fix: false,
+			text: ".a {\n  color: #FFFFFF;\n}\n"
+		});
+		expect(result.fixed).toBe(false);
+		expect(result.content).toBe(".a {\n  color: #FFFFFF;\n}\n");
+		expect(result.problems.length).toBeGreaterThan(0);
+	});
+	it("fix 为 false 时 markdown 问题会被报出", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.md"),
+			fix: false,
+			text: "# 标题\n\n正文   \n"
+		});
+		expect(result.fixed).toBe(false);
+		expect(result.problems.length).toBeGreaterThan(0);
+	});
+	it("fix 为 false 时无法修复的问题依然会被报出", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.ts"),
+			fix: false,
+			text: "const unused = 1;\n"
+		});
+		expect(result.problems.some(problem => problem.rule === "@typescript-eslint/no-unused-vars")).toBe(true);
+	});
 });

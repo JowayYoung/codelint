@@ -118,7 +118,7 @@ npm run ext:package
 
 ### 行为
 
-- **诊断**：打开或修改文件后自动校验，问题以波浪线标出，来源与规则名会显示在问题面板里
+- **诊断**：打开或修改文件后自动校验，问题以波浪线标出，来源与规则名会显示在问题面板里。可自动修复的问题同样会标出来（保存后消失），无法修复的问题会一直保留
 - **保存即修复**：保存文件时自动执行可修复的格式化与修复（import 排序、JSON 字段排序、YAML 缩进、CSS 颜色写法等），一次保存对应一次撤销
 - **修复当前文件**：命令面板执行 `Easy Codelint: 修复当前文件`
 
@@ -249,6 +249,19 @@ const result = await runCodelintText({
 });
 
 console.log(result.content, result.problems);
+```
+
+`runCodelintText` 默认会顺带修复并返回修复后的内容。传入 `fix: false` 则只校验不修改，此时可自动修复的问题也会出现在 `problems` 里（VS Code 插件的波浪线就是这么来的）：
+
+```ts
+const result = await runCodelintText({
+	cwd: process.cwd(),
+	filePath: "src/main.ts",
+	text: "const msg = 'demo'",
+	fix: false
+});
+
+console.log(result.problems);
 ```
 
 也可以单独取到内置的配置对象：

@@ -27,9 +27,9 @@ class LintService {
 		this.snapshot = { mtime, path, resolved };
 		return resolved;
 	}
-	async lintText(filePath: string, text: string): Promise<TextLintResult> {
+	async lintText(filePath: string, text: string, fix: boolean): Promise<TextLintResult> {
 		const config = await this.getConfig();
-		return await runCodelintText({ config, cwd: this.root, filePath, text });
+		return await runCodelintText({ config, cwd: this.root, filePath, fix, text });
 	}
 }
 

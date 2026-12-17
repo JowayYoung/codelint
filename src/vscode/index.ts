@@ -51,7 +51,7 @@ function activate(context: vscode.ExtensionContext): void {
 		if (text.length > MAX_TEXT_LENGTH) {
 			return;
 		}
-		const result = await getService(document).lintText(document.uri.fsPath, text);
+		const result = await getService(document).lintText(document.uri.fsPath, text, false);
 		diagnostics.set(document.uri, result.problems.map(problem => toDiagnostic(problem)));
 	}
 	async function buildFix(document: TextDocument): Promise<vscode.TextEdit[]> {
@@ -59,7 +59,7 @@ function activate(context: vscode.ExtensionContext): void {
 		if (text.length > MAX_TEXT_LENGTH) {
 			return [];
 		}
-		const result = await getService(document).lintText(document.uri.fsPath, text);
+		const result = await getService(document).lintText(document.uri.fsPath, text, true);
 		if (!result.fixed) {
 			return [];
 		}

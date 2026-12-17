@@ -69,12 +69,14 @@ async function lintStylelint(context: LintContext): Promise<LintResult> {
 }
 
 async function lintStylelintText(options: TextLintOptions): Promise<TextLintResult> {
+	const fix = options.fix ?? true;
 	const result = await Stylelint.lint({
 		code: options.text,
 		codeFilename: options.filePath,
+		computeEditInfo: !fix,
 		config: stylelintConfig,
 		cwd: options.cwd,
-		fix: true
+		fix
 	});
 	const item = result.results[0];
 	if (!item || item.ignored) {

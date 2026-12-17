@@ -58,15 +58,15 @@ function buildConfig(cwd: string, mode: EslintMode): Linter.Config[] {
 	];
 }
 
-function getEslint(cwd: string, mode: EslintMode): Eslint {
-	const key = `${cwd}|${mode}`;
+function getEslint(cwd: string, mode: EslintMode, fix: boolean): Eslint {
+	const key = `${cwd}|${mode}|${fix}`;
 	const cached = eslintCache.get(key);
 	if (cached) {
 		return cached;
 	}
 	const eslint = new Eslint({
 		cwd,
-		fix: true,
+		fix,
 		overrideConfig: buildConfig(cwd, mode),
 		overrideConfigFile: true
 	});
@@ -100,10 +100,10 @@ async function lintEslint(context: LintContext): Promise<LintResult> {
 	}
 	const results: EslintType.LintResult[] = [];
 	if (typed.length > 0) {
-		results.push(...await getEslint(context.cwd, "typed").lintFiles(typed));
+		results.push(...await getEslint(context.cwd, "typed", true).lintFiles(typed));
 	}
 	if (untyped.length > 0) {
-		results.push(...await getEslint(context.cwd, "untyped").lintFiles(untyped));
+		results.push(...await getEslint(context.cwd, "untyped", true).lintFiles(untyped));
 	}
 	await Eslint.outputFixes(results);
 	const problems: LintProblem[] = [];
@@ -125,7 +125,7 @@ async function lintEslint(context: LintContext): Promise<LintResult> {
 
 async function lintEslintText(options: TextLintOptions): Promise<TextLintResult> {
 	const mode = getEslintMode(options.cwd, options.filePath);
-	const eslint = getEslint(options.cwd, mode);
+	const eslint = getEslint(options.cwd, mode, options.fix ?? true);
 	const results = await eslint.lintText(options.text, { filePath: options.filePath, warnIgnored: false });
 	const problems: LintProblem[] = [];
 	let content = options.text;
