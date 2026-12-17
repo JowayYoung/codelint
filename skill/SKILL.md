@@ -62,7 +62,7 @@ node_modules/.bin/codelint init
 - 函数、箭头函数、方法体内不写空行
 - **代码里不写行注释和块注释**（只有 `///` 三斜线指令会保留），写了会被直接删掉。需要解释的东西写在最终回复里，不要写成代码注释
 - CSS / SCSS 遵循 stylelint 标准与属性排序；`rpx` 单位可用
-- JSON：键升序、tab 缩进、对象与数组展开；含注释的 JSON 只做格式化，不重排字段
+- JSON：键升序、tab 缩进、对象与数组展开；含注释的 JSON 只做格式化，不重排字段；`package.json` 始终不重排字段
 - YAML：键升序（序列顺序不变）、2 空格缩进；含注释的 YAML 只做格式化，不重排字段
 - Markdown：遵循 markdownlint 默认规则，文件末尾不留空行
 
@@ -95,6 +95,6 @@ import { runCodelint, runCodelintText } from "easy-codelint";
 ## 常见坑
 
 - 配置是逐级向上查找到的，在子目录运行也会命中上层配置；需要固定根目录时用 `-r`。
-- `package.json` 与各类 lockfile 默认被 jsonlint、yamllint 排除；`node_modules`、`dist`、`build`、`coverage`、`.git`、`.next`、`.turbo` 永远不校验。
+- 各类 lockfile 默认被 jsonlint、yamllint 排除；`package.json` 会参与校验与格式化，但字段不重排，保持原有顺序；`node_modules`、`dist`、`dist-vscode`、`coverage`、`.git`、`.next` 永远不校验。
 - 项目存在 `tsconfig.json` 且文件被其收录时才会开启类型感知规则，否则自动降级不会报解析错误。如果出现意料之外的类型报错，先确认目标文件是否被 `tsconfig.json` 收录。
 - 校验只覆盖格式与静态可检问题，不能替代类型检查、测试和逻辑审查。

@@ -137,7 +137,7 @@ npm run ext:package
 ### 注意事项
 
 - 插件只作用于 `file` 协议的文件，未保存的虚拟文档与无扩展名文件会被跳过
-- `package.json`、各类 lockfile 依旧被 jsonlint 与 yamllint 默认排除，避免与 npm 的写入互相打架
+- 各类 lockfile 依旧被 jsonlint 与 yamllint 默认排除，避免与包管理器的写入互相打架；`package.json` 会参与校验与格式化，但字段保持原有顺序
 - 若同时开启了编辑器内置的「保存时格式化」，内置格式化会在本插件修复之后执行，最终格式以内置格式化结果为准
 - 项目存在 `tsconfig.json` 时会开启 Eslint 的类型感知规则，首次校验需要构建 TypeScript 程序，耗时较长
 
@@ -176,12 +176,14 @@ export default {
 
 ### 内置忽略规则
 
-以下目录永远不会被校验：`node_modules`、`dist`、`build`、`coverage`、`.git`、`.next`、`.turbo`。
+以下目录永远不会被校验：`node_modules`、`dist`、`dist-vscode`、`coverage`、`.git`、`.next`。
 
 此外：
 
-- `jsonlint` 默认排除 `package.json`、`package-lock.json`、`composer.lock`、`*.min.json`
+- `jsonlint` 默认排除 `package-lock.json`、`composer.lock`、`*.min.json`
 - `yamllint` 默认排除 `pnpm-lock.yaml`、`bun.lock`
+
+各类 lockfile 由包管理器维护，排序与缩进会被包管理器的写入覆盖，因此默认排除。`yarn.lock`、`bun.lock`、`composer.lock` 没有 `.json` / `.yaml` 扩展名，本来就不在 jsonlint 与 yamllint 的接管范围内。
 
 ## 各工具的检查内容
 
@@ -190,14 +192,14 @@ export default {
 | **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序，以及内置的 import / export 排序、export 聚合、函数体去空行、去注释规则 |
 | **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行 |
 | **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；格式化时去掉文件末尾空行 |
-| **Jsonlint** | 字段按字母升序排列、tab 缩进、对象与数组一律展开；格式化时去掉文件末尾换行 |
+| **Jsonlint** | 字段按字母升序排列（`package.json` 除外，保持原有顺序）、tab 缩进、对象与数组一律展开；格式化时去掉文件末尾换行 |
 | **Yamllint** | 字段按字母升序排列、两个空格缩进、引号风格规范化；格式化时去掉文件末尾换行 |
 
 ### 文件类型归属
 
 | 工具 | 负责的文件类型 |
 | --- | --- |
-| **Eslint** | `js`、`ts`、`jsx`、`tsx`、`cjs`、`mjs`、`cts`、`mts`、`vue`、`html` |
+| **Eslint** | `js`、`ts`、`jsx`、`tsx`、`cjs`、`cjsx`、`mjs`、`mjsx`、`cts`、`ctsx`、`mts`、`mtsx`、`vue`、`html` |
 | **Stylelint** | `css`、`less`、`scss`、`vue`、`html`（后两者只查内嵌样式） |
 | **Markdownlint** | `md`、`markdown` |
 | **Jsonlint** | `json`、`jsonc` |
@@ -213,7 +215,8 @@ export default {
 - 对象与数组一律展开，不做同行压缩
 - 数字保留原始写法，不会丢失精度
 - `.jsonc` 允许尾随逗号，`.json` 不允许
-- `package.json` 与各类 lockfile 默认排除
+- `package.json` 会参与校验与格式化，但**不重排字段**，保持包管理器维护的原有顺序
+- `package-lock.json`、`composer.lock`、`*.min.json` 默认排除
 - 格式化后去掉文件末尾换行，文件以最后一个字符结尾
 
 **YAML**：
@@ -223,6 +226,7 @@ export default {
 - 缩进使用 **两个空格**
 - 引号风格由 Prettier 统一规范化
 - 锚点、别名、块标量、多文档都会完整保留
+- `pnpm-lock.yaml`、`bun.lock` 默认排除
 - 格式化后去掉文件末尾换行，文件以最后一个字符结尾
 
 ### Eslint 内置格式化规则
@@ -284,7 +288,7 @@ import { eslintConfig, markdownlintConfig, stylelintConfig } from "easy-codelint
 
 ## 说明
 
-- **Node 版本**：需要 `>= 22.0.0`
+- **Node 版本**：需要 `>= 26.0.0`，与 `package.json` 的 `engines` 保持一致
 - **TypeScript 类型感知**：`eslint-config-love` 开启了类型感知规则。项目内存在 `tsconfig.json` 时，只有被其收录的文件会启用类型感知规则；其余文件与不存在 `tsconfig.json` 的项目会自动关闭类型感知规则，保证任何项目都能正常解析，不会出现满屏的解析错误
 - **`typescript` 版本**：`typescript-eslint@8` 的 peer 依赖要求 `typescript >= 4.8.4 < 6.1.0`，所以本项目锁的是 `typescript@6.0.3` 而不是最新的 7.x
 
