@@ -168,7 +168,7 @@
 				"easy-codelint.enable": {
 					"type": "boolean",
 					"default": true,
-					"description": "启用 easy-codelint 的代码校验与自动修复"
+					"description": "启用 Easy Codelint 的代码校验与自动修复"
 				},
 				"easy-codelint.fixOnSave": {
 					"type": "boolean",
