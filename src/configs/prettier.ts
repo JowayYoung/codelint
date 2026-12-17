@@ -2,7 +2,7 @@ import type { Options } from "prettier";
 
 const prettierConfig: Options = {
 	arrowParens: "avoid",
-	printWidth: 200,
+	printWidth: Infinity,
 	quoteProps: "preserve",
 	semi: true,
 	singleQuote: false,

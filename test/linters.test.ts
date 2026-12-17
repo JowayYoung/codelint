@@ -226,4 +226,22 @@ describe("lintMarkdownlint", () => {
 		expect(result.fixedCount).toBe(1);
 		expect(readFileSync(file, "utf8")).toBe("a {\n\tcolor: red;\n}");
 	});
+	it("css 长样式值不折行且规则之间不插空行", async() => {
+		const dir = createFixture({
+			"a.css": ".a{background:linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet)}\n.b{color:blue}\n"
+		});
+		const file = join(dir, "a.css");
+		await lintStylelint({
+			cwd: dir,
+			files: [file]
+		});
+		expect(readFileSync(file, "utf8")).toBe([
+			".a {",
+			"\tbackground: linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet);",
+			"}",
+			".b {",
+			"\tcolor: blue;",
+			"}"
+		].join("\n"));
+	});
 });

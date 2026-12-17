@@ -308,6 +308,7 @@ const orderRules = {
 const prettierRules = {
 	"prettier/prettier": [true, {
 		arrowParens: "avoid",
+		printWidth: Infinity,
 		quoteProps: "preserve",
 		tabWidth: 4,
 		trailingComma: "none",
