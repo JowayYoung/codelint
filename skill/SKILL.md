@@ -5,7 +5,7 @@ description: 用 easy-codelint 校验并自动修复前端代码的格式与规�
 
 # easy-codelint
 
-easy-codelint 是一个零配置的代码校验工具，内部整合了 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint 与 Prettier，规则全部写死在包里，用户只通过根目录的 `codelint.config.ts` 控制各工具开关与忽略路径。
+easy-codelint 是一个零配置的代码校验工具，内部整合了 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint 与 Prettier，规则全部写死在包里，用户只通过根目录的 `codelint.config.ts` 控制各工具开关与忽略路径。
 
 把它当作写完代码后的强制反馈环节：**校验 → 自动修复 → 手动改剩下的 → 再校验**，直到通过再结束任务。不要把格式化工作留给用户，也不要凭记忆猜格式。
 
@@ -28,7 +28,7 @@ node_modules/.bin/codelint -p <改动过的文件或目录...>
 - 项目里没有安装依赖时，先问用户要不要 `npm i -D easy-codelint`；只有 VS Code 扩展没有本地依赖时无法走命令行，提示用户在编辑器里保存或执行「Easy Codelint: 修复当前文件」。
 - 不传路径时校验整个项目。收尾时一次性传入本次会话改动的所有文件即可，不必逐文件调用；类型感知 Eslint 首次运行需要构建 TypeScript 程序，较慢，范围越小越快。需要全量兜底时再跑一次全项目。
 - 常用选项：`-p` 关闭彩色输出（解析输出时始终加上）、`-q` 只输出汇总、`-r <dir>` 指定项目根目录、`-c <file>` 指定配置文件。
-- 只跑某个校验器：`codelint <eslint|stylelint|markdownlint|jsonlint|yamllint> [files...]`。
+- 只跑某个校验器：`codelint <eslint|stylelint|markdownlint|jsonlint|yamllint|htmllint|prettier> [files...]`。
 
 ### 配置文件
 
@@ -38,14 +38,14 @@ node_modules/.bin/codelint -p <改动过的文件或目录...>
 node_modules/.bin/codelint init
 ```
 
-会生成一份五个校验器全部启用的默认配置（已有配置不会被覆盖）。段落缺失表示该工具不运行；`enable: false` 关闭；`ignores` 是追加在内置忽略规则之后的 gitignore 风格规则。
+会生成一份七个校验器全部启用的默认配置（已有配置不会被覆盖）。段落缺失表示该工具不运行；`enable: false` 关闭；`ignores` 是追加在内置忽略规则之后的 gitignore 风格规则。
 
 **不要通过关闭校验器、往 `ignores` 里加路径或写 `eslint-disable` 注释来让报错消失**——这个工具的意义就是统一强制这些标准，问题应该改代码解决。
 
 ## 核心循环
 
 1. 运行 `node_modules/.bin/codelint -p <改动文件>`。
-2. 运行时会把**可自动修复的问题就地改好并写回磁盘**：import / export 排序与聚合、缩进引号分号等格式、函数体内空行、注释移除、CSS 属性排序、JSON 与 YAML 键排序和缩进、Markdown 末尾空行等。命令输出的 `problems` 是自动修复**之后**仍然剩余的，`已自动修复 N 个文件` 表示哪些文件被改写过。带注释的 JSON / YAML 只做格式化，不会重排字段。
+2. 运行时会把**可自动修复的问题就地改好并写回磁盘**：import / export 排序与聚合、缩进引号分号等格式、函数体内空行、注释移除、CSS 属性排序、JSON 与 YAML 键排序和缩进、HTML 缩进与未闭合标签校验、Markdown 末尾空行、其他文件交给 Prettier 格式化或仅去掉末尾空行。命令输出的 `problems` 是自动修复**之后**仍然剩余的，`已自动修复 N 个文件` 表示哪些文件被改写过。带注释的 JSON / YAML 只做格式化，不会重排字段。
 3. 逐条修复剩余问题：error 必须清零，warning 也尽量处理干净。改完重新运行上一步命令。
 4. 直到命令输出 `校验通过，未发现问题` 且退出码为 `0`。
 
@@ -65,6 +65,8 @@ node_modules/.bin/codelint init
 - JSON：键升序、tab 缩进、对象与数组展开；含注释的 JSON 只做格式化，不重排字段；`package.json` 始终不重排字段
 - YAML：键升序（序列顺序不变）、2 空格缩进；含注释的 YAML 只做格式化，不重排字段
 - Markdown：遵循 markdownlint 默认规则，文件末尾不留空行
+- HTML：tab 缩进、按标签层级展开、清理空行、标签必须闭合；先过 stylelint / eslint，最后再由 htmllint 格式化
+- 其余文件（如 json5、graphql、handlebars、mdx 等）：交给 Prettier 格式化并去掉末尾空行；Prettier 不支持的文件只去掉末尾空行
 
 ## 解读输出
 
@@ -95,6 +97,6 @@ import { runCodelint, runCodelintText } from "easy-codelint";
 ## 常见坑
 
 - 配置是逐级向上查找到的，在子目录运行也会命中上层配置；需要固定根目录时用 `-r`。
-- 各类 lockfile 默认被 jsonlint、yamllint 排除；`package.json` 会参与校验与格式化，但字段不重排，保持原有顺序；`node_modules`、`dist`、`dist-vscode`、`coverage`、`.git`、`.next` 永远不校验。
+- 各类 lockfile 默认被 jsonlint、yamllint 与 prettier 排除；`package.json` 会参与校验与格式化，但字段不重排，保持原有顺序；`node_modules`、`dist`、`dist-vscode`、`coverage`、`.git`、`.next` 永远不校验；各校验器 `ignores` 命中的文件也不会被 Prettier 与末尾空行清理触碰。
 - 项目存在 `tsconfig.json` 且文件被其收录时才会开启类型感知规则，否则自动降级不会报解析错误。如果出现意料之外的类型报错，先确认目标文件是否被 `tsconfig.json` 收录。
 - 校验只覆盖格式与静态可检问题，不能替代类型检查、测试和逻辑审查。

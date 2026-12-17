@@ -1,0 +1,116 @@
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { lintHtml } from "../src/libs";
+import { formatHtml } from "../src/utils";
+
+function createFixture(files: Record<string, string>): string {
+	const dir = mkdtempSync(join(tmpdir(), "easy-codelint-"));
+	for (const [name, content] of Object.entries(files)) {
+		writeFileSync(join(dir, name), content, "utf8");
+	}
+	return dir;
+}
+
+describe("formatHtml", () => {
+	it("按层级缩进并清理空行", () => {
+		const source = [
+			"<!DOCTYPE html>",
+			"<html lang=\"zh-CN\">",
+			"<head><title>x</title></head>",
+			"<body>",
+			"",
+			"<div class=\"a\" id=\"b\"><span>hi</span><img src=\"x.png\" alt=\"x\"></div>",
+			"<script>",
+			"const cfg = { a: 1, b: 2 };",
+			"</script>",
+			"</body>",
+			"</html>"
+		].join("\n");
+		const result = formatHtml(source);
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe([
+			"<!DOCTYPE html>",
+			"<html lang=\"zh-CN\">",
+			"\t<head>",
+			"\t\t<title>x</title>",
+			"\t</head>",
+			"\t<body>",
+			"\t\t<div class=\"a\" id=\"b\">",
+			"\t\t\t<span>hi</span>",
+			"\t\t\t<img src=\"x.png\" alt=\"x\">",
+			"\t\t</div>",
+			"\t\t<script>",
+			"\t\t\tconst cfg = { a: 1, b: 2 };",
+			"\t\t</script>",
+			"\t</body>",
+			"</html>"
+		].join("\n"));
+	});
+	it("格式化结果幂等", () => {
+		const source = "<div>\n<section><p>a</p><p>b</p></section>\n<pre>\n  keep\n    me\n</pre>\n</div>\n";
+		const first = formatHtml(source);
+		const second = formatHtml(first.content);
+		expect(second.content).toBe(first.content);
+		expect(first.errors).toEqual([]);
+	});
+	it("保留 pre 内部空白", () => {
+		const result = formatHtml("<div>\n<pre>\n  a\n    b\n</pre>\n</div>");
+		expect(result.content).toBe("<div>\n\t<pre>\n  a\n    b\n</pre>\n</div>");
+	});
+	it("可选结束标签会自动补全且不报错", () => {
+		const result = formatHtml("<ul>\n<li>a\n<li>b\n</ul>");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("<ul>\n\t<li>a</li>\n\t<li>b</li>\n</ul>");
+	});
+	it("未闭合标签会报错并定位", () => {
+		const result = formatHtml("<div>\n<span>hi\n</div>\n");
+		expect(result.errors).toEqual([{
+			column: 1,
+			line: 2,
+			message: "标签 <span> 未闭合",
+			name: "span"
+		}]);
+	});
+	it("移除末尾换行", () => {
+		expect(formatHtml("<div></div>\n").content).toBe("<div></div>");
+	});
+	it("自闭合标签不会报未闭合", () => {
+		const result = formatHtml("<svg>\n<path d=\"M0 0\" />\n</svg>");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("<svg>\n\t<path d=\"M0 0\" />\n</svg>");
+	});
+});
+
+describe("lintHtml", () => {
+	it("自动修复并回写 html 文件", () => {
+		const dir = createFixture({
+			"a.html": "<div>\n<span>hi</span>\n</div>\n"
+		});
+		const file = join(dir, "a.html");
+		const result = lintHtml({
+			cwd: dir,
+			files: [file]
+		});
+		expect(result.fixedCount).toBe(1);
+		expect(result.problems).toEqual([]);
+		expect(readFileSync(file, "utf8")).toBe("<div>\n\t<span>hi</span>\n</div>");
+	});
+	it("未闭合标签报错且不修改文件", () => {
+		const source = "<div>\n<span>hi\n</div>\n";
+		const dir = createFixture({
+			"a.html": source
+		});
+		const file = join(dir, "a.html");
+		const result = lintHtml({
+			cwd: dir,
+			files: [file]
+		});
+		expect(result.fixedCount).toBe(0);
+		expect(result.errorCount).toBe(1);
+		expect(result.problems[0].rule).toBe("unclosed-tag");
+		expect(readFileSync(file, "utf8")).toBe(source);
+	});
+});

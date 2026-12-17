@@ -109,8 +109,10 @@ describe("runCodelintText", () => {
 		const result = await runCodelintText({
 			config: {
 				eslint: { enable: false, ignores: [] },
+				htmllint: { enable: false, ignores: [] },
 				jsonlint: { enable: false, ignores: [] },
 				markdownlint: { enable: false, ignores: [] },
+				prettier: { enable: false, ignores: [] },
 				stylelint: { enable: false, ignores: [] },
 				yamllint: { enable: false, ignores: [] }
 			},
@@ -126,8 +128,10 @@ describe("runCodelintText", () => {
 		const result = await runCodelintText({
 			config: {
 				eslint: { enable: true, ignores: [] },
+				htmllint: { enable: true, ignores: [] },
 				jsonlint: { enable: true, ignores: ["**/legacy/**"] },
 				markdownlint: { enable: true, ignores: [] },
+				prettier: { enable: true, ignores: [] },
 				stylelint: { enable: true, ignores: [] },
 				yamllint: { enable: true, ignores: [] }
 			},

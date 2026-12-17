@@ -1,4 +1,4 @@
-type LinterName = "eslint" | "jsonlint" | "markdownlint" | "stylelint" | "yamllint";
+type LinterName = "eslint" | "htmllint" | "jsonlint" | "markdownlint" | "prettier" | "stylelint" | "yamllint";
 
 type LintSeverity = "error" | "warning";
 
@@ -9,8 +9,10 @@ interface CodelintLinterConfig {
 
 interface CodelintConfig {
 	eslint?: CodelintLinterConfig
+	htmllint?: CodelintLinterConfig
 	jsonlint?: CodelintLinterConfig
 	markdownlint?: CodelintLinterConfig
+	prettier?: CodelintLinterConfig
 	stylelint?: CodelintLinterConfig
 	yamllint?: CodelintLinterConfig
 }

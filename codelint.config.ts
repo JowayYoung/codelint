@@ -5,6 +5,10 @@ export default {
 		enable: true,
 		ignores: ["public/**"]
 	},
+	htmllint: {
+		enable: true,
+		ignores: ["public/**"]
+	},
 	jsonlint: {
 		enable: true,
 		ignores: []
@@ -12,6 +16,10 @@ export default {
 	markdownlint: {
 		enable: true,
 		ignores: []
+	},
+	prettier: {
+		enable: true,
+		ignores: ["public/**"]
 	},
 	stylelint: {
 		enable: true,

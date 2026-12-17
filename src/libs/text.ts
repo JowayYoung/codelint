@@ -1,33 +1,45 @@
 import { relative, sep } from "node:path";
 import Ignore from "ignore";
 
-import type { LinterName, LintProblem, TextLintOptions, TextLintResult } from "../core";
-import { getLinterIgnores, isLinterFile } from "../core";
+import type { LinterName, LintProblem, ResolvedCodelintConfig, TextLintOptions, TextLintResult } from "../core";
+import { getLinterIgnores, getPrettierIgnores, isLinterFile, isPrettierScope, LINTER_ORDER } from "../core";
 import { defaultCodelintConfig } from "../utils";
 import { lintEslintText } from "./eslint";
+import { lintHtmlText } from "./htmllint";
 import { lintJsonlintText } from "./jsonlint";
 import { lintMarkdownlintText } from "./markdownlint";
+import { lintPrettierText } from "./prettier";
 import { lintStylelintText } from "./stylelint";
 import { lintYamllintText } from "./yamllint";
 
-const LINTER_ORDER: LinterName[] = ["eslint", "stylelint", "markdownlint", "jsonlint", "yamllint"];
-
 const TEXT_RUNNERS: Record<LinterName, (options: TextLintOptions) => TextLintResult | Promise<TextLintResult>> = {
 	eslint: lintEslintText,
+	htmllint: lintHtmlText,
 	jsonlint: lintJsonlintText,
 	markdownlint: lintMarkdownlintText,
+	prettier: lintPrettierText,
 	stylelint: lintStylelintText,
 	yamllint: lintYamllintText
 };
 
-function isIgnored(name: LinterName, filePath: string, userIgnores: string[], cwd: string): boolean {
+function getIgnores(name: LinterName, config: ResolvedCodelintConfig): string[] {
+	return name === "prettier"
+		? getPrettierIgnores(config)
+		: getLinterIgnores(name, config[name].ignores);
+}
+
+function isIgnored(filePath: string, ignores: string[], cwd: string): boolean {
 	const relativePath = relative(cwd, filePath).split(sep)
 		.join("/");
 	if (relativePath.startsWith("..")) {
 		return false;
 	}
-	return Ignore().add(getLinterIgnores(name, userIgnores))
+	return Ignore().add(ignores)
 		.ignores(relativePath);
+}
+
+function supportsFile(name: LinterName, filePath: string): boolean {
+	return name === "prettier" ? isPrettierScope(filePath) : isLinterFile(name, filePath);
 }
 
 async function runCodelintText(options: TextLintOptions): Promise<TextLintResult> {
@@ -40,10 +52,10 @@ async function runCodelintText(options: TextLintOptions): Promise<TextLintResult
 		if (!config[name].enable) {
 			continue;
 		}
-		if (!isLinterFile(name, options.filePath)) {
+		if (!supportsFile(name, options.filePath)) {
 			continue;
 		}
-		if (isIgnored(name, options.filePath, config[name].ignores, options.cwd)) {
+		if (isIgnored(options.filePath, getIgnores(name, config), options.cwd)) {
 			continue;
 		}
 		const result = await TEXT_RUNNERS[name]({ ...options, text: content });

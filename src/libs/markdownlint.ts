@@ -4,15 +4,11 @@ import { lint } from "markdownlint/promise";
 
 import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../core";
 import { markdownlintConfig } from "../configs";
-import { readTextFile, writeTextFile } from "../utils";
+import { readTextFile, stripTrailingNewlines, writeTextFile } from "../utils";
 
 interface MarkdownContentResult {
 	content: string
 	problems: LintProblem[]
-}
-
-function trimEndNewlines(text: string): string {
-	return text.replace(/[\r\n]+$/, "");
 }
 
 function toProblems(errors: LintError[], filePath: string): LintProblem[] {
@@ -38,7 +34,7 @@ async function lintContents(contents: Record<string, string>, fix: boolean): Pro
 	const output = new Map<string, MarkdownContentResult>();
 	const fixedContents: Record<string, string> = {};
 	for (const [file, errors] of Object.entries(results)) {
-		const content = fix ? trimEndNewlines(applyFixes(contents[file], errors)) : contents[file];
+		const content = fix ? stripTrailingNewlines(applyFixes(contents[file], errors)) : contents[file];
 		if (content !== contents[file]) {
 			fixedContents[file] = content;
 		}

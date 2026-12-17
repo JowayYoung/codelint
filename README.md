@@ -1,16 +1,16 @@
 # easy-codelint
 
-一个整合 **Eslint**、**Stylelint**、**Markdownlint**、**Jsonlint**、**Yamllint**、**Prettier** 的一站式前端代码校验工具。
+一个整合 **Eslint**、**Stylelint**、**Markdownlint**、**Jsonlint**、**Yamllint**、**Htmllint**、**Prettier** 的一站式前端代码校验工具。
 
 只需要安装这一个包、写一个 `codelint.config.ts`，剩下的全部由本工具接管。
 
 ## 特性
 
-- **只装一个包**：Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Prettier 及其全部插件预设都是 `easy-codelint` 的依赖，用户不需要再单独安装
+- **只装一个包**：Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint、Prettier 及其全部插件预设都是 `easy-codelint` 的依赖，用户不需要再单独安装
 - **一个配置文件**：根目录放一个 `codelint.config.ts`，每个工具只有 `enable` 与 `ignores` 两个参数
-- **规则强制内置**：Eslint、Stylelint、Prettier 的规则与格式化配置都写死在包里，用户改不了，也不读取用户目录下的任何 Eslint / Stylelint / Prettier 配置
-- **自带格式化**：JSON 与 YAML 既是检查器也是格式化器，校验时自动修复可修复的问题并回写
-- **统一输出**：五个工具的输出风格一致，退出码统一，方便接入 CI
+- **规则强制内置**：Eslint、Stylelint、Htmllint、Prettier 的规则与格式化配置都写死在包里，用户改不了，也不读取用户目录下的任何 Eslint / Stylelint / Prettier 配置
+- **自带格式化**：JSON、YAML 与 HTML 既是检查器也是格式化器；其余不属于上述校验器的文件交给 Prettier 格式化，校验时自动修复可修复的问题并回写
+- **统一输出**：七个工具的输出风格一致，退出码统一，方便接入 CI
 - **四种方式**：同一个包提供 CLI 命令、Node API 与 VS Code 插件，另外提供 AI Skill（通过 Skills 远程安装），让 AI 写完代码后自己校验并修复到通过
 
 ## 安装
@@ -45,11 +45,19 @@ export default {
 		enable: true,
 		ignores: []
 	},
+	htmllint: {
+		enable: true,
+		ignores: []
+	},
 	jsonlint: {
 		enable: true,
 		ignores: []
 	},
 	markdownlint: {
+		enable: true,
+		ignores: []
+	},
+	prettier: {
 		enable: true,
 		ignores: []
 	},
@@ -76,6 +84,8 @@ npx codelint stylelint
 npx codelint markdownlint
 npx codelint jsonlint
 npx codelint yamllint
+npx codelint htmllint
+npx codelint prettier
 
 # 只校验指定文件或目录
 npx codelint src
@@ -93,6 +103,8 @@ npx codelint src/main.ts
 | `codelint markdownlint` | 只运行 Markdownlint |
 | `codelint jsonlint` | 只运行 Jsonlint |
 | `codelint yamllint` | 只运行 Yamllint |
+| `codelint htmllint` | 只运行 Htmllint |
+| `codelint prettier` | 只运行 Prettier |
 | `codelint init` | 生成 `codelint.config.ts` |
 
 | 选项 | 说明 |
@@ -119,7 +131,7 @@ npm run ext:package
 ### 行为
 
 - **诊断**：打开或修改文件后自动校验，问题以波浪线标出，来源与规则名会显示在问题面板里。可自动修复的问题同样会标出来（保存后消失），无法修复的问题会一直保留
-- **保存即修复**：保存文件时自动执行可修复的格式化与修复（import 排序、JSON 字段排序、YAML 缩进、CSS 颜色写法等），一次保存对应一次撤销
+- **保存即修复**：保存文件时自动执行可修复的格式化与修复（import 排序、JSON 字段排序、YAML 缩进、CSS 颜色写法、HTML 缩进等），一次保存对应一次撤销
 - **修复当前文件**：命令面板执行 `Easy Codelint: 修复当前文件`
 
 ### 设置项
@@ -132,12 +144,12 @@ npm run ext:package
 ### 与配置文件的关系
 
 - 工作区里存在 `codelint.config.*` 时，插件按其中的 `enable` 与 `ignores` 执行
-- 不存在时，五个校验器默认全部开启，忽略规则沿用内置规则
+- 不存在时，七个校验器默认全部开启，忽略规则沿用内置规则
 
 ### 注意事项
 
 - 插件只作用于 `file` 协议的文件，未保存的虚拟文档与无扩展名文件会被跳过
-- 各类 lockfile 依旧被 jsonlint 与 yamllint 默认排除，避免与包管理器的写入互相打架；`package.json` 会参与校验与格式化，但字段保持原有顺序
+- 各类 lockfile 依旧被 jsonlint、yamllint 与 prettier 默认排除，避免与包管理器的写入互相打架；`package.json` 会参与校验与格式化，但字段保持原有顺序
 - 若同时开启了编辑器内置的「保存时格式化」，内置格式化会在本插件修复之后执行，最终格式以内置格式化结果为准
 - 项目存在 `tsconfig.json` 时会开启 Eslint 的类型感知规则，首次校验需要构建 TypeScript 程序，耗时较长
 
@@ -182,8 +194,9 @@ export default {
 
 - `jsonlint` 默认排除 `package-lock.json`、`composer.lock`、`*.min.json`
 - `yamllint` 默认排除 `pnpm-lock.yaml`、`bun.lock`
+- `prettier` 默认排除 `*.lock`、`*.lockb`、`go.sum`、`npm-shrinkwrap.json`
 
-各类 lockfile 由包管理器维护，排序与缩进会被包管理器的写入覆盖，因此默认排除。`yarn.lock`、`bun.lock`、`composer.lock` 没有 `.json` / `.yaml` 扩展名，本来就不在 jsonlint 与 yamllint 的接管范围内。
+各类 lockfile 由包管理器维护，排序与缩进会被包管理器的写入覆盖，因此默认排除。各校验器 `ignores` 命中的文件也不会被 Prettier 与末尾空行清理触碰。
 
 ## 各工具的检查内容
 
@@ -194,6 +207,8 @@ export default {
 | **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；格式化时去掉文件末尾空行 |
 | **Jsonlint** | 字段按字母升序排列（`package.json` 除外，保持原有顺序）、tab 缩进、对象与数组一律展开；格式化时去掉文件末尾换行 |
 | **Yamllint** | 字段按字母升序排列、两个空格缩进、引号风格规范化；格式化时去掉文件末尾换行 |
+| **Htmllint** | 自研 HTML 校验与格式化：按标签层级用 tab 缩进、清理空行、保留 `pre` / `textarea` 内部空白，校验未闭合标签，去掉文件末尾换行 |
+| **Prettier** | 只接管未被上述校验器覆盖的文件：Prettier 能识别的格式负责格式化并去掉末尾空行，识别不了的只去掉末尾空行；跳过忽略规则命中的文件与各类 lockfile，二进制文件不处理 |
 
 ### 文件类型归属
 
@@ -204,6 +219,10 @@ export default {
 | **Markdownlint** | `md`、`markdown` |
 | **Jsonlint** | `json`、`jsonc` |
 | **Yamllint** | `yaml`、`yml` |
+| **Htmllint** | `html` |
+| **Prettier** | 未被以上六者接管的文件（如 `json5`、`graphql`、`handlebars`、`mdx`、`pcss`、`htm` 等），其余文件只清理末尾空行 |
+
+`html` 的执行顺序固定为 Eslint → Stylelint → Htmllint，最后交给 Htmllint 负责缩进与闭合校验。Prettier 不接管上述校验器扩展名的文件，只处理剩余文件。
 
 ### JSON 与 YAML 的格式化规则
 
@@ -227,6 +246,14 @@ export default {
 - 引号风格由 Prettier 统一规范化
 - 锚点、别名、块标量、多文档都会完整保留
 - `pnpm-lock.yaml`、`bun.lock` 默认排除
+- 格式化后去掉文件末尾换行，文件以最后一个字符结尾
+
+**HTML**：
+
+- 缩进使用 **tab**，按标签层级自动展开
+- 移除块级标签之间的多余空行
+- `pre`、`textarea` 内部空白原样保留；`script`、`style` 只重排整体缩进基准，内部相对缩进保留
+- 未闭合标签报 `unclosed-tag` 错误且不修改文件；`li`、`p`、`td` 等可选结束标签会自动补全不报错
 - 格式化后去掉文件末尾换行，文件以最后一个字符结尾
 
 ### Eslint 内置格式化规则

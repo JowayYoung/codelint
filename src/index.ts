@@ -9,11 +9,9 @@ import { Command } from "commander";
 import Semver from "semver";
 
 import type { LinterName } from "./core";
-import { reportLinter, reportSummary } from "./core";
+import { LINTER_NAMES, reportLinter, reportSummary } from "./core";
 import { ACTION_TEXT, CMD_TEXT, LINTER_TEXT, LINT_TEXT } from "./langs";
 import { Init, runLinters } from "./libs";
-
-const LINTER_COMMANDS: LinterName[] = ["eslint", "jsonlint", "markdownlint", "stylelint", "yamllint"];
 
 interface CliOptions {
 	config?: string
@@ -95,7 +93,7 @@ program
 		void Run(files, getOptions());
 	});
 
-for (const name of LINTER_COMMANDS) {
+for (const name of LINTER_NAMES) {
 	program
 		.command(name)
 		.description(ACTION_TEXT.linter(LINTER_TEXT[name]))

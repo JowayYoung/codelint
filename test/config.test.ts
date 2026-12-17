@@ -7,8 +7,10 @@ describe("resolveCodelintConfig", () => {
 	it("段落缺失时该工具禁用", () => {
 		const resolved = resolveCodelintConfig({});
 		expect(resolved.eslint.enable).toBe(false);
+		expect(resolved.htmllint.enable).toBe(false);
 		expect(resolved.jsonlint.enable).toBe(false);
 		expect(resolved.markdownlint.enable).toBe(false);
+		expect(resolved.prettier.enable).toBe(false);
 		expect(resolved.stylelint.enable).toBe(false);
 		expect(resolved.yamllint.enable).toBe(false);
 	});
@@ -47,6 +49,7 @@ describe("getLinterIgnores", () => {
 	it("锁文件默认被排除", () => {
 		expect(getLinterIgnores("jsonlint")).toContain("package-lock.json");
 		expect(getLinterIgnores("jsonlint")).toContain("composer.lock");
+		expect(getLinterIgnores("prettier")).toContain("*.lock");
 		expect(getLinterIgnores("yamllint")).toContain("pnpm-lock.yaml");
 	});
 });
@@ -58,8 +61,16 @@ describe("isLinterFile", () => {
 		expect(isLinterFile("jsonlint", "/a/b.ts")).toBe(false);
 		expect(isLinterFile("yamllint", "/a/b.yml")).toBe(true);
 		expect(isLinterFile("markdownlint", "/a/b.md")).toBe(true);
+		expect(isLinterFile("htmllint", "/a/b.html")).toBe(true);
 		expect(isLinterFile("stylelint", "/a/b.scss")).toBe(true);
 		expect(isLinterFile("stylelint", "/a/b.sass")).toBe(false);
 		expect(isLinterFile("eslint", "/a/b.vue")).toBe(true);
+	});
+	it("prettier 只接管未被其他校验器覆盖的文件", () => {
+		expect(isLinterFile("prettier", "/a/b.json5")).toBe(true);
+		expect(isLinterFile("prettier", "/a/b.graphql")).toBe(true);
+		expect(isLinterFile("prettier", "/a/b.ts")).toBe(false);
+		expect(isLinterFile("prettier", "/a/b.html")).toBe(false);
+		expect(isLinterFile("prettier", "/a/b.json")).toBe(false);
 	});
 });

@@ -1,19 +1,23 @@
 import { resolve } from "node:path";
 
 import type { CodelintResult, LintContext, LinterName, LinterReport, LintResult, RunCodelintOptions } from "../core";
-import { findFiles, getLinterIgnores, isLinterFile, LINTER_PATTERNS } from "../core";
+import { findFiles, getLinterIgnores, getPrettierIgnores, isLinterFile, isPrettierScope, LINTER_ORDER, LINTER_PATTERNS } from "../core";
 import { CONFIG_TEXT } from "../langs";
 import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../utils";
 import { lintEslint } from "./eslint";
+import { lintHtml } from "./htmllint";
 import { lintJsonlint } from "./jsonlint";
 import { lintMarkdownlint } from "./markdownlint";
+import { lintPrettier } from "./prettier";
 import { lintStylelint } from "./stylelint";
 import { lintYamllint } from "./yamllint";
 
 const LINTER_RUNNERS: Record<LinterName, (context: LintContext) => LintResult | Promise<LintResult>> = {
 	eslint: lintEslint,
+	htmllint: lintHtml,
 	jsonlint: lintJsonlint,
 	markdownlint: lintMarkdownlint,
+	prettier: lintPrettier,
 	stylelint: lintStylelint,
 	yamllint: lintYamllint
 };
@@ -34,15 +38,16 @@ async function runLinters(options: RunCodelintOptions = {}): Promise<LinterRepor
 		throw new Error(CONFIG_TEXT.judgeConfig);
 	}
 	const config = resolveCodelintConfig(await loadCodelintConfig(configPath));
-	const names = options.linters ?? (Object.keys(config) as LinterName[]).filter(name => config[name].enable);
+	const names = options.linters ?? LINTER_ORDER.filter(name => config[name].enable);
 	const reports: LinterReport[] = [];
 	for (const name of names) {
+		const isPrettier = name === "prettier";
 		const files = (await findFiles({
 			cwd,
-			ignores: getLinterIgnores(name, config[name].ignores),
+			ignores: isPrettier ? getPrettierIgnores(config) : getLinterIgnores(name, config[name].ignores),
 			patterns: LINTER_PATTERNS[name],
 			targets: options.files
-		})).filter(file => isLinterFile(name, file));
+		})).filter(file => isPrettier ? isPrettierScope(file) : isLinterFile(name, file));
 		if (files.length === 0) {
 			reports.push({ name, result: emptyResult() });
 			continue;

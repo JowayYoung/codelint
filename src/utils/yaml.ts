@@ -3,6 +3,8 @@ import type { YAMLError } from "yaml";
 import { format } from "prettier";
 import { parseAllDocuments, visit } from "yaml";
 
+import { stripTrailingNewlines } from "./text";
+
 interface YamlPosition {
 	column: number
 	line: number
@@ -113,7 +115,7 @@ async function formatYaml(text: string): Promise<YamlFormatResult> {
 	}
 	const middle = docs.map(doc => doc.toString(YAML_OPTIONS)).join("---\n");
 	const formatted = await format(middle, PRETTIER_OPTIONS);
-	const content = formatted.replace(/[\r\n]+$/, "");
+	const content = stripTrailingNewlines(formatted);
 	return { content, errors, warnings };
 }
 

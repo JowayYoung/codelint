@@ -10,11 +10,19 @@ export default {
 		enable: true,
 		ignores: []
 	},
+	htmllint: {
+		enable: true,
+		ignores: []
+	},
 	jsonlint: {
 		enable: true,
 		ignores: []
 	},
 	markdownlint: {
+		enable: true,
+		ignores: []
+	},
+	prettier: {
 		enable: true,
 		ignores: []
 	},

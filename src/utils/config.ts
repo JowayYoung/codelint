@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createJiti } from "jiti";
 
-import type { CodelintConfig, ResolvedCodelintConfig } from "../core";
+import type { CodelintConfig, LinterName, ResolvedCodelintConfig } from "../core";
 import { LINTER_NAMES } from "../core";
 import { CONFIG_TEXT } from "../langs";
 
@@ -44,14 +44,20 @@ async function loadCodelintConfig(configPath: string): Promise<CodelintConfig> {
 	return value ?? {};
 }
 
-function resolveCodelintConfig(config: CodelintConfig): ResolvedCodelintConfig {
-	const resolved: ResolvedCodelintConfig = {
-		eslint: { enable: false, ignores: [] },
-		jsonlint: { enable: false, ignores: [] },
-		markdownlint: { enable: false, ignores: [] },
-		stylelint: { enable: false, ignores: [] },
-		yamllint: { enable: false, ignores: [] }
+function createConfig(enable: boolean): ResolvedCodelintConfig {
+	return {
+		eslint: { enable, ignores: [] },
+		htmllint: { enable, ignores: [] },
+		jsonlint: { enable, ignores: [] },
+		markdownlint: { enable, ignores: [] },
+		prettier: { enable, ignores: [] },
+		stylelint: { enable, ignores: [] },
+		yamllint: { enable, ignores: [] }
 	};
+}
+
+function resolveCodelintConfig(config: CodelintConfig): ResolvedCodelintConfig {
+	const resolved = createConfig(false);
 	for (const name of LINTER_NAMES) {
 		const section = config?.[name];
 		resolved[name] = {
@@ -60,7 +66,7 @@ function resolveCodelintConfig(config: CodelintConfig): ResolvedCodelintConfig {
 		};
 	}
 	for (const key of Object.keys(config ?? {})) {
-		if (!LINTER_NAMES.includes(key as typeof LINTER_NAMES[number])) {
+		if (!LINTER_NAMES.includes(key as LinterName)) {
 			console.warn(CONFIG_TEXT.unknownKey.replace("%s", key));
 		}
 	}
@@ -68,17 +74,7 @@ function resolveCodelintConfig(config: CodelintConfig): ResolvedCodelintConfig {
 }
 
 function defaultCodelintConfig(): ResolvedCodelintConfig {
-	const resolved: ResolvedCodelintConfig = {
-		eslint: { enable: false, ignores: [] },
-		jsonlint: { enable: false, ignores: [] },
-		markdownlint: { enable: false, ignores: [] },
-		stylelint: { enable: false, ignores: [] },
-		yamllint: { enable: false, ignores: [] }
-	};
-	for (const name of LINTER_NAMES) {
-		resolved[name] = { enable: true, ignores: [] };
-	}
-	return resolved;
+	return createConfig(true);
 }
 
 export { defaultCodelintConfig, findConfigFile, loadCodelintConfig, resolveCodelintConfig };
