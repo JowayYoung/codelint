@@ -205,7 +205,7 @@ export default {
 | 工具 | 检查内容 |
 | --- | --- |
 | **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序，以及内置的 import / export 排序（含成员）、export 聚合、函数体去空行、去注释规则 |
-| **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行 |
+| **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行；格式化时去掉文件末尾换行 |
 | **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；格式化时去掉文件末尾空行 |
 | **Jsonlint** | 字段按字母升序排列（`package.json` 除外，保持原有顺序）、tab 缩进、对象与数组一律展开；`json` 即使带注释也不允许尾随逗号并会自动移除，`jsonc` 允许尾随逗号；格式化时去掉文件末尾换行 |
 | **Yamllint** | 字段按字母升序排列（含锚点、别名或合并键的文档跳过排序）、两个空格缩进、引号风格规范化；格式化时去掉文件末尾换行 |

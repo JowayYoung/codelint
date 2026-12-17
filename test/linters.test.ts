@@ -142,7 +142,19 @@ describe("lintStylelint", () => {
 			files: [file]
 		});
 		expect(result.fixedCount).toBe(1);
-		expect(readFileSync(file, "utf8")).toBe(".a {\n\tcolor: #fff;\n}\n");
+		expect(readFileSync(file, "utf8")).toBe(".a {\n\tcolor: #fff;\n}");
+	});
+	it("自动修复会去掉 css 文件末尾空行", async() => {
+		const dir = createFixture({
+			"a.css": ".a {\n\tcolor: red;\n}\n\n"
+		});
+		const file = join(dir, "a.css");
+		const result = await lintStylelint({
+			cwd: dir,
+			files: [file]
+		});
+		expect(result.fixedCount).toBe(1);
+		expect(readFileSync(file, "utf8")).toBe(".a {\n\tcolor: red;\n}");
 	});
 	it("修复后仍会报出无法自动修复的问题", async() => {
 		const dir = createFixture({
@@ -212,6 +224,6 @@ describe("lintMarkdownlint", () => {
 			files: [file]
 		});
 		expect(result.fixedCount).toBe(1);
-		expect(readFileSync(file, "utf8")).toBe("a {\n\tcolor: red;\n}\n");
+		expect(readFileSync(file, "utf8")).toBe("a {\n\tcolor: red;\n}");
 	});
 });

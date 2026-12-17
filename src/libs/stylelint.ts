@@ -4,11 +4,17 @@ import Stylelint from "stylelint";
 
 import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../core";
 import { stylelintConfig } from "../configs";
+import { readTextFileSafe, stripTrailingNewlines, writeTextFile } from "../utils";
 
 const DISABLED_IGNORE_FILE = "__easy_codelint_no_ignore__";
 
 function getIgnorePath(cwd: string): string {
 	return join(cwd, DISABLED_IGNORE_FILE);
+}
+
+function normalizeText(text: string): string {
+	const stripped = stripTrailingNewlines(text);
+	return stripped === "" ? "" : `${stripped}\n`;
 }
 
 function toProblems(item: StylelintResult, filePath: string): LintProblem[] {
@@ -52,6 +58,10 @@ function toProblems(item: StylelintResult, filePath: string): LintProblem[] {
 }
 
 async function lintStylelint(context: LintContext): Promise<LintResult> {
+	const originals = new Map<string, string | null>();
+	for (const file of context.files) {
+		originals.set(file, readTextFileSafe(file));
+	}
 	const result = await Stylelint.lint({
 		config: stylelintConfig,
 		cwd: context.cwd,
@@ -60,12 +70,29 @@ async function lintStylelint(context: LintContext): Promise<LintResult> {
 		ignorePath: getIgnorePath(context.cwd)
 	});
 	const problems: LintProblem[] = [];
-	let fixedCount = 0;
 	for (const item of result.results) {
-		if (item.autofixed) {
+		const source = item.source;
+		if (source && item.parseErrors.length === 0) {
+			const current = readTextFileSafe(source);
+			if (current !== null) {
+				const content = stripTrailingNewlines(current);
+				if (content !== current) {
+					writeTextFile(source, content);
+				}
+			}
+		}
+		problems.push(...toProblems(item, source ?? ""));
+	}
+	let fixedCount = 0;
+	for (const file of context.files) {
+		const original = originals.get(file);
+		if (original === null || original === undefined) {
+			continue;
+		}
+		const current = readTextFileSafe(file);
+		if (current !== null && current !== original) {
 			fixedCount++;
 		}
-		problems.push(...toProblems(item, item.source ?? ""));
 	}
 	const errorCount = problems.filter(problem => problem.severity === "error").length;
 	return {
@@ -79,7 +106,7 @@ async function lintStylelint(context: LintContext): Promise<LintResult> {
 async function lintStylelintText(options: TextLintOptions): Promise<TextLintResult> {
 	const fix = options.fix ?? true;
 	const result = await Stylelint.lint({
-		code: options.text,
+		code: normalizeText(options.text),
 		codeFilename: options.filePath,
 		computeEditInfo: !fix,
 		config: stylelintConfig,
@@ -91,10 +118,11 @@ async function lintStylelintText(options: TextLintOptions): Promise<TextLintResu
 	if (!item || item.ignored) {
 		return { content: options.text, fixed: false, problems: [] };
 	}
-	const content = result.code ?? options.text;
+	const content = result.code === undefined ? options.text : stripTrailingNewlines(result.code);
+	const fixed = fix && content !== options.text;
 	return {
-		content,
-		fixed: content !== options.text,
+		content: fixed ? content : options.text,
+		fixed,
 		problems: toProblems(item, options.filePath)
 	};
 }

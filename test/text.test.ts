@@ -45,7 +45,26 @@ describe("runCodelintText", () => {
 			filePath: join(dir, "a.css"),
 			text: ".a {\n  color: #FFFFFF;\n}\n"
 		});
-		expect(result.content).toBe(".a {\n\tcolor: #fff;\n}\n");
+		expect(result.content).toBe(".a {\n\tcolor: #fff;\n}");
+	});
+	it("css 会去掉末尾空行与新行", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.css"),
+			text: ".a {\n\tcolor: red;\n}\n\n"
+		});
+		expect(result.content).toBe(".a {\n\tcolor: red;\n}");
+	});
+	it("css 没有末尾换行时不会报 prettier 警告", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.css"),
+			fix: false,
+			text: ".a {\n\tcolor: red;\n}"
+		});
+		expect(result.problems).toEqual([]);
 	});
 	it("markdown 会去掉行尾空格与末尾空行", async() => {
 		const dir = createFixture();
