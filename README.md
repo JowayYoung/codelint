@@ -149,7 +149,8 @@ npm run ext:package
 
 ### 注意事项
 
-- 插件只作用于 `file` 协议的文件，未保存的虚拟文档与无扩展名且 Prettier 无法识别的文件会被跳过
+- 插件作用于 `file` 与 `vscode-userdata` 协议的文件（含 VS Code 的 `settings.json` 等配置文档），未保存的虚拟文档与无扩展名且 Prettier 无法识别的文件会被跳过
+- 编辑器打开的文件不论是否在当前工作区内都会参与校验与修复；工作区外的文件以自身所在目录作为校验根目录
 - 各类 lockfile 依旧被 jsonlint、yamllint 与 prettier 默认排除，避免与包管理器的写入互相打架；`package.json` 会参与校验与格式化，但字段保持原有顺序
 - 若同时开启了编辑器内置的「保存时格式化」，内置格式化会在本插件修复之后执行，最终格式以内置格式化结果为准
 - 项目存在 `tsconfig.json` 时会开启 Eslint 的类型感知规则，首次校验需要构建 TypeScript 程序，耗时较长
@@ -206,7 +207,7 @@ export default {
 | **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序，以及内置的 import / export 排序（含成员）、export 聚合、函数体去空行、去注释规则 |
 | **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行 |
 | **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；格式化时去掉文件末尾空行 |
-| **Jsonlint** | 字段按字母升序排列（`package.json` 除外，保持原有顺序）、tab 缩进、对象与数组一律展开；格式化时去掉文件末尾换行 |
+| **Jsonlint** | 字段按字母升序排列（`package.json` 除外，保持原有顺序）、tab 缩进、对象与数组一律展开；`json` 即使带注释也不允许尾随逗号并会自动移除，`jsonc` 允许尾随逗号；格式化时去掉文件末尾换行 |
 | **Yamllint** | 字段按字母升序排列（含锚点、别名或合并键的文档跳过排序）、两个空格缩进、引号风格规范化；格式化时去掉文件末尾换行 |
 | **Htmllint** | 自研 HTML 校验与格式化：按标签层级用 tab 缩进、清理空行、保留 `pre` / `textarea` 内部空白、内联元素保持同一行不额外插入空白，校验未闭合与非法结束标签，去掉文件末尾换行 |
 | **Prettier** | 只接管未被上述校验器覆盖的文件：Prettier 能识别的格式负责格式化并去掉末尾空行，识别不了的只去掉末尾空行；跳过忽略规则命中的文件与各类 lockfile，二进制文件不处理 |

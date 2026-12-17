@@ -42,7 +42,7 @@ describe("lintJsonlint", () => {
 		expect(readFileSync(file, "utf8")).toBe("{\n\t// 注释\n\t\"name\": \"demo\",\n\t\"version\": \"1.0.0\"\n}");
 	});
 	it("语法错误会被报出且不会被修改", () => {
-		const source = "{\"a\":1,}\n";
+		const source = "{\"a\":}\n";
 		const dir = createFixture({
 			"a.json": source
 		});
@@ -54,6 +54,19 @@ describe("lintJsonlint", () => {
 		expect(result.errorCount).toBeGreaterThan(0);
 		expect(result.problems[0].rule).toBe("syntax");
 		expect(readFileSync(file, "utf8")).toBe(source);
+	});
+	it("尾随逗号与空行会被自动修复", () => {
+		const dir = createFixture({
+			"a.json": "{\n\t// 注释\n\t\"a\": 1,\n\n}\n\n"
+		});
+		const file = join(dir, "a.json");
+		const result = lintJsonlint({
+			cwd: dir,
+			files: [file]
+		});
+		expect(result.fixedCount).toBe(1);
+		expect(result.problems).toEqual([]);
+		expect(readFileSync(file, "utf8")).toBe("{\n\t// 注释\n\t\"a\": 1\n}");
 	});
 	it("package.json 会格式化但不重排字段", () => {
 		const dir = createFixture({

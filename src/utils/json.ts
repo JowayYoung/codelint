@@ -1,5 +1,5 @@
 import type { Node, ParseError } from "jsonc-parser";
-import { applyEdits, format as formatJsonc, parseTree, printParseErrorCode, stripComments } from "jsonc-parser";
+import { applyEdits, createScanner, format as formatJsonc, parseTree, printParseErrorCode, stripComments, SyntaxKind } from "jsonc-parser";
 
 interface JsonPosition {
 	column: number
@@ -89,13 +89,64 @@ function formatWithComments(text: string): string {
 	return applyEdits(text, formatJsonc(text, range, JSONC_FORMAT_OPTIONS)).replace(/[\r\n]+$/, "");
 }
 
+function findTrailingCommaOffsets(text: string): number[] {
+	const scanner = createScanner(text, true);
+	const offsets: number[] = [];
+	let previousCommaOffset: number | null = null;
+	let token = scanner.scan();
+	while (token !== SyntaxKind.EOF) {
+		if (previousCommaOffset !== null && (token === SyntaxKind.CloseBraceToken || token === SyntaxKind.CloseBracketToken)) {
+			offsets.push(previousCommaOffset);
+		}
+		previousCommaOffset = token === SyntaxKind.CommaToken ? scanner.getTokenOffset() : null;
+		token = scanner.scan();
+	}
+	return offsets;
+}
+
+function removeTrailingCommas(text: string, offsets: number[]): string {
+	return applyEdits(text, offsets.map(offset => ({
+		content: "",
+		length: 1,
+		offset
+	})));
+}
+
 function formatJson(text: string, options: JsonFormatOptions = {}): JsonFormatResult {
+	const allowTrailingComma = options.allowTrailingComma ?? false;
 	const parseErrors: ParseError[] = [];
 	const root = parseTree(text, parseErrors, {
-		allowTrailingComma: options.allowTrailingComma ?? false,
+		allowTrailingComma,
 		disallowComments: false
 	});
 	if (parseErrors.length > 0) {
+		if (!allowTrailingComma) {
+			const offsets = findTrailingCommaOffsets(text);
+			if (offsets.length > 0) {
+				const cleaned = removeTrailingCommas(text, offsets);
+				const cleanedErrors: ParseError[] = [];
+				const cleanedRoot = parseTree(cleaned, cleanedErrors, {
+					allowTrailingComma: false,
+					disallowComments: false
+				});
+				if (cleanedErrors.length === 0 && cleanedRoot) {
+					const hasCommentValue = hasJsonComment(cleaned);
+					const sort = options.sort ?? !hasCommentValue;
+					return {
+						content: hasCommentValue ? formatWithComments(cleaned) : serializeNode(cleanedRoot, cleaned, 0, sort),
+						errors: offsets.map(offset => {
+							const { column, line } = offsetToPosition(text, offset);
+							return {
+								column,
+								line,
+								message: "JSON 不允许尾随逗号"
+							};
+						}),
+						hasComment: hasCommentValue
+					};
+				}
+			}
+		}
 		return {
 			content: text,
 			errors: parseErrors.map(error => {

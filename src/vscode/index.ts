@@ -17,8 +17,10 @@ function getSetting<T>(key: string, fallback: T): T {
 	return vscode.workspace.getConfiguration("easy-codelint").get<T>(key, fallback);
 }
 
+const SUPPORTED_SCHEMES = new Set(["file", "vscode-userdata"]);
+
 function isSupported(document: TextDocument): boolean {
-	if (document.uri.scheme !== "file") {
+	if (!SUPPORTED_SCHEMES.has(document.uri.scheme)) {
 		return false;
 	}
 	const filePath = document.uri.fsPath;
@@ -48,9 +50,7 @@ function activate(context: vscode.ExtensionContext): void {
 	const generations = new Map<string, number>();
 	function getService(document: TextDocument): LintService {
 		const folder = vscode.workspace.getWorkspaceFolder(document.uri);
-		const root = folder?.uri.fsPath
-			?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
-			?? dirname(document.uri.fsPath);
+		const root = folder?.uri.fsPath ?? dirname(document.uri.fsPath);
 		const cached = services.get(root);
 		if (cached) {
 			return cached;
@@ -174,7 +174,7 @@ function activate(context: vscode.ExtensionContext): void {
 			}
 		});
 	}));
-	context.subscriptions.push(vscode.languages.registerCodeActionsProvider({ scheme: "file" }, {
+	context.subscriptions.push(vscode.languages.registerCodeActionsProvider([{ scheme: "file" }, { scheme: "vscode-userdata" }], {
 		async provideCodeActions(document, _range, context) {
 			if (!getSetting("enable", true) || !isSupported(document)) {
 				return [];

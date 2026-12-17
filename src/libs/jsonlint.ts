@@ -7,19 +7,22 @@ function lintJsonlintText(options: TextLintOptions): TextLintResult {
 		allowTrailingComma: options.filePath.endsWith(".jsonc"),
 		sort: !keepsFieldOrder(options.filePath)
 	});
+	const changed = result.content !== options.text;
+	const fixed = changed && (options.fix ?? true);
 	const problems: LintProblem[] = [];
-	for (const error of result.errors) {
-		problems.push({
-			column: error.column,
-			filePath: options.filePath,
-			line: error.line,
-			message: error.message,
-			rule: "syntax",
-			severity: "error"
-		});
+	if (!fixed) {
+		for (const error of result.errors) {
+			problems.push({
+				column: error.column,
+				filePath: options.filePath,
+				fixable: changed,
+				line: error.line,
+				message: error.message,
+				rule: "syntax",
+				severity: "error"
+			});
+		}
 	}
-	const fixable = result.errors.length === 0 && result.content !== options.text;
-	const fixed = fixable && (options.fix ?? true);
 	return {
 		content: fixed ? result.content : options.text,
 		fixed,

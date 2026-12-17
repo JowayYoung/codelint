@@ -42,10 +42,28 @@ describe("formatJson", () => {
 		expect(withoutNewline.content).toBe("{\n\t\"a\": 1\n}");
 	});
 	it("语法错误能定位到行列", () => {
-		const result = formatJson("{\"a\":1,}");
+		const result = formatJson("{\"a\":}");
 		expect(result.errors.length).toBeGreaterThan(0);
 		expect(result.errors[0].line).toBe(1);
 		expect(result.errors[0].column).toBeGreaterThan(0);
+	});
+	it("json 尾随逗号会被移除且仍会被报错", () => {
+		const result = formatJson("{\n\t\"a\": 1,\n\n}\n\n");
+		expect(result.errors.length).toBe(1);
+		expect(result.errors[0].message).toBe("JSON 不允许尾随逗号");
+		expect(result.content).toBe("{\n\t\"a\": 1\n}");
+	});
+	it("json 带注释时尾随逗号同样会被移除", () => {
+		const result = formatJson("{\n\t// 注释\n\t\"a\": 1,\n\n}\n\n");
+		expect(result.errors.length).toBe(1);
+		expect(result.hasComment).toBe(true);
+		expect(result.content).toBe("{\n\t// 注释\n\t\"a\": 1\n}");
+	});
+	it("json 尾随逗号与其他语法错误同时存在时不修复", () => {
+		const source = "{\"a\":1,,}";
+		const result = formatJson(source);
+		expect(result.errors.length).toBeGreaterThan(0);
+		expect(result.content).toBe(source);
 	});
 	it("带注释的文件只做语法校验", () => {
 		const result = formatJson("{\n\t// 注释\n\t\"a\": 1\n}\n");
@@ -65,6 +83,12 @@ describe("formatJson", () => {
 	it("jsonc 允许尾随逗号", () => {
 		const result = formatJson("{\"a\":1,}", { allowTrailingComma: true });
 		expect(result.errors).toEqual([]);
+	});
+	it("jsonc 带注释允许保留尾随逗号", () => {
+		const result = formatJson("{\n\t// 注释\n\t\"a\": 1,\n}", { allowTrailingComma: true });
+		expect(result.errors).toEqual([]);
+		expect(result.hasComment).toBe(true);
+		expect(result.content).toBe("{\n\t// 注释\n\t\"a\": 1,\n}");
 	});
 	it("关闭排序后保持字段原序", () => {
 		const result = formatJson("{\"version\":\"1.0.0\",\"name\":\"demo\"}", { sort: false });

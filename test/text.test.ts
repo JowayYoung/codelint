@@ -70,18 +70,52 @@ describe("runCodelintText", () => {
 		const result = await runCodelintText({
 			cwd: dir,
 			filePath: join(dir, "a.json"),
-			text: "{\"a\":1,}\n"
+			text: "{\"a\":}\n"
 		});
 		expect(result.fixed).toBe(false);
 		expect(result.problems[0].rule).toBe("syntax");
 		expect(result.problems[0].severity).toBe("error");
+	});
+	it("json 尾随逗号与空行会被自动修复", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.json"),
+			text: "{\n\t// 注释\n\t\"a\": 1,\n\n}\n\n"
+		});
+		expect(result.fixed).toBe(true);
+		expect(result.content).toBe("{\n\t// 注释\n\t\"a\": 1\n}");
+		expect(result.problems).toEqual([]);
+	});
+	it("fix 为 false 时 json 尾随逗号会被报为可修复", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.json"),
+			fix: false,
+			text: "{\"a\":1,}\n"
+		});
+		expect(result.fixed).toBe(false);
+		expect(result.content).toBe("{\"a\":1,}\n");
+		expect(result.problems[0].fixable).toBe(true);
+	});
+	it("jsonc 尾随逗号不会报错", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.jsonc"),
+			fix: false,
+			text: "{\n\t// 注释\n\t\"a\": 1,\n}"
+		});
+		expect(result.fixed).toBe(false);
+		expect(result.problems).toEqual([]);
 	});
 	it("问题会带上来源校验器名称", async() => {
 		const dir = createFixture();
 		const result = await runCodelintText({
 			cwd: dir,
 			filePath: join(dir, "a.json"),
-			text: "{\"a\":1,}\n"
+			text: "{\"a\":}\n"
 		});
 		expect(result.problems[0].linter).toBe("jsonlint");
 	});
