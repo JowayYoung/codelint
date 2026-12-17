@@ -54,4 +54,15 @@ describe("formatYaml", () => {
 		const withoutNewline = await formatYaml("a: 1");
 		expect(withoutNewline.content).toBe("a: 1");
 	});
+	it("含注释的文件只做格式化不重排字段", async() => {
+		const result = await formatYaml("# 注释\nversion: 1.0.0\nname: demo\n");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toBe("# 注释\nversion: 1.0.0\nname: demo");
+	});
+	it("含行尾注释的文件不重排字段", async() => {
+		const result = await formatYaml("version: 1.0.0 # 版本\nname: demo\n");
+		expect(result.errors).toEqual([]);
+		expect(result.content).toContain("version: 1.0.0 # 版本");
+		expect(result.content.indexOf("version")).toBeLessThan(result.content.indexOf("name"));
+	});
 });

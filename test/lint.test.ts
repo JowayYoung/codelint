@@ -27,8 +27,8 @@ describe("lintJsonlint", () => {
 		expect(result.problems).toEqual([]);
 		expect(readFileSync(file, "utf8")).toBe("{\n\t\"name\": \"demo\",\n\t\"version\": \"1.0.0\"\n}");
 	});
-	it("含注释的文件只做语法校验不会被修改", () => {
-		const source = "{\n\t// 注释\n\t\"name\": \"demo\"\n}\n";
+	it("含注释的文件只做格式化不重排字段", () => {
+		const source = "{\n  // 注释\n  \"name\": \"demo\",\n  \"version\": \"1.0.0\"\n}\n";
 		const dir = createFixture({
 			"a.json": source
 		});
@@ -38,8 +38,8 @@ describe("lintJsonlint", () => {
 			files: [file]
 		});
 		expect(result.problems).toEqual([]);
-		expect(result.fixedCount).toBe(0);
-		expect(readFileSync(file, "utf8")).toBe(source);
+		expect(result.fixedCount).toBe(1);
+		expect(readFileSync(file, "utf8")).toBe("{\n\t// 注释\n\t\"name\": \"demo\",\n\t\"version\": \"1.0.0\"\n}");
 	});
 	it("语法错误会被报出且不会被修改", () => {
 		const source = "{\"a\":1,}\n";

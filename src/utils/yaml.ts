@@ -57,6 +57,25 @@ function collectMaps(doc: Document): YAMLMap[] {
 	return maps;
 }
 
+function isCommentPresent(comment: string | null | undefined): boolean {
+	return typeof comment === "string" && comment.length > 0;
+}
+
+function hasYamlComment(doc: Document): boolean {
+	if (isCommentPresent(doc.comment) || isCommentPresent(doc.commentBefore)) {
+		return true;
+	}
+	let found = false;
+	visit(doc, {
+		Node: (key, node) => {
+			if (isCommentPresent(node.comment) || isCommentPresent(node.commentBefore)) {
+				found = true;
+			}
+		}
+	});
+	return found;
+}
+
 function sortDocument(doc: Document): void {
 	for (const map of collectMaps(doc)) {
 		map.items.sort(comparePairs);
@@ -88,7 +107,9 @@ async function formatYaml(text: string): Promise<YamlFormatResult> {
 		return { content: text, errors, warnings };
 	}
 	for (const doc of docs) {
-		sortDocument(doc);
+		if (!hasYamlComment(doc)) {
+			sortDocument(doc);
+		}
 	}
 	const middle = docs.map(doc => doc.toString(YAML_OPTIONS)).join("---\n");
 	const formatted = await format(middle, PRETTIER_OPTIONS);

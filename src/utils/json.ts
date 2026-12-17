@@ -1,5 +1,5 @@
 import type { Node, ParseError } from "jsonc-parser";
-import { parseTree, printParseErrorCode, stripComments } from "jsonc-parser";
+import { applyEdits, format as formatJsonc, parseTree, printParseErrorCode, stripComments } from "jsonc-parser";
 
 interface JsonPosition {
 	column: number
@@ -16,7 +16,17 @@ interface JsonFormatResult {
 	hasComment: boolean
 }
 
+interface JsonFormatOptions {
+	allowTrailingComma?: boolean
+}
+
 const INDENT = "\t";
+
+const JSONC_FORMAT_OPTIONS = {
+	eol: "\n",
+	insertSpaces: false,
+	tabSize: 1
+};
 
 function offsetToPosition(text: string, offset: number): JsonPosition {
 	const lines = text.slice(0, offset).split("\n");
@@ -42,21 +52,23 @@ function serializeLeaf(node: Node, text: string): string {
 	return text.slice(node.offset, node.offset + node.length);
 }
 
-function serializeNode(node: Node, text: string, depth: number): string {
+function serializeNode(node: Node, text: string, depth: number, sort: boolean): string {
 	const pad = INDENT.repeat(depth);
 	if (node.type === "object") {
 		const children = node.children ?? [];
 		if (children.length === 0) {
 			return "{}";
 		}
-		const properties = [...children].sort((a, b) => {
-			const left = getPropertyKey(a);
-			const right = getPropertyKey(b);
-			return left < right ? -1 : left > right ? 1 : 0;
-		});
+		const properties = sort
+			? [...children].sort((a, b) => {
+				const left = getPropertyKey(a);
+				const right = getPropertyKey(b);
+				return left < right ? -1 : left > right ? 1 : 0;
+			})
+			: children;
 		const items = properties.map(property => {
 			const value = property.children?.[1];
-			const serialized = value ? serializeNode(value, text, depth + 1) : "null";
+			const serialized = value ? serializeNode(value, text, depth + 1, sort) : "null";
 			return `${pad}${INDENT}${JSON.stringify(getPropertyKey(property))}: ${serialized}`;
 		});
 		return `{\n${items.join(",\n")}\n${pad}}`;
@@ -66,15 +78,23 @@ function serializeNode(node: Node, text: string, depth: number): string {
 		if (children.length === 0) {
 			return "[]";
 		}
-		const items = children.map(child => `${pad}${INDENT}${serializeNode(child, text, depth + 1)}`);
+		const items = children.map(child => `${pad}${INDENT}${serializeNode(child, text, depth + 1, sort)}`);
 		return `[\n${items.join(",\n")}\n${pad}]`;
 	}
 	return serializeLeaf(node, text);
 }
 
-function formatJson(text: string): JsonFormatResult {
+function formatWithComments(text: string): string {
+	const range = { length: text.length, offset: 0 };
+	return applyEdits(text, formatJsonc(text, range, JSONC_FORMAT_OPTIONS));
+}
+
+function formatJson(text: string, options: JsonFormatOptions = {}): JsonFormatResult {
 	const parseErrors: ParseError[] = [];
-	const root = parseTree(text, parseErrors, { allowTrailingComma: false, disallowComments: false });
+	const root = parseTree(text, parseErrors, {
+		allowTrailingComma: options.allowTrailingComma ?? false,
+		disallowComments: false
+	});
 	if (parseErrors.length > 0) {
 		return {
 			content: text,
@@ -96,12 +116,13 @@ function formatJson(text: string): JsonFormatResult {
 			hasComment: false
 		};
 	}
+	const hasComment = hasJsonComment(text);
 	return {
-		content: serializeNode(root, text, 0),
+		content: hasComment ? formatWithComments(text) : serializeNode(root, text, 0, true),
 		errors: [],
-		hasComment: hasJsonComment(text)
+		hasComment
 	};
 }
 
-export type { JsonFormatError, JsonFormatResult, JsonPosition };
+export type { JsonFormatError, JsonFormatOptions, JsonFormatResult, JsonPosition };
 export { formatJson, hasJsonComment, offsetToPosition };

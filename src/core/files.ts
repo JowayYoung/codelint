@@ -26,7 +26,7 @@ const DEFAULT_IGNORES: Record<LinterName, string[]> = {
 
 const LINTER_EXTENSIONS: Record<LinterName, string[]> = {
 	eslint: [".cjs", ".cjsx", ".cts", ".ctsx", ".html", ".js", ".jsx", ".mjs", ".mjsx", ".mts", ".mtsx", ".ts", ".tsx", ".vue"],
-	jsonlint: [".json"],
+	jsonlint: [".json", ".jsonc"],
 	markdownlint: [".markdown", ".md"],
 	stylelint: [".css", ".html", ".less", ".scss", ".vue"],
 	yamllint: [".yaml", ".yml"]
@@ -34,7 +34,7 @@ const LINTER_EXTENSIONS: Record<LinterName, string[]> = {
 
 const LINTER_PATTERNS: Record<LinterName, string[]> = {
 	eslint: ["**/*.{cjs,cjsx,cts,ctsx,html,js,jsx,mjs,mjsx,mts,mtsx,ts,tsx,vue}"],
-	jsonlint: ["**/*.json"],
+	jsonlint: ["**/*.{json,jsonc}"],
 	markdownlint: ["**/*.{markdown,md}"],
 	stylelint: ["**/*.{css,html,less,scss,vue}"],
 	yamllint: ["**/*.{yaml,yml}"]

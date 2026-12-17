@@ -47,6 +47,20 @@ describe("formatJson", () => {
 		expect(result.errors).toEqual([]);
 		expect(result.hasComment).toBe(true);
 	});
+	it("带注释的文件会格式化但不重排字段", () => {
+		const result = formatJson("{\n  // 注释\n  \"b\": 1,\n  \"a\": 2\n}\n");
+		expect(result.errors).toEqual([]);
+		expect(result.hasComment).toBe(true);
+		expect(result.content).toBe("{\n\t// 注释\n\t\"b\": 1,\n\t\"a\": 2\n}");
+	});
+	it("带注释的文件会去掉末尾空行", () => {
+		const result = formatJson("{\n\t// 注释\n\t\"a\": 1\n}\n\n\n");
+		expect(result.content).toBe("{\n\t// 注释\n\t\"a\": 1\n}");
+	});
+	it("jsonc 允许尾随逗号", () => {
+		const result = formatJson("{\"a\":1,}", { allowTrailingComma: true });
+		expect(result.errors).toEqual([]);
+	});
 });
 
 describe("hasJsonComment", () => {

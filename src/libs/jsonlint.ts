@@ -2,7 +2,7 @@ import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintRes
 import { formatJson, readTextFile, writeTextFile } from "../utils";
 
 function lintJsonlintText(options: TextLintOptions): TextLintResult {
-	const result = formatJson(options.text);
+	const result = formatJson(options.text, { allowTrailingComma: options.filePath.endsWith(".jsonc") });
 	const problems: LintProblem[] = [];
 	for (const error of result.errors) {
 		problems.push({
@@ -14,7 +14,7 @@ function lintJsonlintText(options: TextLintOptions): TextLintResult {
 			severity: "error"
 		});
 	}
-	const fixable = result.errors.length === 0 && !result.hasComment && result.content !== options.text;
+	const fixable = result.errors.length === 0 && result.content !== options.text;
 	const fixed = fixable && (options.fix ?? true);
 	return {
 		content: fixed ? result.content : options.text,

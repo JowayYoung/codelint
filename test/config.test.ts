@@ -52,8 +52,12 @@ describe("getLinterIgnores", () => {
 describe("isLinterFile", () => {
 	it("按扩展名判断文件归属", () => {
 		expect(isLinterFile("jsonlint", "/a/b.json")).toBe(true);
+		expect(isLinterFile("jsonlint", "/a/b.jsonc")).toBe(true);
 		expect(isLinterFile("jsonlint", "/a/b.ts")).toBe(false);
 		expect(isLinterFile("yamllint", "/a/b.yml")).toBe(true);
 		expect(isLinterFile("markdownlint", "/a/b.md")).toBe(true);
+		expect(isLinterFile("stylelint", "/a/b.scss")).toBe(true);
+		expect(isLinterFile("stylelint", "/a/b.sass")).toBe(false);
+		expect(isLinterFile("eslint", "/a/b.vue")).toBe(true);
 	});
 });
