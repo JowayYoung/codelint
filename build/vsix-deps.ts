@@ -90,7 +90,9 @@ function packageExtension(): void {
 	}
 	runVsce(["package", "--no-dependencies"]);
 	const manifest = readManifest();
-	cpSync(join(STAGE, `${manifest.name}-${manifest.version}.vsix`), resolve(ROOT, `${manifest.name}-${manifest.version}.vsix`));
+	const target = resolve(ROOT, "dist-vscode", `${manifest.name}-${manifest.version}.vsix`);
+	mkdirSync(dirname(target), { recursive: true });
+	cpSync(join(STAGE, `${manifest.name}-${manifest.version}.vsix`), target);
 }
 
 try {

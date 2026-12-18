@@ -1,12 +1,14 @@
 .husky
 build
+config
 coverage
 dist
+public
+skill
 src
 test
-public/index.html
 *.config.ts
-.editorconfig
+.DS_Store
 .gitignore
 .npmrc
 .vscodeignore
@@ -15,3 +17,4 @@ package-lock.json
 tsconfig.json
 **/*.map
 **/*.vsix
+!public/icon.png

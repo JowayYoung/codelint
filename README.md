@@ -126,7 +126,7 @@ npx codelint src/main.ts
 npm run ext:package
 ```
 
-产物是根目录下的 `easy-codelint-<version>.vsix`，用 `code --install-extension easy-codelint-<version>.vsix` 安装。
+产物是 `dist-vscode/easy-codelint-<version>.vsix`，用 `code --install-extension dist-vscode/easy-codelint-<version>.vsix` 安装。
 
 ### 行为
 
