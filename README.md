@@ -134,6 +134,9 @@ npm run ext:package
 - **保存即修复**：保存文件时自动执行可修复的格式化与修复（import 排序、JSON 字段排序、YAML 缩进、CSS 颜色写法、HTML 缩进等），一次保存对应一次撤销
 - **修复当前文件**：命令面板执行 `Easy Codelint: 修复当前文件`
 - **快速修复**：光标停在波浪线处，点灯泡或按 `Ctrl+.` 执行 `Easy Codelint：修复所有可自动修复的问题`，效果与保存修复一致
+- **行尾空格高亮**：打开或修改文件时实时匹配行尾空格并高亮，不限于本工具校验的文件类型
+- **删除行尾空格**：命令面板执行 `Easy Codelint: 删除行尾空格` 清理整个文件，`Easy Codelint: 仅删除修改行的行尾空格` 只清理自上次保存以来改动过的行
+- **保存即清理行尾空格**：保存文件时顺带清掉行尾空格，与格式化修复合成一次撤销
 
 ### 设置项
 
@@ -141,6 +144,18 @@ npm run ext:package
 | --- | --- | --- |
 | `easy-codelint.enable` | `true` | 启用校验与自动修复 |
 | `easy-codelint.fixOnSave` | `true` | 保存文件时自动修复并格式化 |
+| `easy-codelint.trailingSpaces.enable` | `true` | 启用行尾空格的高亮与清理 |
+| `easy-codelint.trailingSpaces.pattern` | `[ \t]+` | 匹配行尾空格的正则 |
+| `easy-codelint.trailingSpaces.includeEmptyLines` | `true` | 清理只由空白组成的空行 |
+| `easy-codelint.trailingSpaces.highlightCurrentLine` | `true` | 高亮光标所在行的行尾空格 |
+| `easy-codelint.trailingSpaces.liveMatching` | `true` | 打开或修改文件时实时匹配并高亮 |
+| `easy-codelint.trailingSpaces.trimOnSave` | `true` | 保存文件时自动清理行尾空格 |
+| `easy-codelint.trailingSpaces.deleteModifiedLinesOnly` | `false` | 只清理自上次保存以来改动过的行 |
+| `easy-codelint.trailingSpaces.ignoreLanguages` | `["markdown", "mdx"]` | 跳过的语言标识 |
+| `easy-codelint.trailingSpaces.ignoreSchemes` | `["output"]` | 跳过的文档协议 |
+| `easy-codelint.trailingSpaces.backgroundColor` | `rgba(255,0,0,0.3)` | 行尾空格高亮的背景色 |
+| `easy-codelint.trailingSpaces.borderColor` | `rgba(255,100,100,0.15)` | 行尾空格高亮的边框色 |
+| `easy-codelint.trailingSpaces.showStatusBarMessage` | `true` | 清理后在状态栏提示 |
 
 ### 与配置文件的关系
 
@@ -150,6 +165,7 @@ npm run ext:package
 ### 注意事项
 
 - 插件作用于 `file` 与 `vscode-userdata` 协议的文件（含 VS Code 的 `settings.json` 等配置文档），未保存的虚拟文档与无扩展名且 Prettier 无法识别的文件会被跳过
+- 行尾空格的高亮与清理对所有文本文件生效，不受校验器的文件类型限制；默认跳过 `markdown` 与 `mdx`，避免破坏行尾两个空格的硬换行，需要清理时把对应语言标识从 `ignoreLanguages` 里移除即可
 - 编辑器打开的文件不论是否在当前工作区内都会参与校验与修复；工作区外的文件以自身所在目录作为校验根目录
 - 各类 lockfile 依旧被 jsonlint、yamllint 与 prettier 默认排除，避免与包管理器的写入互相打架；`package.json` 会参与校验与格式化，但字段保持原有顺序
 - 若同时开启了编辑器内置的「保存时格式化」，内置格式化会在本插件修复之后执行，最终格式以内置格式化结果为准

@@ -133,6 +133,7 @@
 		"dist"
 	],
 	"activationEvents": [
+		"onStartupFinished",
 		"onLanguage:css",
 		"onLanguage:html",
 		"onLanguage:javascript",
@@ -162,6 +163,21 @@
 				"command": "easy-codelint.fixDocument",
 				"title": "修复当前文件",
 				"category": "Easy Codelint"
+			},
+			{
+				"command": "easy-codelint.trimTrailingSpaces",
+				"title": "删除行尾空格",
+				"category": "Easy Codelint"
+			},
+			{
+				"command": "easy-codelint.trimTrailingSpacesInModifiedLines",
+				"title": "仅删除修改行的行尾空格",
+				"category": "Easy Codelint"
+			},
+			{
+				"command": "easy-codelint.highlightTrailingSpaces",
+				"title": "高亮行尾空格",
+				"category": "Easy Codelint"
 			}
 		],
 		"configuration": {
@@ -176,6 +192,77 @@
 					"type": "boolean",
 					"default": true,
 					"description": "保存文件时自动修复并格式化"
+				},
+				"easy-codelint.trailingSpaces.enable": {
+					"type": "boolean",
+					"default": true,
+					"description": "启用行尾空格的高亮与清理"
+				},
+				"easy-codelint.trailingSpaces.pattern": {
+					"type": "string",
+					"default": "[ \\t]+",
+					"description": "匹配行尾空格的正则，默认只匹配空格与制表符"
+				},
+				"easy-codelint.trailingSpaces.includeEmptyLines": {
+					"type": "boolean",
+					"default": true,
+					"description": "清理只由空白组成的空行"
+				},
+				"easy-codelint.trailingSpaces.highlightCurrentLine": {
+					"type": "boolean",
+					"default": true,
+					"description": "高亮光标所在行的行尾空格"
+				},
+				"easy-codelint.trailingSpaces.liveMatching": {
+					"type": "boolean",
+					"default": true,
+					"description": "打开或修改文件时实时匹配并高亮行尾空格"
+				},
+				"easy-codelint.trailingSpaces.trimOnSave": {
+					"type": "boolean",
+					"default": true,
+					"description": "保存文件时自动清理行尾空格"
+				},
+				"easy-codelint.trailingSpaces.deleteModifiedLinesOnly": {
+					"type": "boolean",
+					"default": false,
+					"description": "只清理自上次保存以来发生修改的行"
+				},
+				"easy-codelint.trailingSpaces.ignoreLanguages": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [
+						"markdown",
+						"mdx"
+					],
+					"description": "跳过的语言标识，默认跳过 markdown 以保留行尾两个空格的硬换行"
+				},
+				"easy-codelint.trailingSpaces.ignoreSchemes": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [
+						"output"
+					],
+					"description": "跳过的文档协议"
+				},
+				"easy-codelint.trailingSpaces.backgroundColor": {
+					"type": "string",
+					"default": "rgba(255,0,0,0.3)",
+					"description": "行尾空格高亮的背景色"
+				},
+				"easy-codelint.trailingSpaces.borderColor": {
+					"type": "string",
+					"default": "rgba(255,100,100,0.15)",
+					"description": "行尾空格高亮的边框色"
+				},
+				"easy-codelint.trailingSpaces.showStatusBarMessage": {
+					"type": "boolean",
+					"default": true,
+					"description": "清理行尾空格后在状态栏提示"
 				}
 			}
 		}

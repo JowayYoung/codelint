@@ -6,10 +6,12 @@ import type { LinterName } from "../core";
 import { getLinterNamesForFile, isPrettierScope, LINTER_NAMES } from "../core";
 import { toDiagnostic } from "./diagnostic";
 import { LintService } from "./service";
+import { TrailingSpaces } from "./trailing";
 
 const DEBOUNCE_DELAY = 300;
 const MAX_TEXT_LENGTH = 1_000_000;
 const NOTHING_TO_FIX = "easy-codelint：未发现可修复的问题";
+const NOTHING_TO_TRIM = "easy-codelint：未发现行尾空格";
 const DISABLED_TEXT = "easy-codelint：已禁用，请在设置中开启";
 const FIX_ACTION_TITLE = "Easy Codelint：修复所有可自动修复的问题";
 
@@ -45,6 +47,7 @@ function isOwnDiagnostic(diagnostic: vscode.Diagnostic): boolean {
 
 function activate(context: vscode.ExtensionContext): void {
 	const diagnostics = vscode.languages.createDiagnosticCollection("easy-codelint");
+	const trailing = new TrailingSpaces();
 	const services = new Map<string, LintService>();
 	const timers = new Map<string, ReturnType<typeof setTimeout>>();
 	const generations = new Map<string, number>();
@@ -64,6 +67,13 @@ function activate(context: vscode.ExtensionContext): void {
 		const generation = (generations.get(key) ?? 0) + 1;
 		generations.set(key, generation);
 		return { generation, key };
+	}
+	function highlightEditors(document: TextDocument): void {
+		for (const editor of vscode.window.visibleTextEditors) {
+			if (editor.document === document) {
+				trailing.highlight(editor);
+			}
+		}
 	}
 	async function lintDocument(document: TextDocument): Promise<void> {
 		if (!getSetting("enable", true) || !isSupported(document)) {
@@ -85,29 +95,50 @@ function activate(context: vscode.ExtensionContext): void {
 			}
 		}
 	}
+	async function computeFixedContent(document: TextDocument, text: string): Promise<string | null> {
+		if (text.length > MAX_TEXT_LENGTH) {
+			return null;
+		}
+		try {
+			const result = await getService(document).lintText(document.uri.fsPath, text, true);
+			return result.fixed ? result.content : text;
+		} catch {
+			return null;
+		}
+	}
 	async function buildFix(document: TextDocument): Promise<vscode.TextEdit[]> {
 		if (!getSetting("enable", true)) {
 			return [];
 		}
+		const content = await computeFixedContent(document, document.getText());
+		if (content === null || content === document.getText()) {
+			return [];
+		}
+		return [vscode.TextEdit.replace(fullRange(document), content)];
+	}
+	async function buildSaveEdit(document: TextDocument, fixOnSave: boolean): Promise<vscode.TextEdit[]> {
 		const text = document.getText();
-		if (text.length > MAX_TEXT_LENGTH) {
+		let content = trailing.shouldTrimOnSave(document) ? trailing.trimDocument(document) : text;
+		if (fixOnSave) {
+			content = await computeFixedContent(document, content) ?? content;
+		}
+		if (content === text) {
 			return [];
 		}
-		try {
-			const result = await getService(document).lintText(document.uri.fsPath, text, true);
-			if (!result.fixed) {
-				return [];
-			}
-			return [vscode.TextEdit.replace(fullRange(document), result.content)];
-		} catch {
-			return [];
-		}
+		return [vscode.TextEdit.replace(fullRange(document), content)];
 	}
 	context.subscriptions.push(diagnostics);
+	context.subscriptions.push(trailing);
 	context.subscriptions.push(vscode.workspace.onDidOpenTextDocument(document => {
+		if (trailing.live) {
+			highlightEditors(document);
+		}
 		void lintDocument(document);
 	}));
 	context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(event => {
+		if (trailing.live) {
+			highlightEditors(event.document);
+		}
 		if (!getSetting("enable", true) || !isSupported(event.document)) {
 			return;
 		}
@@ -135,6 +166,8 @@ function activate(context: vscode.ExtensionContext): void {
 		if (!event.affectsConfiguration("easy-codelint")) {
 			return;
 		}
+		trailing.refresh();
+		trailing.highlightVisibleEditors();
 		if (!getSetting("enable", true)) {
 			for (const timer of timers.values()) {
 				clearTimeout(timer);
@@ -148,11 +181,33 @@ function activate(context: vscode.ExtensionContext): void {
 			void lintDocument(document);
 		}
 	}));
+	context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(editor => {
+		if (editor && trailing.live) {
+			trailing.highlight(editor);
+		}
+	}));
+	context.subscriptions.push(vscode.window.onDidChangeVisibleTextEditors(editors => {
+		for (const editor of editors) {
+			if (trailing.live) {
+				trailing.highlight(editor);
+			}
+		}
+	}));
+	context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(event => {
+		if (trailing.live && trailing.skipCurrentLine) {
+			trailing.highlight(event.textEditor);
+		}
+	}));
 	context.subscriptions.push(vscode.workspace.onWillSaveTextDocument(event => {
-		if (!getSetting("enable", true) || !getSetting("fixOnSave", true) || !isSupported(event.document)) {
+		if (!getSetting("enable", true)) {
 			return;
 		}
-		event.waitUntil(buildFix(event.document));
+		const fixOnSave = getSetting("fixOnSave", true) && isSupported(event.document);
+		const trimOnSave = trailing.shouldTrimOnSave(event.document);
+		if (!fixOnSave && !trimOnSave) {
+			return;
+		}
+		event.waitUntil(buildSaveEdit(event.document, fixOnSave));
 	}));
 	context.subscriptions.push(vscode.commands.registerCommand("easy-codelint.fixDocument", async() => {
 		const editor = vscode.window.activeTextEditor;
@@ -173,6 +228,30 @@ function activate(context: vscode.ExtensionContext): void {
 				builder.replace(edit.range, edit.newText);
 			}
 		});
+	}));
+	async function trimTrailingSpaces(modifiedOnly: boolean): Promise<void> {
+		const editor = vscode.window.activeTextEditor;
+		if (!editor) {
+			return;
+		}
+		const count = await trailing.trim(editor, modifiedOnly);
+		if (!trailing.showStatusBarMessage) {
+			return;
+		}
+		const text = count > 0 ? `easy-codelint：已删除 ${count} 处行尾空格` : NOTHING_TO_TRIM;
+		vscode.window.setStatusBarMessage(text, 3000);
+	}
+	context.subscriptions.push(vscode.commands.registerCommand("easy-codelint.trimTrailingSpaces", async() => {
+		await trimTrailingSpaces(false);
+	}));
+	context.subscriptions.push(vscode.commands.registerCommand("easy-codelint.trimTrailingSpacesInModifiedLines", async() => {
+		await trimTrailingSpaces(true);
+	}));
+	context.subscriptions.push(vscode.commands.registerCommand("easy-codelint.highlightTrailingSpaces", () => {
+		const editor = vscode.window.activeTextEditor;
+		if (editor) {
+			trailing.highlight(editor);
+		}
 	}));
 	context.subscriptions.push(vscode.languages.registerCodeActionsProvider([{ scheme: "file" }, { scheme: "vscode-userdata" }], {
 		async provideCodeActions(document, _range, context) {
@@ -201,6 +280,7 @@ function activate(context: vscode.ExtensionContext): void {
 	for (const document of vscode.workspace.textDocuments) {
 		void lintDocument(document);
 	}
+	trailing.highlightVisibleEditors();
 }
 
 export { activate };
