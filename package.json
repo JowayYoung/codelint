@@ -3,6 +3,7 @@
 	"version": "1.0.0",
 	"description": "Codelint Monorepo",
 	"private": true,
+	"packageManager": "pnpm@12.26.0",
 	"license": "MIT",
 	"author": {
 		"name": "JowayYoung",
@@ -16,9 +17,9 @@
 		"dev:website": "pnpm --filter @codelint/website run dev",
 		"genlogo": "pnpm --filter @codelint/vscode run genlogo",
 		"lint": "pnpm run build && node packages/cli/dist/index.js -p . && tsc --noEmit",
-		"pack:vsix": "pnpm --filter @codelint/vscode run packext",
+		"packext": "pnpm --filter @codelint/vscode run packext",
+		"packext:release": "pnpm --filter @codelint/vscode run packext:release",
 		"prepare": "node build/prepare.ts",
-		"publish:vsix": "pnpm --filter @codelint/vscode run packext:release",
 		"purge": "pnpm run purge:dist && pnpm run purge:cache",
 		"purge:cache": "pnpm -r exec -- rimraf node_modules && rimraf node_modules pnpm-lock.yaml",
 		"purge:dist": "pnpm -r exec -- rimraf dist",
@@ -37,7 +38,7 @@
 		"commitizen": "6.1.0",
 		"cz-customizable": "7.5.4",
 		"husky": "9.1.7",
-		"rimraf": "6.1.4",
+		"rimraf": "6.1.5",
 		"tsup": "9.0.0",
 		"typescript": "6.0.3",
 		"vitest": "5.1.2"
