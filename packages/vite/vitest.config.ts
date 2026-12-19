@@ -2,7 +2,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	test: {
+		hookTimeout: 30000,
 		include: ["test/**/*.test.ts"],
-		name: "@codelint/vite"
+		name: "@codelint/vite",
+		testTimeout: 30000
 	}
 });

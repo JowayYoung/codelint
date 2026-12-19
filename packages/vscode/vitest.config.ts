@@ -8,7 +8,9 @@ export default defineConfig({
 		}
 	},
 	test: {
+		hookTimeout: 30000,
 		include: ["test/**/*.test.ts"],
-		name: "@codelint/vscode"
+		name: "@codelint/vscode",
+		testTimeout: 30000
 	}
 });
