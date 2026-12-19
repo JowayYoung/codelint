@@ -1,31 +1,107 @@
 import type { ReactElement } from "react";
 
+import { SectionHeading } from "../widgets";
+
+const BUILTIN_RULES = [
+	{
+		desc: "import 分组排序：node: 内置 → 第三方 → 自有模块，type 导入在前，命名成员按字母升序。",
+		name: "codelint/sort-imports"
+	},
+	{
+		desc: "相邻 export 块整体排序：export type 在 export 之前，块内按 PascalCase → camelCase → UPPER_SNAKE。",
+		name: "codelint/sort-exports"
+	},
+	{
+		desc: "多导出统一收口到文件末尾，类型导出与普通导出分成两条语句；单导出保留在声明上。",
+		name: "codelint/aggregate-exports"
+	},
+	{
+		desc: "移除函数、箭头函数与方法体内的空行，模板字符串内部的空行不受影响。",
+		name: "codelint/no-blank-lines-in-function"
+	},
+	{
+		desc: "移除行注释与块注释，只保留 /// 三斜线指令。需要解释的话留在回复里，不写进代码。",
+		name: "codelint/no-comments"
+	}
+];
+
+const LINTERS = [
+	{
+		desc: "eslint-config-love + @stylistic + typescript-eslint + React / Vue / HTML 规则集，tab 缩进、双引号、分号、对象键升序与内置排序规则",
+		files: "js · ts · jsx · tsx · cjs · mjs · cts · mts · vue · html",
+		name: "Eslint"
+	},
+	{
+		desc: "stylelint-config-standard + standard-scss + 属性排序，rpx 等单位放行",
+		files: "css · less · scss · vue · html（内嵌样式）",
+		name: "Stylelint"
+	},
+	{
+		desc: "社区默认规则集，关闭不适合代码仓库的若干规则，格式化时去掉文件末尾空行",
+		files: "md · markdown",
+		name: "Markdownlint"
+	},
+	{
+		desc: "键名升序、tab 缩进、对象与数组展开；含注释只格式化不重排，package.json 保持原顺序",
+		files: "json · jsonc",
+		name: "Jsonlint"
+	},
+	{
+		desc: "键名升序、两空格缩进、引号规范化；保留锚点、别名、合并键与注释",
+		files: "yaml · yml",
+		name: "Yamllint"
+	},
+	{
+		desc: "自研：按标签层级 tab 缩进、清理空行、保留 pre / textarea 内部空白、校验未闭合与非法结束标签",
+		files: "html",
+		name: "Htmllint"
+	},
+	{
+		desc: "格式化其余未被接管的文件并去掉末尾空行；跳过 lockfile，识别不了的只清理末尾空行",
+		files: "json5 · graphql · handlebars · mdx 等",
+		name: "Prettier"
+	}
+];
+
 function Rules(): ReactElement {
 	return (
-		<section className="border-t border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/30" id="rules">
-			<div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
-				<h2 className="text-balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">内置的五条规则</h2>
-				<p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">除了社区规则集，codelint 还带了自己的五条 Eslint 规则，统一挂在 codelint 插件下，全部可以自动修复。</p>
-				<div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-					<div data-reveal>
-						<p className="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/sort-imports</p>
-						<p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">import 分组排序：内置模块、第三方、自有模块各归其位，type 导入排在普通导入前面。</p>
+		<section className="border-y border-white/[0.06] bg-white/[0.015] py-24 sm:py-32" id="rules">
+			<div className="shell">
+				<SectionHeading description="社区规则集 + 五条自研 Eslint 规则全部内置，可自动修复；不开放逐条开关，所有项目共享同一套标准。" index="06 / Built-in Rules" title={<>规则不是建议，<span className="whitespace-nowrap text-[#46ec9d]">是底线。</span></>} />
+				<div className="mt-12 grid gap-3">
+					{BUILTIN_RULES.map((rule, index) => (
+						<div key={rule.name} className="flex flex-col gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-5 py-4 transition-colors hover:border-[#46ec9d]/30 hover:bg-[#46ec9d]/[0.04] sm:flex-row sm:items-center sm:gap-6" data-reveal>
+							<span className="font-mono text-[11px] text-[#4b5c54]">0{index + 1}</span>
+							<h3 className="shrink-0 font-mono text-sm text-[#46ec9d] sm:w-[19rem]">{rule.name}</h3>
+							<p className="min-w-0 flex-1 text-sm leading-relaxed text-[#92a59b]">{rule.desc}</p>
+							<span className="shrink-0 self-start rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#62746b] sm:self-center">auto-fix</span>
+						</div>
+					))}
+				</div>
+				<div className="mt-14 overflow-hidden rounded-2xl border border-white/[0.08]" data-reveal>
+					<div className="flex flex-col gap-2 border-b border-white/[0.07] bg-white/[0.02] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+						<h3 className="text-base font-semibold text-[#eef6f1]">七个校验器，各管一段</h3>
+						<p className="font-mono text-[11px] text-[#62746b]">同一套输出 · 同一个退出码</p>
 					</div>
-					<div data-reveal>
-						<p className="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/sort-exports</p>
-						<p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">相邻的 export 块整体排序，类型导出排在普通导出之前。</p>
-					</div>
-					<div data-reveal>
-						<p className="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/aggregate-exports</p>
-						<p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">多个导出统一收到文件末尾，类型导出与普通导出分成两条语句。</p>
-					</div>
-					<div data-reveal>
-						<p className="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/no-blank-lines-in-function</p>
-						<p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">移除函数、箭头函数和方法体里的空行，模板字符串内的空行不动。</p>
-					</div>
-					<div data-reveal>
-						<p className="font-mono text-sm text-emerald-700 dark:text-emerald-400">codelint/no-comments</p>
-						<p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">移除行注释与块注释，保留 /// 三斜线指令。</p>
+					<div className="overflow-x-auto">
+						<table className="w-full min-w-[720px] border-collapse text-left text-sm">
+							<thead>
+								<tr className="border-b border-white/[0.07] font-mono text-[10px] uppercase tracking-[0.16em] text-[#62746b]">
+									<th className="px-5 py-3 font-normal">校验器</th>
+									<th className="px-5 py-3 font-normal">负责文件</th>
+									<th className="px-5 py-3 font-normal">管什么</th>
+								</tr>
+							</thead>
+							<tbody>
+								{LINTERS.map(linter => (
+									<tr key={linter.name} className="border-b border-white/[0.05] last:border-0 hover:bg-white/[0.02]">
+										<td className="whitespace-nowrap px-5 py-4 align-top font-mono text-[13px] text-[#eef6f1]">{linter.name}</td>
+										<td className="whitespace-nowrap px-5 py-4 align-top font-mono text-[11px] leading-relaxed text-[#46ec9d]/80">{linter.files}</td>
+										<td className="px-5 py-4 align-top text-[13px] leading-relaxed text-[#92a59b]">{linter.desc}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
 					</div>
 				</div>
 			</div>

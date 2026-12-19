@@ -1,23 +1,25 @@
 import type { ReactElement } from "react";
 import { Fragment } from "react";
 
-import { Autofix, Cta, Editor, Faq, Features, Footer, Header, Hero, Languages, Rules, Usage } from "../components";
+import { Coverage, Cta, Faq, Features, Footer, Header, Hero, Loop, Rules, Showcase, Ticker, Usage, Why } from "../components";
 
 function Home(): ReactElement {
 	return (
 		<Fragment>
-			<a className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-zinc-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white" href="#main">
+			<a className="skip-link" href="#main">
 				跳到主要内容
 			</a>
 			<Header />
 			<main id="main">
 				<Hero />
+				<Ticker />
+				<Why />
+				<Loop />
 				<Features />
-				<Autofix />
+				<Showcase />
 				<Usage />
 				<Rules />
-				<Languages />
-				<Editor />
+				<Coverage />
 				<Faq />
 				<Cta />
 			</main>

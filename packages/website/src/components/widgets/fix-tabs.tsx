@@ -1,0 +1,152 @@
+"use client";
+
+import type { ReactElement } from "react";
+import { useState } from "react";
+
+interface FixSample {
+	after: string
+	before: string
+	id: string
+	label: string
+	note: string
+}
+
+const KEYWORD = "text-[#b3a6ff]";
+const STRING = "text-[#ffd08a]";
+const MUTED = "text-[#62746b]";
+
+const TS_BEFORE = `<span class="${KEYWORD}">import</span> { helper } <span class="${KEYWORD}">from</span> <span class="${STRING}">'./helper'</span>;
+<span class="${KEYWORD}">import</span> { format } <span class="${KEYWORD}">from</span> <span class="${STRING}">"./format"</span>;
+<span class="${KEYWORD}">import</span> { readFileSync } <span class="${KEYWORD}">from</span> <span class="${STRING}">'node:fs'</span>;
+
+<span class="${KEYWORD}">export function</span> load(path: <span class="${KEYWORD}">string</span>) {
+    <span class="${MUTED}">// 旧写法</span>
+    <span class="${KEYWORD}">const</span> raw: <span class="${KEYWORD}">any</span> = readFileSync(path, <span class="${STRING}">'utf8'</span>);
+
+    <span class="${KEYWORD}">const</span> data = JSON.parse(raw);
+    <span class="${KEYWORD}">return</span> format(data, helper);
+}`;
+
+const TS_AFTER = `<span class="${KEYWORD}">import</span> { readFileSync } <span class="${KEYWORD}">from</span> <span class="${STRING}">"node:fs"</span>;
+
+<span class="${KEYWORD}">import</span> { format } <span class="${KEYWORD}">from</span> <span class="${STRING}">"./format"</span>;
+<span class="${KEYWORD}">import</span> { helper } <span class="${KEYWORD}">from</span> <span class="${STRING}">"./helper"</span>;
+
+<span class="${KEYWORD}">export function</span> load(path: <span class="${KEYWORD}">string</span>): <span class="${KEYWORD}">unknown</span> {
+	<span class="${KEYWORD}">const</span> raw = readFileSync(path, <span class="${STRING}">"utf8"</span>);
+	<span class="${KEYWORD}">const</span> data: <span class="${KEYWORD}">unknown</span> = JSON.parse(raw);
+	<span class="${KEYWORD}">return</span> format(data, helper);
+}`;
+
+const JSON_BEFORE = `{
+    <span class="${STRING}">"theme"</span>: <span class="${STRING}">"dark"</span>,
+    <span class="${STRING}">"autoFix"</span>: <span class="${KEYWORD}">true</span>,
+    <span class="${STRING}">"language"</span>: <span class="${STRING}">"zh-CN"</span>
+}`;
+
+const JSON_AFTER = `{
+	<span class="${STRING}">"autoFix"</span>: <span class="${KEYWORD}">true</span>,
+	<span class="${STRING}">"language"</span>: <span class="${STRING}">"zh-CN"</span>,
+	<span class="${STRING}">"theme"</span>: <span class="${STRING}">"dark"</span>
+}`;
+
+const YAML_BEFORE = `name: agent
+owner:
+    team: platform
+    lead: joway
+enabled: true`;
+
+const YAML_AFTER = `enabled: true
+name: agent
+owner:
+  lead: joway
+  team: platform`;
+
+const HTML_BEFORE = `&lt;div class="card"&gt;&lt;h2&gt;codelint&lt;/h2&gt;
+        &lt;p&gt;格式化前&lt;/p&gt;
+      &lt;ul&gt;&lt;li&gt;缩进乱&lt;/li&gt;
+          &lt;li&gt;空行多&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;`;
+
+const HTML_AFTER = `&lt;div class="card"&gt;
+	&lt;h2&gt;codelint&lt;/h2&gt;
+	&lt;p&gt;格式化前&lt;/p&gt;
+	&lt;ul&gt;
+		&lt;li&gt;缩进乱&lt;/li&gt;
+		&lt;li&gt;空行多&lt;/li&gt;
+	&lt;/ul&gt;
+&lt;/div&gt;`;
+
+const FIX_SAMPLES: FixSample[] = [
+	{
+		after: TS_AFTER,
+		before: TS_BEFORE,
+		id: "ts",
+		label: "TypeScript",
+		note: "import 分组排序、类型导入前置、export 收口到文件末尾、tab 缩进、双引号、去掉注释与函数体空行。"
+	},
+	{
+		after: JSON_AFTER,
+		before: JSON_BEFORE,
+		id: "json",
+		label: "JSON",
+		note: "键名按字母升序、tab 缩进、对象与数组展开、去掉文件末尾空行。package.json 保持原有字段顺序，含注释的 JSON 只格式化不重排。"
+	},
+	{
+		after: YAML_AFTER,
+		before: YAML_BEFORE,
+		id: "yaml",
+		label: "YAML",
+		note: "字段按字母升序、两个空格缩进、引号风格规范化；序列顺序、注释、锚点与别名完整保留。"
+	},
+	{
+		after: HTML_AFTER,
+		before: HTML_BEFORE,
+		id: "html",
+		label: "HTML",
+		note: "按标签层级用 tab 缩进、清理块级标签间的空行、内联元素保持同一行；保留 pre 与 textarea 内部空白。"
+	}
+];
+
+function FixTabs(): ReactElement {
+	const [active, setActive] = useState("ts");
+	const sample = FIX_SAMPLES.find(item => item.id === active) ?? FIX_SAMPLES[0];
+	return (
+		<div data-reveal>
+			<div aria-label="选择文件类型" className="flex flex-wrap gap-2" role="tablist">
+				{FIX_SAMPLES.map(item => (
+					<button key={item.id} aria-selected={active === item.id} className={`cursor-pointer rounded-full border px-4 py-2 font-mono text-xs transition-colors ${active === item.id ? "border-[#46ec9d]/50 bg-[#46ec9d]/10 text-[#a8ffd5]" : "border-white/10 text-[#92a59b] hover:border-white/20 hover:text-white"}`} role="tab" type="button" onClick={() => setActive(item.id)}>
+						{item.label}
+					</button>
+				))}
+			</div>
+			<div className="mt-5 grid gap-4 lg:grid-cols-2">
+				<div className="overflow-hidden rounded-xl border border-[#ff8080]/15 bg-[#120b0c]/70">
+					<div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5 font-mono text-[11px]">
+						<span className="size-1.5 rounded-full bg-[#ff8080]" />
+						<span className="text-[#ff9d9d]">修复前</span>
+						<span className="ml-auto text-[#62746b]">raw</span>
+					</div>
+					<pre className="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.8] text-[#d7e5dd] sm:text-[13px]">
+						<code dangerouslySetInnerHTML={{ __html: sample.before }} />
+					</pre>
+				</div>
+				<div className="overflow-hidden rounded-xl border border-[#46ec9d]/20 bg-[#07120e]/80">
+					<div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5 font-mono text-[11px]">
+						<span className="size-1.5 rounded-full bg-[#46ec9d]" />
+						<span className="text-[#46ec9d]">修复后</span>
+						<span className="ml-auto text-[#62746b]">written back</span>
+					</div>
+					<pre className="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.8] text-[#d7e5dd] sm:text-[13px]">
+						<code dangerouslySetInnerHTML={{ __html: sample.after }} />
+					</pre>
+				</div>
+			</div>
+			<div className="mt-4 flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3.5">
+				<span className="mt-0.5 shrink-0 rounded border border-[#46ec9d]/25 px-1.5 py-0.5 font-mono text-[10px] text-[#46ec9d]">AUTO FIX</span>
+				<p className="text-sm leading-relaxed text-[#92a59b]">{sample.note}</p>
+			</div>
+		</div>
+	);
+}
+
+export { FixTabs };

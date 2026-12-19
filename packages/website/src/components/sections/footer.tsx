@@ -2,23 +2,76 @@ import type { ReactElement } from "react";
 
 import { GITHUB_URL, MAIL_ADDRESS, NPM_URL } from "../../lib";
 
+const PRODUCT_LINKS = [
+	{ href: "#why", label: "为什么是现在" },
+	{ href: "#loop", label: "AI 自检闭环" },
+	{ href: "#features", label: "核心能力" },
+	{ href: "#autofix", label: "自动修复" },
+	{ href: "#usage", label: "三步接入" },
+	{ href: "#rules", label: "内置规则" },
+	{ href: "#roadmap", label: "语言路线" }
+];
+
 function Footer(): ReactElement {
 	return (
-		<footer className="border-t border-zinc-200 dark:border-zinc-800">
-			<div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
-				<div className="flex items-center gap-2.5">
-					<picture>
-						<source media="(prefers-color-scheme: dark)" srcSet="/logo-dark.svg" />
-						<img alt="" className="h-6 w-6" height={24} src="/logo.svg" width={24} />
-					</picture>
-					<span className="font-mono text-sm font-semibold tracking-tight">codelint</span>
+		<footer className="border-t border-white/[0.07]">
+			<div className="shell py-12">
+				<div className="grid gap-10 lg:grid-cols-12">
+					<div className="lg:col-span-5">
+						<div className="flex items-center gap-2.5">
+							<img alt="codelint" className="size-7 rounded-lg ring-1 ring-white/10" height={28} src="/logo.svg" width={28} />
+							<span className="font-mono text-sm font-semibold tracking-tight text-[#eef6f1]">codelint</span>
+						</div>
+						<p className="mt-4 max-w-sm text-sm leading-[1.85] text-[#92a59b]">为 AI 编码时代准备的代码规范层。一个包收齐七个校验器，让每一行代码过同一道标尺。</p>
+					</div>
+					<div className="grid grid-cols-2 gap-8 lg:col-span-4">
+						<div>
+							<p className="mono-label">产品</p>
+							<ul className="mt-4 grid gap-2.5 text-sm text-[#92a59b]">
+								{PRODUCT_LINKS.map(link => (
+									<li key={link.href}>
+										<a className="transition-colors hover:text-[#46ec9d]" href={link.href}>{link.label}</a>
+									</li>
+								))}
+							</ul>
+						</div>
+						<div>
+							<p className="mono-label">资源</p>
+							<ul className="mt-4 grid gap-2.5 text-sm text-[#92a59b]">
+								<li>
+									<a className="transition-colors hover:text-[#46ec9d]" href={GITHUB_URL} rel="noreferrer" target="_blank">GitHub 仓库 ↗</a>
+								</li>
+								<li>
+									<a className="transition-colors hover:text-[#46ec9d]" href={NPM_URL} rel="noreferrer" target="_blank">npm 包 ↗</a>
+								</li>
+								<li>
+									<a className="transition-colors hover:text-[#46ec9d]" href="#loop">AI Skill</a>
+								</li>
+								<li>
+									<a className="transition-colors hover:text-[#46ec9d]" href={`mailto:${MAIL_ADDRESS}`}>{MAIL_ADDRESS}</a>
+								</li>
+							</ul>
+						</div>
+					</div>
+					<div className="lg:col-span-3">
+						<p className="mono-label">状态</p>
+						<div className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+							<div className="flex items-center gap-2 text-sm text-[#eef6f1]">
+								<span className="pulse-dot size-1.5 rounded-full bg-[#46ec9d]" />
+								v1.0 · 已发布
+							</div>
+							<p className="mt-2 font-mono text-[11px] leading-relaxed text-[#62746b]">
+								CLI · API · Vite · webpack
+								<br />
+								VS Code · AI Skill
+							</p>
+						</div>
+					</div>
 				</div>
-				<div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-					<a className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100" href={GITHUB_URL}>GitHub 仓库</a>
-					<a className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100" href={NPM_URL}>npm</a>
-					<a className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100" href={`mailto:${MAIL_ADDRESS}`}>{MAIL_ADDRESS}</a>
+				<div className="mt-12 flex flex-col gap-3 border-t border-white/[0.07] pt-6 text-xs text-[#62746b] sm:flex-row sm:items-center sm:justify-between">
+					<p>© 2026 codelint · MIT License · 作者 JowayYoung</p>
+					<p className="font-mono">type · format · fix — in the loop.</p>
 				</div>
-				<p className="text-sm text-zinc-500 dark:text-zinc-500">MIT License, 作者 JowayYoung</p>
 			</div>
 		</footer>
 	);

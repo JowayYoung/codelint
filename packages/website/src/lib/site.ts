@@ -1,7 +1,19 @@
+const API_INSTALL_COMMAND = "npm i -D @codelint/api";
 const GITHUB_URL = "https://github.com/JowayYoung/codelint";
 const INSTALL_COMMAND = "npm i -D @codelint/cli";
 const MAIL_ADDRESS = "young.joway@outlook.com";
-const NPM_URL = "https://www.npmjs.com/package/codelint";
+const NPM_URL = "https://www.npmjs.com/package/@codelint/cli";
 const SITE_URL = "https://yangzw.vip";
+const SKILL_INSTALL_COMMAND = "npm i -D @codelint/skill";
 
-export { GITHUB_URL, INSTALL_COMMAND, MAIL_ADDRESS, NPM_URL, SITE_URL };
+const NAV_LINKS = [
+	{ href: "#why", label: "为什么" },
+	{ href: "#loop", label: "AI 闭环" },
+	{ href: "#features", label: "能力" },
+	{ href: "#autofix", label: "自动修复" },
+	{ href: "#usage", label: "接入" },
+	{ href: "#rules", label: "规则" },
+	{ href: "#faq", label: "FAQ" }
+];
+
+export { API_INSTALL_COMMAND, GITHUB_URL, INSTALL_COMMAND, MAIL_ADDRESS, NAV_LINKS, NPM_URL, SITE_URL, SKILL_INSTALL_COMMAND };

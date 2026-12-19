@@ -4,12 +4,13 @@ import type { ReactElement } from "react";
 import { useEffect, useState } from "react";
 
 interface CopyButtonProps {
+	className?: string
 	command: string
 }
 
-const BUTTON_CLASS = "group flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-left font-mono text-sm text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-100 active:translate-y-px dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800";
+const BUTTON_CLASS = "group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left font-mono text-[13px] text-[#eaf3ee] transition-all hover:border-[#46ec9d]/40 hover:bg-[#46ec9d]/[0.06] active:translate-y-px sm:w-auto";
 
-function CopyButton({ command }: CopyButtonProps): ReactElement {
+function CopyButton({ className, command }: CopyButtonProps): ReactElement {
 	const [label, setLabel] = useState("复制");
 	useEffect(() => {
 		if (label === "复制") {
@@ -31,10 +32,10 @@ function CopyButton({ command }: CopyButtonProps): ReactElement {
 		}
 	}
 	return (
-		<button className={BUTTON_CLASS} type="button" onClick={handleCopy}>
-			<span className="select-none text-zinc-400">$</span>
-			<span className="select-none">{command}</span>
-			<span className="ml-auto select-none text-xs text-zinc-400 transition-opacity">{label}</span>
+		<button aria-label={`复制命令 ${command}`} className={className ? `${BUTTON_CLASS} ${className}` : BUTTON_CLASS} type="button" onClick={handleCopy}>
+			<span className="select-none text-[#46ec9d]/70">$</span>
+			<span className="min-w-0 select-none truncate">{command}</span>
+			<span className="ml-auto flex shrink-0 items-center rounded-md border border-white/10 px-2 py-1 font-mono text-[10px] tracking-wider text-[#92a59b] transition-colors group-hover:border-[#46ec9d]/30 group-hover:text-[#46ec9d]">{label}</span>
 		</button>
 	);
 }

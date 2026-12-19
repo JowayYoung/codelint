@@ -2,24 +2,27 @@
 	"compilerOptions": {
 		"incremental": true,
 		"isolatedModules": true,
-		"noEmit": true,
 		"plugins": [
 			{
 				"name": "next"
 			}
 		],
 		"types": [
+			"node",
 			"react",
-			"react-dom",
-			"node"
+			"react-dom"
 		]
 	},
 	"exclude": [
+		"coverage",
+		"dist",
 		"node_modules"
 	],
 	"extends": "../../tsconfig.json",
 	"include": [
-		"src",
-		"next-env.d.ts"
+		"next-env.d.ts",
+		"next.config.ts",
+		"postcss.config.ts",
+		"src"
 	]
 }

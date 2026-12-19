@@ -1,56 +1,165 @@
 import type { ReactElement } from "react";
 
-import { CodePanel } from "../widgets";
+import { SectionHeading } from "../widgets";
 
-const INSTALL_SAMPLE = `<span class="text-zinc-400">$</span> npm i -D @codelint/cli
+const TOOLS = ["eslint", "stylelint", "markdownlint", "jsonlint", "yamllint", "htmllint", "prettier"];
 
-<span class="text-zinc-500 dark:text-zinc-400">// 装完就都在你的 node_modules 里</span>
-<span class="text-emerald-700 dark:text-emerald-400">eslint</span>        <span class="text-emerald-700 dark:text-emerald-400">stylelint</span>     <span class="text-emerald-700 dark:text-emerald-400">markdownlint</span>
-<span class="text-emerald-700 dark:text-emerald-400">jsonlint</span>      <span class="text-emerald-700 dark:text-emerald-400">yamllint</span>      <span class="text-emerald-700 dark:text-emerald-400">prettier</span>`;
+const CONFIG_SAMPLE = `<span class="text-[#62746b]">// codelint.config.ts</span>
+<span class="text-[#b3a6ff]">export default</span> {
+	eslint: { enable: <span class="text-[#46ec9d]">true</span>, ignores: [] },
+	prettier: { enable: <span class="text-[#46ec9d]">true</span>, ignores: [] },
+	stylelint: { enable: <span class="text-[#ff8080]">false</span> }
+} <span class="text-[#b3a6ff]">satisfies</span> CodelintConfig;`;
 
-const CONFIG_SAMPLE = `<span class="text-zinc-500 dark:text-zinc-400">// codelint.config.ts</span>
-<span class="text-violet-700 dark:text-violet-400">export default</span> {
-  <span class="text-zinc-700 dark:text-zinc-300">eslint</span>: { <span class="text-zinc-700 dark:text-zinc-300">enable</span>: <span class="text-emerald-700 dark:text-emerald-400">true</span>, <span class="text-zinc-700 dark:text-zinc-300">ignores</span>: [] },
-  <span class="text-zinc-700 dark:text-zinc-300">stylelint</span>: { <span class="text-zinc-700 dark:text-zinc-300">enable</span>: <span class="text-emerald-700 dark:text-emerald-400">true</span>, <span class="text-zinc-700 dark:text-zinc-300">ignores</span>: [] }
-};`;
+const BUILTIN_RULES = [
+	"codelint/aggregate-exports",
+	"codelint/no-blank-lines-in-function",
+	"codelint/no-comments",
+	"codelint/sort-exports",
+	"codelint/sort-imports"
+];
 
-const OUTPUT_SAMPLE = `<span class="text-red-600 dark:text-red-400">✖ Eslint 发现 2 个问题</span>
-<span class="text-emerald-700 dark:text-emerald-400">✔ Stylelint 通过</span>
-<span class="text-emerald-700 dark:text-emerald-400">✔ 已自动修复 5 个文件</span>
-<span class="text-red-600 dark:text-red-400">✖ 发现 2 个问题（2 个错误，0 个警告）</span>`;
+const FIX_CHIPS = ["import 分组", "export 聚合", "tab 缩进", "双引号 / 分号", "去注释", "空行清理", "键名升序", "HTML 缩进"];
 
-const CARD_PANEL_CLASS = "mt-6 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60";
+const CI_SAMPLE = `<span class="text-[#46ec9d]">✔ Eslint          通过</span>
+<span class="text-[#ff8080]">✖ Stylelint       发现 2 个问题</span>
+<span class="text-[#46ec9d]">✔ 已自动修复 5 个文件</span>
+<span class="text-[#ff8080]">✖ 发现 2 个问题（2 个错误，0 个警告）</span>
+<span class="text-[#62746b]">$ echo $?  →  1</span>`;
+
+const API_SAMPLE = `<span class="text-[#b3a6ff]">import</span> { runCodelintText } <span class="text-[#b3a6ff]">from</span> <span class="text-[#ffd08a]">"@codelint/api"</span>;
+
+<span class="text-[#b3a6ff]">const</span> result = <span class="text-[#b3a6ff]">await</span> runCodelintText({
+	filePath: <span class="text-[#ffd08a]">"src/main.ts"</span>,
+	text: source
+});
+result.content;  <span class="text-[#62746b]">→ 修复后的内容</span>
+result.problems; <span class="text-[#62746b]">→ 剩余问题</span>`;
+
+const ADOPTIONS = [
+	{
+		desc: "一份 SKILL.md 告诉 AI 何时运行校验、怎么读输出、怎么修到退出码 0。写完即校验，错误不跨会话。",
+		meta: "@codelint/skill",
+		tag: "AI Skill",
+		title: "把规矩交给 AI"
+	},
+	{
+		desc: "一条 codelint 命令跑全部校验器，也可以单跑某一个，或指定文件与目录。",
+		meta: "@codelint/cli",
+		tag: "CLI",
+		title: "命令行"
+	},
+	{
+		desc: "runCodelint 校验整个项目，runCodelintText 校验一段文本并拿回修复结果。",
+		meta: "@codelint/api",
+		tag: "Node API",
+		title: "程序化调用"
+	},
+	{
+		desc: "构建前跑一遍全量校验，发现 error 直接中断构建；dev 阶段改文件实时校验。",
+		meta: "@codelint/vite",
+		tag: "Vite",
+		title: "Vite 插件"
+	},
+	{
+		desc: "产物生成前校验，error 写入 compilation.errors 并让构建失败，warning 写入 warnings。",
+		meta: "@codelint/webpack",
+		tag: "webpack",
+		title: "webpack 插件"
+	},
+	{
+		desc: "打开即诊断，保存即修复，支持快速修复与行尾空格清理，一次保存合成一次撤销。",
+		meta: "@codelint/vscode",
+		tag: "VS Code",
+		title: "编辑器扩展"
+	}
+];
 
 function Features(): ReactElement {
 	return (
-		<section className="border-t border-zinc-200 dark:border-zinc-800" id="features">
-			<div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
-				<h2 className="text-balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">不用自己装六个工具</h2>
-				<p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">分开装意味着六个配置文件、六套版本、六个升级节奏，还要在 CI 上适配六种输出。codelint 把它们合成一个依赖和一个配置文件。</p>
-				<div className="mt-12 grid gap-4 lg:grid-cols-12">
-					<div className="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-7" data-reveal>
-						<h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">只装一个包</h3>
-						<p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">六个工具和它们的插件预设全部是 codelint 的依赖，不用单独安装，也不用自己处理版本冲突。</p>
-						<CodePanel className={CARD_PANEL_CLASS} code={INSTALL_SAMPLE} />
-					</div>
-					<div className="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-5" data-reveal>
-						<h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">一个配置文件</h3>
-						<p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">每个工具只有 enable 与 ignores 两个参数。段落不存在就不运行，写 enable: false 才关闭。</p>
-						<CodePanel className={CARD_PANEL_CLASS} code={CONFIG_SAMPLE} />
-					</div>
-					<div className="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-5" data-reveal>
-						<h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">规则写死在包里</h3>
-						<p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">Eslint、Stylelint、Prettier 的规则和格式化配置都内置在包里，你改不了，它也不会去读你机器上的 .eslintrc 和 .prettierrc。团队之间不会因为配置漂移对不齐。</p>
-						<div className="mt-5 space-y-1 font-mono text-xs text-emerald-700 dark:text-emerald-400">
-							<p>codelint/sort-imports</p>
-							<p>codelint/sort-exports</p>
-							<p>codelint/aggregate-exports</p>
+		<section className="relative py-24 sm:py-32" id="features">
+			<div className="shell">
+				<SectionHeading description="分开装意味着七个配置文件、七套版本、七个升级节奏，还要在 CI 上适配七种输出。codelint 把它们合成一个依赖、一个配置文件、一条命令。" index="03 / Capabilities" title={<>七个工具，一个依赖，<span className="whitespace-nowrap text-[#46ec9d]">一套规矩</span></>} />
+				<div className="mt-14 grid gap-4 lg:grid-cols-12">
+					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-7" data-reveal>
+						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">只装一个包，七个工具全到位</h3>
+						<p className="mt-2 max-w-lg text-sm leading-[1.8] text-[#92a59b]">Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint、Prettier 以及它们的插件预设全部内置，不用单独安装，也不用处理版本冲突。</p>
+						<div className="mt-6 rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-xs">
+							<p className="text-[#92a59b]">
+								<span className="text-[#46ec9d]">$</span>
+								{" npm i -D @codelint/cli"}
+							</p>
+							<div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
+								{TOOLS.map(tool => (
+									<span key={tool} className="flex items-center gap-2 text-[#cfe0d6]">
+										<span className="size-1 rounded-full bg-[#46ec9d]" />
+										{tool}
+									</span>
+								))}
+							</div>
 						</div>
+					</article>
+					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" data-reveal>
+						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">一个配置文件，只有开关和忽略</h3>
+						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">每个工具只有 enable 与 ignores 两个参数。段落缺失就不运行，写 enable: false 才关闭。</p>
+						<pre className="mt-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6] sm:text-xs">
+							<code dangerouslySetInnerHTML={{ __html: CONFIG_SAMPLE }} />
+						</pre>
+					</article>
+					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" data-reveal>
+						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">规则写死在包里，改不了也漂不了</h3>
+						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">Eslint、Stylelint、Prettier 的规则与格式化配置全部内置，不读取你机器上的任何 .eslintrc / .prettierrc，团队之间没有配置漂移。</p>
+						<div className="mt-6 grid gap-1.5 font-mono text-[11px]">
+							{BUILTIN_RULES.map(rule => (
+								<span key={rule} className="flex items-center gap-2 text-[#46ec9d]/85">
+									<span aria-hidden="true" className="text-[#62746b]">+</span>
+									{rule}
+								</span>
+							))}
+						</div>
+					</article>
+					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-7" data-reveal>
+						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">顺手修复，直接写回磁盘</h3>
+						<p className="mt-2 max-w-lg text-sm leading-[1.8] text-[#92a59b]">能自动改的问题当场修复并回写，只把需要判断的问题留给人。每一条修复都可以复现，不靠猜。</p>
+						<div className="mt-6 flex flex-wrap gap-2">
+							{FIX_CHIPS.map(chip => <span key={chip} className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px] text-[#cfe0d6]">{chip}</span>)}
+						</div>
+					</article>
+					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-7" data-reveal>
+						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">统一输出，退出码能接 CI</h3>
+						<p className="mt-2 max-w-lg text-sm leading-[1.8] text-[#92a59b]">七个校验器输出风格一致，没有 error 退出码为 0，否则为 1。接进流水线或 pre-commit，不用再为不同工具各写一套解析。</p>
+						<pre className="mt-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6] sm:text-xs">
+							<code dangerouslySetInnerHTML={{ __html: CI_SAMPLE }} />
+						</pre>
+					</article>
+					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" data-reveal>
+						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">文本级 API，编辑器同款能力</h3>
+						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">传入一段文本，返回修复后的内容与剩余问题。VS Code 扩展就构建在这层接口上。</p>
+						<pre className="mt-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6]">
+							<code dangerouslySetInnerHTML={{ __html: API_SAMPLE }} />
+						</pre>
+					</article>
+				</div>
+				<div className="mt-20">
+					<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" data-reveal>
+						<div>
+							<p className="eyebrow">六种形态 / Integrations</p>
+							<h3 className="display mt-4 text-2xl text-[#eef6f1] sm:text-3xl">不管你怎么写，它都在场。</h3>
+						</div>
+						<p className="max-w-md text-sm leading-relaxed text-[#92a59b]">命令行、程序接口、构建插件、编辑器扩展与 AI Skill，共用同一套规则、同一份配置、同一种输出。</p>
 					</div>
-					<div className="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-7" data-reveal>
-						<h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">统一输出，退出码能接 CI</h3>
-						<p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">五个工具的输出风格一致，发现问题退出码为 1，通过为 0。接到流水线或 pre-commit 上不用再适配。</p>
-						<CodePanel className={CARD_PANEL_CLASS} code={OUTPUT_SAMPLE} />
+					<div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						{ADOPTIONS.map((item, index) => (
+							<article key={item.tag} className={`card card-hover flex flex-col p-5 sm:p-6 ${index === 0 ? "card-featured" : ""}`} data-reveal>
+								<div className="flex items-center justify-between gap-3">
+									<span className={`font-mono text-[10px] uppercase tracking-[0.18em] ${index === 0 ? "text-[#46ec9d]" : "text-[#62746b]"}`}>{item.tag}</span>
+									{index === 0 && <span className="rounded-full border border-[#46ec9d]/30 px-2 py-0.5 font-mono text-[10px] text-[#46ec9d]">为 AI 而生</span>}
+								</div>
+								<h4 className="mt-4 text-base font-semibold text-[#eef6f1]">{item.title}</h4>
+								<p className="mt-2 flex-1 text-sm leading-[1.75] text-[#92a59b]">{item.desc}</p>
+								<p className="mt-4 font-mono text-[11px] text-[#62746b]">{item.meta}</p>
+							</article>
+						))}
 					</div>
 				</div>
 			</div>

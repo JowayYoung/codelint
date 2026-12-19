@@ -6,15 +6,20 @@ interface CodePanelProps {
 	title?: ReactNode
 }
 
-const PANEL_CLASS = "overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900";
-const PRE_CLASS = "overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.7] sm:text-[13px]";
+const PANEL_CLASS = "overflow-hidden rounded-xl border border-white/[0.08] bg-[#070d0a]/90";
+const PRE_CLASS = "overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.8] text-[#cfe0d6] sm:px-5 sm:text-[13px]";
 
 function CodePanel({ className = PANEL_CLASS, code, title }: CodePanelProps): ReactElement {
 	return (
 		<div className={className}>
 			{title && (
-				<div className="flex items-center gap-2 border-b border-zinc-200 px-4 py-2.5 font-mono text-xs text-zinc-500 dark:border-zinc-800">
-					{title}
+				<div className="flex items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-4 py-2.5 font-mono text-[11px] text-[#62746b]">
+					<span aria-hidden="true" className="flex gap-1.5">
+						<span className="size-2 rounded-full bg-white/15" />
+						<span className="size-2 rounded-full bg-white/15" />
+						<span className="size-2 rounded-full bg-[#46ec9d]/60" />
+					</span>
+					<span className="ml-1 min-w-0 truncate">{title}</span>
 				</div>
 			)}
 			<pre className={PRE_CLASS}>

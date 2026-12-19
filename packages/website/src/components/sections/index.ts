@@ -1,11 +1,13 @@
-export { Autofix } from "./autofix";
+export { Coverage } from "./coverage";
 export { Cta } from "./cta";
-export { Editor } from "./editor";
 export { Faq } from "./faq";
 export { Features } from "./features";
 export { Footer } from "./footer";
 export { Header } from "./header";
 export { Hero } from "./hero";
-export { Languages } from "./languages";
+export { Loop } from "./loop";
 export { Rules } from "./rules";
+export { Showcase } from "./showcase";
+export { Ticker } from "./ticker";
 export { Usage } from "./usage";
+export { Why } from "./why";

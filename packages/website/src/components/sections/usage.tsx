@@ -1,47 +1,89 @@
 import type { ReactElement } from "react";
 
-import { CodePanel } from "../widgets";
-import { LINT_OUTPUT } from "./samples";
+import { CodePanel, SectionHeading } from "../widgets";
 
-const INSTALL_SAMPLE = "npm i -D @codelint/cli";
-const INIT_SAMPLE = "npm exec codelint init";
+const STEPS = [
+	{
+		command: "npm i -D @codelint/cli",
+		desc: "安装即拥有七个校验器与一份默认配置，不需要再单独装 Eslint、Prettier 或任何插件。",
+		step: "01",
+		title: "安装"
+	},
+	{
+		command: "npx codelint init",
+		desc: "按项目类型生成 codelint.config.ts / .js / .json / .yaml；已有配置不会被覆盖。",
+		step: "02",
+		title: "生成配置"
+	},
+	{
+		command: "npx codelint",
+		desc: "校验全部启用工具并自动修复回写；也可以只跑一个，例如 npx codelint eslint src/main.ts。",
+		step: "03",
+		title: "运行"
+	}
+];
 
-const SCRIPT_SAMPLE = `<span class="text-zinc-500 dark:text-zinc-500">// package.json</span>
-{
-  <span class="text-zinc-700 dark:text-zinc-300">"scripts"</span>: {
-    <span class="text-zinc-700 dark:text-zinc-300">"lint"</span>: <span class="text-emerald-700 dark:text-emerald-400">"codelint"</span>
-  }
-}`;
+const SUBCOMMANDS = ["eslint", "stylelint", "markdownlint", "jsonlint", "yamllint", "htmllint", "prettier"];
+const OPTIONS = ["-p --plain", "-q --quiet", "-c <file>", "-r <dir>"];
 
-const STEP_PANEL_CLASS = "mt-3 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900";
-const OUTPUT_PANEL_CLASS = "mt-3 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60";
+const TERMINAL_SAMPLE = `<span class="text-[#92a59b]">$</span> <span class="text-[#eaf3ee]">npx codelint</span>
+
+<span class="text-[#b3a6ff]">src/agent.ts</span>
+  <span class="text-[#62746b]">6:8</span>   <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Missing return type on function.</span>
+        <span class="text-[#62746b]">@typescript-eslint/explicit-function-return-type</span>
+  <span class="text-[#62746b]">7:13</span>  <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Unexpected any. Specify a different type.</span>
+        <span class="text-[#62746b]">@typescript-eslint/no-explicit-any</span>
+
+<span class="text-[#ff8080]">✖ Eslint 发现 2 个问题</span>
+<span class="text-[#46ec9d]">✔ Stylelint 通过</span>
+<span class="text-[#46ec9d]">✔ Markdownlint 通过</span>
+<span class="text-[#46ec9d]">✔ Jsonlint 通过</span>
+<span class="text-[#46ec9d]">✔ Yamllint 通过</span>
+<span class="text-[#46ec9d]">✔ Htmllint 通过</span>
+<span class="text-[#46ec9d]">✔ Prettier 通过</span>
+<span class="text-[#46ec9d]">✔ 已自动修复 5 个文件</span>
+<span class="text-[#ff8080]">✖ 发现 2 个问题（2 个错误，0 个警告）</span>`;
 
 function Usage(): ReactElement {
 	return (
-		<section className="border-t border-zinc-200 dark:border-zinc-800" id="usage">
-			<div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
-				<h2 className="text-balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">上手只有三步</h2>
-				<p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">装一个依赖，生成一个配置文件，然后把命令接进项目脚本。</p>
-				<div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-12">
-					<div className="min-w-0 lg:col-span-5">
-						<div data-reveal>
-							<h3 className="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">安装依赖</h3>
-							<CodePanel className={STEP_PANEL_CLASS} code={INSTALL_SAMPLE} />
+		<section className="relative py-24 sm:py-32" id="usage">
+			<div className="shell">
+				<SectionHeading description="装一个依赖，生成一个配置文件，然后把命令接进项目脚本。没有复杂的初始化，也没有一堆要背的选项。" index="05 / Quickstart" title={<>三步接入，<span className="whitespace-nowrap text-[#46ec9d]">一条命令收尾</span></>} />
+				<div className="mt-12 grid gap-6 lg:grid-cols-12">
+					<ol className="grid min-w-0 gap-4 lg:col-span-6">
+						{STEPS.map(item => (
+							<li key={item.step} className="card p-5 sm:p-6" data-reveal>
+								<div className="flex items-center gap-3">
+									<span className="font-mono text-[11px] text-[#46ec9d]">{item.step}</span>
+									<h3 className="text-base font-semibold text-[#eef6f1]">{item.title}</h3>
+								</div>
+								<div className="mt-3 flex items-center gap-2 overflow-x-auto rounded-lg border border-white/[0.07] bg-black/30 px-3.5 py-2.5 font-mono text-xs text-[#d7e5dd]">
+									<span className="select-none text-[#46ec9d]/70">$</span>
+									<span className="whitespace-nowrap">{item.command}</span>
+								</div>
+								<p className="mt-3 text-sm leading-relaxed text-[#92a59b]">{item.desc}</p>
+							</li>
+						))}
+					</ol>
+					<div className="min-w-0 lg:col-span-6" data-reveal>
+						<div className="lg:sticky lg:top-28">
+							<CodePanel code={TERMINAL_SAMPLE} title="~/projects/app — zsh" />
+							<div className="mt-4 grid gap-3 sm:grid-cols-2">
+								<div className="card p-4">
+									<p className="mono-label">单跑一个</p>
+									<div className="mt-3 flex flex-wrap gap-1.5">
+										{SUBCOMMANDS.map(item => <span key={item} className="rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-1 font-mono text-[11px] text-[#cfe0d6]">{item}</span>)}
+									</div>
+								</div>
+								<div className="card p-4">
+									<p className="mono-label">常用选项</p>
+									<div className="mt-3 flex flex-wrap gap-1.5">
+										{OPTIONS.map(item => <span key={item} className="rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-1 font-mono text-[11px] text-[#cfe0d6]">{item}</span>)}
+									</div>
+								</div>
+							</div>
+							<p className="mt-4 text-sm leading-relaxed text-[#92a59b]">没有 error 时退出码为 0，否则为 1。直接接进 CI 或 pre-commit，不用额外适配。</p>
 						</div>
-						<div className="mt-8 border-t border-zinc-200 pt-8 dark:border-zinc-800" data-reveal>
-							<h3 className="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">生成配置</h3>
-							<CodePanel className={STEP_PANEL_CLASS} code={INIT_SAMPLE} />
-							<p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">会在当前目录写下 codelint.config.ts，按需增删段落即可。</p>
-						</div>
-						<div className="mt-8 border-t border-zinc-200 pt-8 dark:border-zinc-800" data-reveal>
-							<h3 className="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">接进项目脚本</h3>
-							<CodePanel className={STEP_PANEL_CLASS} code={SCRIPT_SAMPLE} />
-						</div>
-					</div>
-					<div className="min-w-0 lg:col-span-7" data-reveal>
-						<h3 className="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">执行校验</h3>
-						<CodePanel className={OUTPUT_PANEL_CLASS} code={LINT_OUTPUT} title="$ npm run lint" />
-						<p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">只想跑其中一个校验器时，直接用子命令：codelint eslint、codelint stylelint、codelint markdownlint、codelint jsonlint、codelint yamllint。也可以指定目录或文件，比如 codelint src。</p>
 					</div>
 				</div>
 			</div>

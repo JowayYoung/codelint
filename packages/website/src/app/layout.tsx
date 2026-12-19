@@ -9,8 +9,8 @@ interface RootLayoutProps {
 	children: ReactNode
 }
 
-const TITLE = "codelint | 一个包管好仓库里所有代码的风格";
-const DESCRIPTION = "codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖。一个配置文件，一条命令，自动校验并修复代码风格。";
+const TITLE = "codelint — 给 AI 时代的代码立规矩";
+const DESCRIPTION = "codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint 与 Prettier 收进同一个依赖。规则内置、自动修复、统一输出，让 AI 写完代码后自己校验并修复到通过。";
 
 const metadata: Metadata = {
 	alternates: {
@@ -20,14 +20,14 @@ const metadata: Metadata = {
 	icons: {
 		icon: [
 			{ rel: "icon", type: "image/svg+xml", url: "/logo.svg" },
-			{ media: "(prefers-color-scheme: dark)", rel: "icon", type: "image/svg+xml", url: "/logo-dark.svg" },
 			{ rel: "icon", type: "image/png", url: "/icon.png" },
 			{ rel: "apple-touch-icon", type: "image/png", url: "/icon.png" }
 		]
 	},
+	keywords: ["codelint", "代码规范", "代码校验", "格式化", "lint", "自动修复", "AI 编程", "eslint", "prettier", "stylelint", "markdownlint", "jsonlint", "yamllint", "htmllint"],
 	metadataBase: new URL(SITE_URL),
 	openGraph: {
-		description: "一个依赖，一个配置文件，一条命令，自动校验并修复代码风格。",
+		description: "七个校验器收进一个依赖，规则内置、自动修复、统一输出。让 AI 写完代码后自己跑完最后一公里。",
 		title: TITLE,
 		type: "website",
 		url: SITE_URL
@@ -36,16 +36,13 @@ const metadata: Metadata = {
 };
 
 const viewport: Viewport = {
-	themeColor: [
-		{ color: "#ffffff", media: "(prefers-color-scheme: light)" },
-		{ color: "#09090b", media: "(prefers-color-scheme: dark)" }
-	]
+	themeColor: "#050807"
 };
 
 function RootLayout({ children }: RootLayoutProps): ReactElement {
 	return (
 		<html className="scroll-smooth" lang="zh-CN">
-			<body className="bg-white font-sans text-zinc-900 antialiased selection:bg-emerald-200 selection:text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 dark:selection:bg-emerald-500/30 dark:selection:text-zinc-50">
+			<body className="antialiased">
 				{children}
 				<RevealObserver />
 			</body>
