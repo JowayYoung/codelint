@@ -1,0 +1,115 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { getLinterIgnores, isLinterFile, isPrettierFile } from "../src/base";
+import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../src/utils";
+
+describe("resolveCodelintConfig", () => {
+	it("段落缺失时该工具禁用", () => {
+		const resolved = resolveCodelintConfig({});
+		expect(resolved.eslint.enable).toBe(false);
+		expect(resolved.htmllint.enable).toBe(false);
+		expect(resolved.jsonlint.enable).toBe(false);
+		expect(resolved.markdownlint.enable).toBe(false);
+		expect(resolved.prettier.enable).toBe(false);
+		expect(resolved.stylelint.enable).toBe(false);
+		expect(resolved.yamllint.enable).toBe(false);
+	});
+	it("段落存在时默认启用", () => {
+		const resolved = resolveCodelintConfig({ jsonlint: {} });
+		expect(resolved.jsonlint.enable).toBe(true);
+		expect(resolved.jsonlint.ignores).toEqual([]);
+	});
+	it("enable 为 false 时禁用", () => {
+		const resolved = resolveCodelintConfig({ eslint: { enable: false } });
+		expect(resolved.eslint.enable).toBe(false);
+	});
+	it("保留用户配置的忽略规则", () => {
+		const resolved = resolveCodelintConfig({ stylelint: { ignores: ["**/legacy/**"] } });
+		expect(resolved.stylelint.enable).toBe(true);
+		expect(resolved.stylelint.ignores).toEqual(["**/legacy/**"]);
+	});
+});
+
+describe("findConfigFile", () => {
+	it("找不到配置文件时返回 null", () => {
+		expect(findConfigFile("/")).toBeNull();
+	});
+	it("能识别 YAML 配置文件", () => {
+		const root = mkdtempSync(join(tmpdir(), "codelint-config-"));
+		const file = join(root, "codelint.config.yaml");
+		writeFileSync(file, "eslint:\n  enable: true\n", "utf8");
+		expect(findConfigFile(root)).toBe(file);
+	});
+});
+
+describe("loadCodelintConfig", () => {
+	it("能加载 YAML 配置", async() => {
+		const root = mkdtempSync(join(tmpdir(), "codelint-config-"));
+		const file = join(root, "codelint.config.yaml");
+		writeFileSync(file, "eslint:\n  enable: true\n  ignores:\n    - \"**/legacy/**\"\n", "utf8");
+		const config = await loadCodelintConfig(file);
+		expect(config.eslint?.enable).toBe(true);
+		expect(config.eslint?.ignores).toEqual(["**/legacy/**"]);
+	});
+	it("能加载 JSON 配置", async() => {
+		const root = mkdtempSync(join(tmpdir(), "codelint-config-"));
+		const file = join(root, "codelint.config.json");
+		writeFileSync(file, "{\"stylelint\":{\"enable\":false}}", "utf8");
+		const config = await loadCodelintConfig(file);
+		expect(config.stylelint?.enable).toBe(false);
+	});
+	it("能加载 TypeScript 配置", async() => {
+		const root = mkdtempSync(join(tmpdir(), "codelint-config-"));
+		const file = join(root, "codelint.config.ts");
+		writeFileSync(file, "export default { jsonlint: { enable: true } };\n", "utf8");
+		const config = await loadCodelintConfig(file);
+		expect(config.jsonlint?.enable).toBe(true);
+	});
+});
+
+describe("getLinterIgnores", () => {
+	it("内置忽略规则始终生效", () => {
+		const ignores = getLinterIgnores("eslint", ["**/legacy/**"]);
+		expect(ignores).toContain("node_modules");
+		expect(ignores).toContain("dist");
+		expect(ignores).toContain("**/legacy/**");
+	});
+	it("package.json 不再被 jsonlint 排除", () => {
+		expect(getLinterIgnores("jsonlint")).not.toContain("package.json");
+	});
+	it("锁文件默认被排除", () => {
+		expect(getLinterIgnores("jsonlint")).toContain("package-lock.json");
+		expect(getLinterIgnores("jsonlint")).toContain("composer.lock");
+		expect(getLinterIgnores("prettier")).toContain("*.lock");
+		expect(getLinterIgnores("yamllint")).toContain("pnpm-lock.yaml");
+	});
+});
+
+describe("isLinterFile", () => {
+	it("按扩展名判断文件归属", () => {
+		expect(isLinterFile("jsonlint", "/a/b.json")).toBe(true);
+		expect(isLinterFile("jsonlint", "/a/b.jsonc")).toBe(true);
+		expect(isLinterFile("jsonlint", "/a/b.ts")).toBe(false);
+		expect(isLinterFile("yamllint", "/a/b.yml")).toBe(true);
+		expect(isLinterFile("markdownlint", "/a/b.md")).toBe(true);
+		expect(isLinterFile("htmllint", "/a/b.html")).toBe(true);
+		expect(isLinterFile("stylelint", "/a/b.scss")).toBe(true);
+		expect(isLinterFile("stylelint", "/a/b.sass")).toBe(false);
+		expect(isLinterFile("eslint", "/a/b.vue")).toBe(true);
+	});
+	it("prettier 只接管未被其他校验器覆盖的文件", () => {
+		expect(isLinterFile("prettier", "/a/b.json5")).toBe(true);
+		expect(isLinterFile("prettier", "/a/b.graphql")).toBe(true);
+		expect(isLinterFile("prettier", "/a/b.ts")).toBe(false);
+		expect(isLinterFile("prettier", "/a/b.html")).toBe(false);
+		expect(isLinterFile("prettier", "/a/b.json")).toBe(false);
+	});
+	it("prettier 能识别大小写混合的内置文件名", () => {
+		expect(isPrettierFile("/a/README")).toBe(true);
+		expect(isPrettierFile("/a/CITATION.cff")).toBe(true);
+		expect(isPrettierFile("/a/.prettierrc")).toBe(true);
+	});
+});

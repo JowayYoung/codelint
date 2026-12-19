@@ -1,0 +1,19 @@
+{
+	"compilerOptions": {
+		"noEmit": true,
+		"types": [
+			"node",
+			"vscode"
+		]
+	},
+	"exclude": [
+		"dist",
+		"node_modules"
+	],
+	"extends": "../../tsconfig.json",
+	"include": [
+		"build",
+		"src",
+		"tsup.config.ts"
+	]
+}

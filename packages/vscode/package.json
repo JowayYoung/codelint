@@ -1,0 +1,181 @@
+{
+	"name": "@codelint/vscode",
+	"displayName": "Codelint",
+	"version": "1.0.0",
+	"description": "在 VS Code 里校验并自动修复代码风格，整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint 与 Prettier",
+	"license": "MIT",
+	"author": {
+		"name": "JowayYoung",
+		"email": "young.joway@outlook.com"
+	},
+	"publisher": "JowayYoung",
+	"homepage": "https://github.com/JowayYoung/codelint",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/JowayYoung/codelint"
+	},
+	"private": true,
+	"type": "module",
+	"main": "./dist/extension.js",
+	"files": [
+		"dist",
+		"public"
+	],
+	"scripts": {
+		"build": "pnpm run check && tsup",
+		"check": "tsc --noEmit",
+		"dev": "tsup --watch",
+		"ext:package": "node build/vsix-deps.ts",
+		"ext:publish": "node build/vsix-deps.ts --publish",
+		"icon": "node build/icon.ts",
+		"purge": "rm -rf dist node_modules"
+	},
+	"dependencies": {
+		"@codelint/api": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "26.6.12",
+		"@types/vscode": "1.146.0",
+		"tsup": "9.0.0",
+		"typescript": "6.0.3"
+	},
+	"engines": {
+		"vscode": "^1.146.0"
+	},
+	"activationEvents": [
+		"onStartupFinished",
+		"onLanguage:css",
+		"onLanguage:html",
+		"onLanguage:javascript",
+		"onLanguage:javascriptreact",
+		"onLanguage:json",
+		"onLanguage:jsonc",
+		"onLanguage:less",
+		"onLanguage:markdown",
+		"onLanguage:scss",
+		"onLanguage:typescript",
+		"onLanguage:typescriptreact",
+		"onLanguage:vue",
+		"onLanguage:yaml"
+	],
+	"capabilities": {
+		"untrustedWorkspaces": {
+			"supported": false
+		}
+	},
+	"categories": [
+		"Formatters",
+		"Linters"
+	],
+	"contributes": {
+		"commands": [
+			{
+				"command": "codelint.fixDocument",
+				"title": "修复当前文件",
+				"category": "Codelint"
+			},
+			{
+				"command": "codelint.trimTrailingSpaces",
+				"title": "删除行尾空格",
+				"category": "Codelint"
+			},
+			{
+				"command": "codelint.trimTrailingSpacesInModifiedLines",
+				"title": "仅删除修改行的行尾空格",
+				"category": "Codelint"
+			},
+			{
+				"command": "codelint.highlightTrailingSpaces",
+				"title": "高亮行尾空格",
+				"category": "Codelint"
+			}
+		],
+		"configuration": {
+			"title": "Codelint",
+			"properties": {
+				"codelint.enable": {
+					"type": "boolean",
+					"default": true,
+					"description": "启用 Codelint 的代码校验与自动修复"
+				},
+				"codelint.fixOnSave": {
+					"type": "boolean",
+					"default": true,
+					"description": "保存文件时自动修复并格式化"
+				},
+				"codelint.trailingSpaces.enable": {
+					"type": "boolean",
+					"default": true,
+					"description": "启用行尾空格的高亮与清理"
+				},
+				"codelint.trailingSpaces.pattern": {
+					"type": "string",
+					"default": "[ \\t]+",
+					"description": "匹配行尾空格的正则，默认只匹配空格与制表符"
+				},
+				"codelint.trailingSpaces.includeEmptyLines": {
+					"type": "boolean",
+					"default": true,
+					"description": "清理只由空白组成的空行"
+				},
+				"codelint.trailingSpaces.highlightCurrentLine": {
+					"type": "boolean",
+					"default": true,
+					"description": "高亮光标所在行的行尾空格"
+				},
+				"codelint.trailingSpaces.liveMatching": {
+					"type": "boolean",
+					"default": true,
+					"description": "打开或修改文件时实时匹配并高亮行尾空格"
+				},
+				"codelint.trailingSpaces.trimOnSave": {
+					"type": "boolean",
+					"default": true,
+					"description": "保存文件时自动清理行尾空格"
+				},
+				"codelint.trailingSpaces.deleteModifiedLinesOnly": {
+					"type": "boolean",
+					"default": false,
+					"description": "只清理自上次保存以来发生修改的行"
+				},
+				"codelint.trailingSpaces.ignoreLanguages": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [
+						"markdown",
+						"mdx"
+					],
+					"description": "跳过的语言标识，默认跳过 markdown 以保留行尾两个空格的硬换行"
+				},
+				"codelint.trailingSpaces.ignoreSchemes": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [
+						"output"
+					],
+					"description": "跳过的文档协议"
+				},
+				"codelint.trailingSpaces.backgroundColor": {
+					"type": "string",
+					"default": "rgba(255,0,0,0.3)",
+					"description": "行尾空格高亮的背景色"
+				},
+				"codelint.trailingSpaces.borderColor": {
+					"type": "string",
+					"default": "rgba(255,100,100,0.15)",
+					"description": "行尾空格高亮的边框色"
+				},
+				"codelint.trailingSpaces.showStatusBarMessage": {
+					"type": "boolean",
+					"default": true,
+					"description": "清理行尾空格后在状态栏提示"
+				}
+			}
+		}
+	},
+	"icon": "public/icon.png"
+}

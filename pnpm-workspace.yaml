@@ -1,0 +1,13 @@
+allowBuilds:
+  "@vscode/vsce-sign": true
+  esbuild: true
+injectWorkspacePackages: true
+minimumReleaseAgeExclude:
+  - webpack@5.114.0
+packages:
+  - "packages/*"
+peerDependencyRules:
+  allowedVersions:
+    "eslint-plugin-react>eslint": "10"
+    "eslint-plugin-sort-properties>eslint": "10"
+verifyDepsBeforeRun: false

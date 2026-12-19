@@ -1,119 +1,44 @@
 {
-	"name": "easy-codelint",
-	"displayName": "Easy Codelint",
+	"name": "@codelint/monorepo",
 	"version": "1.0.0",
-	"description": "一个整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint、Prettier 的一站式前端代码校验工具",
-	"keywords": [
-		"easy-codelint",
-		"fast-codelint",
-		"codelint",
-		"lint",
-		"check",
-		"format",
-		"frontend",
-		"eslint",
-		"htmllint",
-		"jsonlint",
-		"markdownlint",
-		"stylelint",
-		"yamllint",
-		"prettier",
-		"typescript"
-	],
+	"description": "codelint monorepo",
+	"private": true,
 	"license": "MIT",
 	"author": {
 		"name": "JowayYoung",
 		"email": "young.joway@outlook.com"
 	},
-	"publisher": "JowayYoung",
-	"homepage": "https://github.com/JowayYoung",
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/JowayYoung/easy-codelint"
-	},
-	"bugs": {
-		"email": "young.joway@outlook.com",
-		"url": "https://github.com/JowayYoung/easy-codelint/issues"
-	},
 	"type": "module",
-	"main": "./dist/export.js",
-	"exports": {
-		".": {
-			"types": "./dist/export.d.ts",
-			"import": "./dist/export.js",
-			"default": "./dist/export.js"
-		}
-	},
-	"bin": {
-		"codelint": "dist/index.js"
-	},
 	"scripts": {
-		"build": "npm run check && tsup",
-		"check": "tsc --noEmit",
+		"build": "pnpm run purge:dist && pnpm -r --if-present run build",
+		"check": "tsc --noEmit && pnpm -r --if-present run check",
 		"commit": "git add -A . && git-cz",
-		"dev": "tsup --watch",
-		"ext:package": "npm run build && node build/vsix-deps.ts",
-		"ext:publish": "npm run build && node build/vsix-deps.ts --publish",
-		"icon": "node build/icon.ts",
-		"link": "npm i -g .",
-		"lint": "tsup && node dist/index.js && npm run check",
+		"ext:package": "pnpm --filter @codelint/vscode run ext:package",
+		"ext:publish": "pnpm --filter @codelint/vscode run ext:publish",
+		"icon": "pnpm --filter @codelint/vscode run icon",
+		"lint": "pnpm run build && node packages/cli/dist/index.js -p . && tsc --noEmit",
 		"prepare": "node build/prepare.ts",
-		"publish:dry": "npm publish --dry-run",
-		"purge": "rm -rf dist dist-vscode node_modules package-lock.json",
+		"publish:packages": "pnpm -r publish",
+		"purge": "pnpm run purge:dist && pnpm run purge:cache",
+		"purge:cache": "pnpm -r exec -- rimraf node_modules && rimraf node_modules pnpm-lock.yaml",
+		"purge:dist": "pnpm -r exec -- rimraf dist",
 		"test": "vitest run"
 	},
-	"dependencies": {
-		"@eslint/js": "10.0.1",
-		"@stylistic/eslint-plugin": "6.1.0",
-		"chalk": "6.0.1",
-		"commander": "15.1.0",
-		"eslint": "10.17.0",
-		"eslint-config-love": "158.0.0",
-		"eslint-plugin-html": "8.2.1",
-		"eslint-plugin-perfectionist": "5.14.0",
-		"eslint-plugin-react": "7.37.5",
-		"eslint-plugin-react-hooks": "7.1.1",
-		"eslint-plugin-sort-properties": "1.1.13",
-		"eslint-plugin-vue": "10.13.0",
-		"figures": "6.1.0",
-		"globals": "17.15.0",
-		"ignore": "7.0.18",
-		"jiti": "2.7.0",
-		"jsonc-parser": "3.3.1",
-		"markdownlint": "0.42.2",
-		"ora": "10.0.0",
-		"postcss": "8.5.35",
-		"postcss-html": "2.0.1",
-		"postcss-less": "9.0.0",
-		"postcss-scss": "4.0.9",
-		"prettier": "3.10.3",
-		"semver": "7.8.6",
-		"stylelint": "18.2.0",
-		"stylelint-config-standard": "41.1.0",
-		"stylelint-config-standard-scss": "18.0.0",
-		"stylelint-order": "9.0.0",
-		"stylelint-prettier": "5.1.0",
-		"tinyglobby": "0.2.17",
-		"typescript": "6.0.3",
-		"typescript-eslint": "8.76.0",
-		"vue-eslint-parser": "10.5.1",
-		"yaml": "2.9.1"
-	},
 	"devDependencies": {
+		"@codelint/api": "workspace:*",
+		"@codelint/cli": "workspace:*",
 		"@commitlint/cli": "21.3.0",
 		"@commitlint/config-conventional": "21.3.0",
 		"@commitlint/types": "21.3.0",
-		"@types/eslint": "9.6.1",
 		"@types/node": "26.6.12",
-		"@types/semver": "7.8.0",
-		"@types/vscode": "1.146.0",
 		"@vitest/coverage-v8": "5.1.2",
 		"@vscode/vsce": "4.1.1",
 		"commitizen": "6.1.0",
 		"cz-customizable": "7.5.4",
 		"husky": "9.1.7",
+		"rimraf": "6.1.4",
 		"tsup": "9.0.0",
-		"vite": "8.4.4",
+		"typescript": "6.0.3",
 		"vitest": "5.1.2"
 	},
 	"config": {
@@ -123,149 +48,5 @@
 		"cz-customizable": {
 			"config": "czrc.cjs"
 		}
-	},
-	"engines": {
-		"node": ">=26.0.0",
-		"npm": ">=11.12.1",
-		"vscode": "^1.146.0"
-	},
-	"files": [
-		"dist"
-	],
-	"activationEvents": [
-		"onStartupFinished",
-		"onLanguage:css",
-		"onLanguage:html",
-		"onLanguage:javascript",
-		"onLanguage:javascriptreact",
-		"onLanguage:json",
-		"onLanguage:jsonc",
-		"onLanguage:less",
-		"onLanguage:markdown",
-		"onLanguage:scss",
-		"onLanguage:typescript",
-		"onLanguage:typescriptreact",
-		"onLanguage:vue",
-		"onLanguage:yaml"
-	],
-	"capabilities": {
-		"untrustedWorkspaces": {
-			"supported": false
-		}
-	},
-	"categories": [
-		"Formatters",
-		"Linters"
-	],
-	"contributes": {
-		"commands": [
-			{
-				"command": "easy-codelint.fixDocument",
-				"title": "修复当前文件",
-				"category": "Easy Codelint"
-			},
-			{
-				"command": "easy-codelint.trimTrailingSpaces",
-				"title": "删除行尾空格",
-				"category": "Easy Codelint"
-			},
-			{
-				"command": "easy-codelint.trimTrailingSpacesInModifiedLines",
-				"title": "仅删除修改行的行尾空格",
-				"category": "Easy Codelint"
-			},
-			{
-				"command": "easy-codelint.highlightTrailingSpaces",
-				"title": "高亮行尾空格",
-				"category": "Easy Codelint"
-			}
-		],
-		"configuration": {
-			"title": "Easy Codelint",
-			"properties": {
-				"easy-codelint.enable": {
-					"type": "boolean",
-					"default": true,
-					"description": "启用 Easy Codelint 的代码校验与自动修复"
-				},
-				"easy-codelint.fixOnSave": {
-					"type": "boolean",
-					"default": true,
-					"description": "保存文件时自动修复并格式化"
-				},
-				"easy-codelint.trailingSpaces.enable": {
-					"type": "boolean",
-					"default": true,
-					"description": "启用行尾空格的高亮与清理"
-				},
-				"easy-codelint.trailingSpaces.pattern": {
-					"type": "string",
-					"default": "[ \\t]+",
-					"description": "匹配行尾空格的正则，默认只匹配空格与制表符"
-				},
-				"easy-codelint.trailingSpaces.includeEmptyLines": {
-					"type": "boolean",
-					"default": true,
-					"description": "清理只由空白组成的空行"
-				},
-				"easy-codelint.trailingSpaces.highlightCurrentLine": {
-					"type": "boolean",
-					"default": true,
-					"description": "高亮光标所在行的行尾空格"
-				},
-				"easy-codelint.trailingSpaces.liveMatching": {
-					"type": "boolean",
-					"default": true,
-					"description": "打开或修改文件时实时匹配并高亮行尾空格"
-				},
-				"easy-codelint.trailingSpaces.trimOnSave": {
-					"type": "boolean",
-					"default": true,
-					"description": "保存文件时自动清理行尾空格"
-				},
-				"easy-codelint.trailingSpaces.deleteModifiedLinesOnly": {
-					"type": "boolean",
-					"default": false,
-					"description": "只清理自上次保存以来发生修改的行"
-				},
-				"easy-codelint.trailingSpaces.ignoreLanguages": {
-					"type": "array",
-					"items": {
-						"type": "string"
-					},
-					"default": [
-						"markdown",
-						"mdx"
-					],
-					"description": "跳过的语言标识，默认跳过 markdown 以保留行尾两个空格的硬换行"
-				},
-				"easy-codelint.trailingSpaces.ignoreSchemes": {
-					"type": "array",
-					"items": {
-						"type": "string"
-					},
-					"default": [
-						"output"
-					],
-					"description": "跳过的文档协议"
-				},
-				"easy-codelint.trailingSpaces.backgroundColor": {
-					"type": "string",
-					"default": "rgba(255,0,0,0.3)",
-					"description": "行尾空格高亮的背景色"
-				},
-				"easy-codelint.trailingSpaces.borderColor": {
-					"type": "string",
-					"default": "rgba(255,100,100,0.15)",
-					"description": "行尾空格高亮的边框色"
-				},
-				"easy-codelint.trailingSpaces.showStatusBarMessage": {
-					"type": "boolean",
-					"default": true,
-					"description": "清理行尾空格后在状态栏提示"
-				}
-			}
-		}
-	},
-	"icon": "public/icon.png"
+	}
 }

@@ -1,4 +1,4 @@
-import type { CodelintConfig } from "./src/export.ts";
+import type { CodelintConfig } from "@codelint/api";
 
 export default {
 	eslint: {

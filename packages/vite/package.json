@@ -1,0 +1,45 @@
+{
+	"name": "@codelint/vite",
+	"version": "1.0.0",
+	"description": "codelint 的 Vite 插件，构建期校验并阻断代码风格问题",
+	"license": "MIT",
+	"author": {
+		"name": "JowayYoung",
+		"email": "young.joway@outlook.com"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "pnpm run check && tsup",
+		"check": "tsc --noEmit",
+		"dev": "tsup --watch",
+		"purge": "rm -rf dist node_modules"
+	},
+	"dependencies": {
+		"@codelint/api": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "26.6.12",
+		"tsup": "9.0.0",
+		"typescript": "6.0.3",
+		"vitest": "5.1.2",
+		"vite": "8.4.4"
+	},
+	"peerDependencies": {
+		"vite": ">=5.0.0"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

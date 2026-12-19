@@ -1,0 +1,49 @@
+{
+	"name": "@codelint/cli",
+	"version": "1.0.0",
+	"description": "codelint 命令行工具，一条命令校验并修复整个仓库的代码风格",
+	"license": "MIT",
+	"author": {
+		"name": "JowayYoung",
+		"email": "young.joway@outlook.com"
+	},
+	"type": "module",
+	"main": "./dist/export.js",
+	"types": "./dist/export.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/export.d.ts",
+			"import": "./dist/export.js",
+			"default": "./dist/export.js"
+		}
+	},
+	"bin": {
+		"codelint": "dist/index.js"
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "pnpm run check && tsup",
+		"check": "tsc --noEmit",
+		"dev": "tsup --watch",
+		"purge": "rm -rf dist node_modules"
+	},
+	"dependencies": {
+		"@codelint/api": "workspace:*",
+		"@codelint/core": "workspace:*",
+		"chalk": "6.0.1",
+		"commander": "15.1.0",
+		"figures": "6.1.0",
+		"semver": "7.8.6"
+	},
+	"devDependencies": {
+		"@types/node": "26.6.12",
+		"@types/semver": "7.8.0",
+		"tsup": "9.0.0",
+		"typescript": "6.0.3"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

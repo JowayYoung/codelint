@@ -28,7 +28,23 @@
 		"moduleResolution": "bundler",
 		"noEmit": true,
 		"noEmitOnError": true,
-		"outDir": "dist",
+		"paths": {
+			"@codelint/api": [
+				"./packages/api/src/index.ts"
+			],
+			"@codelint/config": [
+				"./packages/config/src/index.ts"
+			],
+			"@codelint/config/names": [
+				"./packages/config/src/names.ts"
+			],
+			"@codelint/core": [
+				"./packages/core/src/index.ts"
+			],
+			"@codelint/core/langs": [
+				"./packages/core/src/langs/index.ts"
+			]
+		},
 		"removeComments": true,
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
@@ -42,17 +58,14 @@
 	"exclude": [
 		"coverage",
 		"dist",
-		"node_modules"
+		"node_modules",
+		"packages"
 	],
 	"include": [
 		"build",
-		"src",
-		"public",
-		"test",
 		"codelint.config.ts",
 		"commitlint.config.ts",
 		"czrc.cjs",
-		"tsup.config.ts",
 		"vitest.config.ts"
 	]
 }

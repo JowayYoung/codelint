@@ -3,12 +3,12 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>easy-codelint | 一个包管好仓库里所有代码的风格</title>
-		<meta name="description" content="easy-codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖。一个配置文件，一条命令，自动校验并修复代码风格。" />
+		<title>codelint | 一个包管好仓库里所有代码的风格</title>
+		<meta name="description" content="codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖。一个配置文件，一条命令，自动校验并修复代码风格。" />
 		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
 		<meta property="og:type" content="website" />
-		<meta property="og:title" content="easy-codelint | 一个包管好仓库里所有代码的风格" />
+		<meta property="og:title" content="codelint | 一个包管好仓库里所有代码的风格" />
 		<meta property="og:description" content="一个依赖，一个配置文件，一条命令，自动校验并修复代码风格。" />
 		<meta property="og:url" content="https://yangzw.vip" />
 		<link rel="canonical" href="https://yangzw.vip" />
@@ -73,7 +73,7 @@
 						<source srcset="./logo-dark.svg" media="(prefers-color-scheme: dark)" />
 						<img src="./logo.svg" alt="" width="24" height="24" class="h-6 w-6" />
 					</picture>
-					<span class="font-mono text-sm font-semibold tracking-tight">easy-codelint</span>
+					<span class="font-mono text-sm font-semibold tracking-tight">codelint</span>
 				</a>
 
 				<div class="ml-auto hidden items-center gap-7 text-sm text-zinc-600 md:flex dark:text-zinc-400">
@@ -83,7 +83,7 @@
 					<a href="#faq" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">常见问题</a>
 				</div>
 
-				<a href="https://github.com/JowayYoung/easy-codelint" class="ml-auto flex items-center gap-2 rounded-lg border border-zinc-200 px-3.5 py-1.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-100 active:translate-y-px md:ml-0 dark:border-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-900"> GitHub 仓库 </a>
+				<a href="https://github.com/JowayYoung/codelint" class="ml-auto flex items-center gap-2 rounded-lg border border-zinc-200 px-3.5 py-1.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-100 active:translate-y-px md:ml-0 dark:border-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-900"> GitHub 仓库 </a>
 			</nav>
 		</header>
 
@@ -92,17 +92,17 @@
 			<section class="mx-auto max-w-6xl px-5 pb-20 pt-16 sm:px-6 lg:pb-24 lg:pt-20">
 				<div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
 					<div class="lg:col-span-6">
-						<p class="font-mono text-xs tracking-wide text-zinc-500 dark:text-zinc-500">easy-codelint</p>
+						<p class="font-mono text-xs tracking-wide text-zinc-500 dark:text-zinc-500">codelint</p>
 						<h1 class="balance mt-4 text-3xl font-semibold leading-[1.15] tracking-tight text-zinc-900 md:text-[2.75rem] lg:text-5xl dark:text-zinc-50">一个包，一条命令，管好仓库的代码风格</h1>
-						<p class="mt-5 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">easy-codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint 和 Prettier 装进同一个依赖。你只写一个配置文件，剩下的交给它。</p>
+						<p class="mt-5 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint 和 Prettier 装进同一个依赖。你只写一个配置文件，剩下的交给它。</p>
 
 						<div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-							<button type="button" data-copy="npm i -D easy-codelint" class="group flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-left font-mono text-sm text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-100 active:translate-y-px dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800">
+							<button type="button" data-copy="npm i -D @codelint/cli" class="group flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-left font-mono text-sm text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-100 active:translate-y-px dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800">
 								<span class="select-none text-zinc-400">$</span>
-								<span class="select-none">npm i -D easy-codelint</span>
+								<span class="select-none">npm i -D @codelint/cli</span>
 								<span data-copy-label class="ml-auto select-none text-xs text-zinc-400 transition-opacity">复制</span>
 							</button>
-							<a href="https://github.com/JowayYoung/easy-codelint" class="inline-flex items-center gap-2 text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-emerald-600 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-emerald-400">
+							<a href="https://github.com/JowayYoung/codelint" class="inline-flex items-center gap-2 text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-emerald-600 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-emerald-400">
 								GitHub 仓库
 								<span aria-hidden="true" class="text-zinc-400">↗</span>
 							</a>
@@ -139,14 +139,14 @@
 			<section id="features" class="border-t border-zinc-200 dark:border-zinc-800">
 				<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
 					<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">不用自己装六个工具</h2>
-					<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">分开装意味着六个配置文件、六套版本、六个升级节奏，还要在 CI 上适配六种输出。easy-codelint 把它们合成一个依赖和一个配置文件。</p>
+					<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">分开装意味着六个配置文件、六套版本、六个升级节奏，还要在 CI 上适配六种输出。codelint 把它们合成一个依赖和一个配置文件。</p>
 
 					<div class="mt-12 grid gap-4 lg:grid-cols-12">
 						<div class="min-w-0 rounded-lg border border-zinc-200 p-6 sm:p-8 lg:col-span-7" data-reveal>
 							<h3 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">只装一个包</h3>
-							<p class="mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">六个工具和它们的插件预设全部是 easy-codelint 的依赖，不用单独安装，也不用自己处理版本冲突。</p>
+							<p class="mt-2 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">六个工具和它们的插件预设全部是 codelint 的依赖，不用单独安装，也不用自己处理版本冲突。</p>
 							<div class="mt-6 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/60">
-								<pre class="overflow-x-auto px-4 py-3.5 font-mono text-xs leading-relaxed"><code><span class="text-zinc-400">$</span> npm i -D easy-codelint
+								<pre class="overflow-x-auto px-4 py-3.5 font-mono text-xs leading-relaxed"><code><span class="text-zinc-400">$</span> npm i -D @codelint/cli
 
 <span class="text-zinc-500 dark:text-zinc-400">// 装完就都在你的 node_modules 里</span>
 <span class="text-emerald-700 dark:text-emerald-400">eslint</span>        <span class="text-emerald-700 dark:text-emerald-400">stylelint</span>     <span class="text-emerald-700 dark:text-emerald-400">markdownlint</span>
@@ -250,7 +250,7 @@
 							<div data-reveal>
 								<h3 class="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">安装依赖</h3>
 								<div class="mt-3 overflow-hidden rounded border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-									<pre class="overflow-x-auto px-4 py-3 font-mono text-xs"><code>npm i -D easy-codelint</code></pre>
+									<pre class="overflow-x-auto px-4 py-3 font-mono text-xs"><code>npm i -D @codelint/cli</code></pre>
 								</div>
 							</div>
 
@@ -303,7 +303,7 @@
 			<section id="rules" class="border-t border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/30">
 				<div class="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
 					<h2 class="balance max-w-2xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">内置的五条规则</h2>
-					<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">除了社区规则集，easy-codelint 还带了自己的五条 Eslint 规则，统一挂在 codelint 插件下，全部可以自动修复。</p>
+					<p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">除了社区规则集，codelint 还带了自己的五条 Eslint 规则，统一挂在 codelint 插件下，全部可以自动修复。</p>
 
 					<div class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2">
 						<div data-reveal>
@@ -383,8 +383,8 @@
 					<div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
 						<div class="lg:col-span-5">
 							<h2 class="balance text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">编辑器里也顺手</h2>
-							<p class="mt-4 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">easy-codelint 自带 VS Code 扩展。打开文件就出诊断，保存时自动修复并格式化，命令面板里还有“修复当前文件”。</p>
-							<a href="https://github.com/JowayYoung/easy-codelint" class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-emerald-600 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-emerald-400">
+							<p class="mt-4 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">codelint 自带 VS Code 扩展。打开文件就出诊断，保存时自动修复并格式化，命令面板里还有“修复当前文件”。</p>
+							<a href="https://github.com/JowayYoung/codelint" class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-emerald-600 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-emerald-400">
 								GitHub 仓库
 								<span aria-hidden="true" class="text-zinc-400">↗</span>
 							</a>
@@ -394,8 +394,8 @@
 							<div class="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
 								<div class="border-b border-zinc-200 px-4 py-2.5 font-mono text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">settings.json</div>
 								<pre class="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.75]"><code>{
-  <span class="text-zinc-700 dark:text-zinc-300">"easy-codelint.enable"</span>: <span class="text-emerald-700 dark:text-emerald-400">true</span>,
-  <span class="text-zinc-700 dark:text-zinc-300">"easy-codelint.fixOnSave"</span>: <span class="text-emerald-700 dark:text-emerald-400">true</span>
+  <span class="text-zinc-700 dark:text-zinc-300">"codelint.enable"</span>: <span class="text-emerald-700 dark:text-emerald-400">true</span>,
+  <span class="text-zinc-700 dark:text-zinc-300">"codelint.fixOnSave"</span>: <span class="text-emerald-700 dark:text-emerald-400">true</span>
 }</code></pre>
 							</div>
 							<p class="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">两个开关都可以关掉，只想要诊断不想自动改文件的时候，把 fixOnSave 设成 false 就行。</p>
@@ -415,7 +415,7 @@
 								还需要自己装 Eslint 吗？
 								<span class="mt-0.5 shrink-0 text-zinc-400 transition-transform group-open:rotate-45" aria-hidden="true">＋</span>
 							</summary>
-							<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">不用。Eslint、Stylelint、Markdownlint、Prettier 以及它们的插件预设都是 easy-codelint 的依赖，装 easy-codelint 就够了。</p>
+							<p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">不用。Eslint、Stylelint、Markdownlint、Prettier 以及它们的插件预设都是 codelint 的依赖，装 codelint 就够了。</p>
 						</details>
 
 						<details class="group py-5">
@@ -459,12 +459,12 @@
 					<div class="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
 						<h2 class="max-w-xl text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">交给一条命令</h2>
 						<div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-							<button type="button" data-copy="npm i -D easy-codelint" class="group flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-left font-mono text-sm text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-100 active:translate-y-px dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800">
+							<button type="button" data-copy="npm i -D @codelint/cli" class="group flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-left font-mono text-sm text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-100 active:translate-y-px dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800">
 								<span class="select-none text-zinc-400">$</span>
-								<span class="select-none">npm i -D easy-codelint</span>
+								<span class="select-none">npm i -D @codelint/cli</span>
 								<span data-copy-label class="ml-auto select-none text-xs text-zinc-400 transition-opacity">复制</span>
 							</button>
-							<a href="https://github.com/JowayYoung/easy-codelint" class="inline-flex items-center justify-center rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-700 active:translate-y-px dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"> GitHub 仓库 </a>
+							<a href="https://github.com/JowayYoung/codelint" class="inline-flex items-center justify-center rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-700 active:translate-y-px dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"> GitHub 仓库 </a>
 						</div>
 					</div>
 				</div>
@@ -478,12 +478,12 @@
 						<source srcset="./logo-dark.svg" media="(prefers-color-scheme: dark)" />
 						<img src="./logo.svg" alt="" width="24" height="24" class="h-6 w-6" />
 					</picture>
-					<span class="font-mono text-sm font-semibold tracking-tight">easy-codelint</span>
+					<span class="font-mono text-sm font-semibold tracking-tight">codelint</span>
 				</div>
 
 				<div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-					<a href="https://github.com/JowayYoung/easy-codelint" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">GitHub 仓库</a>
-					<a href="https://www.npmjs.com/package/easy-codelint" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">npm</a>
+					<a href="https://github.com/JowayYoung/codelint" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">GitHub 仓库</a>
+					<a href="https://www.npmjs.com/package/codelint" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">npm</a>
 					<a href="mailto:young.joway@outlook.com" class="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">young.joway@outlook.com</a>
 				</div>
 

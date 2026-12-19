@@ -1,44 +1,70 @@
-# easy-codelint
+# codelint
 
 一个整合 **Eslint**、**Stylelint**、**Markdownlint**、**Jsonlint**、**Yamllint**、**Htmllint**、**Prettier** 的一站式前端代码校验工具。
 
-只需要安装这一个包、写一个 `codelint.config.ts`，剩下的全部由本工具接管。
+只需要装一个包、写一个 `codelint.config.ts`，剩下的全部由本工具接管。
 
 ## 特性
 
-- **只装一个包**：Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint、Prettier 及其全部插件预设都是 `easy-codelint` 的依赖，用户不需要再单独安装
+- **只装一个包**：Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint、Prettier 及其全部插件预设都是 `codelint` 的依赖，用户不需要再单独安装
 - **一个配置文件**：根目录放一个 `codelint.config.ts`，每个工具只有 `enable` 与 `ignores` 两个参数
 - **规则强制内置**：Eslint、Stylelint、Htmllint、Prettier 的规则与格式化配置都写死在包里，用户改不了，也不读取用户目录下的任何 Eslint / Stylelint / Prettier 配置
 - **自带格式化**：JSON、YAML 与 HTML 既是检查器也是格式化器；其余不属于上述校验器的文件交给 Prettier 格式化，校验时自动修复可修复的问题并回写
 - **统一输出**：七个工具的输出风格一致，退出码统一，方便接入 CI
-- **四种方式**：同一个包提供 CLI 命令、Node API 与 VS Code 插件，另外提供 AI Skill（通过 Skills 远程安装），让 AI 写完代码后自己校验并修复到通过
+- **多种形态**：同一个工具提供 CLI 命令、Node API、Vite 插件、webpack 插件与 VS Code 插件，另外提供 AI Skill，让 AI 写完代码后自己校验并修复到通过
+
+## 包
+
+| 包 | 说明 |
+| --- | --- |
+| `@codelint/cli` | 命令行工具，提供 `codelint` 命令 |
+| `@codelint/api` | 对外 API 门面，并负责在安装时把配置文件部署到项目根 |
+| `@codelint/core` | 校验引擎，封装七个校验器的执行与结果上报 |
+| `@codelint/config` | 各校验器的内置预设配置与 `codelint` 自定义 Eslint 规则 |
+| `@codelint/vite` | Vite 插件，构建期校验并阻断 |
+| `@codelint/webpack` | webpack 插件，构建期校验并阻断 |
+| `@codelint/skill` | 面向 AI 助手的 Skill 说明 |
+| `@codelint/vscode` | VS Code 插件，以 VSIX 形式分发 |
+
+依赖是单向的：`config` → `core` → `api` → 各接入包（`cli` / `vite` / `webpack` / `vscode`）。
 
 ## 安装
 
+装 `@codelint/cli` 即可拿到命令与配置文件：
+
 ```bash
-npm i -D easy-codelint
+npm i -D @codelint/cli
 ```
+
+只需要程序化调用时，装 `@codelint/api`：
+
+```bash
+npm i -D @codelint/api
+```
+
+> 用 pnpm 时，pnpm 10+ 默认拦截依赖的安装脚本，需要在 `pnpm-workspace.yaml` 里放行 `@codelint/api` 才会自动生成配置文件：
+>
+> ```yaml
+> allowBuilds:
+>   "@codelint/api": true
+> ```
 
 也可以直接安装 VS Code 插件，无需在项目里安装任何依赖。
-
-给 AI 助手使用时，再安装对应的 Skill：
-
-```bash
-npx skills add JowayYoung/easy-codelint
-```
 
 ## 使用
 
 ### 1. 生成配置
 
+`@codelint/api` 安装完成时会在项目根生成配置文件，`codelint.config.ts` 也可以手动生成：
+
 ```bash
 npx codelint init
 ```
 
-会在当前目录生成 `codelint.config.ts`：
+配置文件按项目类型自动选择格式：有 `tsconfig.json` 用 `.ts`，ESM 项目用 `.js`，其余用 `.json`，没有 `package.json` 的纯文档项目用 `.yaml`。以 `.ts` 为例：
 
 ```ts
-import type { CodelintConfig } from "easy-codelint";
+import type { CodelintConfig } from "@codelint/api";
 
 export default {
 	eslint: {
@@ -105,7 +131,7 @@ npx codelint src/main.ts
 | `codelint yamllint` | 只运行 Yamllint |
 | `codelint htmllint` | 只运行 Htmllint |
 | `codelint prettier` | 只运行 Prettier |
-| `codelint init` | 生成 `codelint.config.ts` |
+| `codelint init` | 生成配置文件 |
 
 | 选项 | 说明 |
 | --- | --- |
@@ -118,44 +144,91 @@ npx codelint src/main.ts
 
 退出码：`0` 表示没有 error（可能仍有 warning），`1` 表示存在 error 或配置 / 运行错误。
 
+## Vite 插件
+
+构建前跑一遍全量校验，发现 error 直接中断构建；dev 阶段改文件时实时校验并把问题打到终端。
+
+```bash
+npm i -D @codelint/vite
+```
+
+```ts
+// vite.config.ts
+import { codelint } from "@codelint/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+	plugins: [codelint()]
+});
+```
+
+| 选项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `cwd` | 当前目录 | 校验根目录 |
+| `files` | 整个项目 | 要校验的文件或目录 |
+| `lintOnBuild` | `true` | 构建前是否校验 |
+| `lintOnDev` | `true` | dev 阶段是否实时校验 |
+
+## webpack 插件
+
+构建产物生成前跑一遍全量校验，error 写进 `compilation.errors`，构建随之失败；warning 写进 `compilation.warnings`。
+
+```bash
+npm i -D @codelint/webpack
+```
+
+```js
+// webpack.config.js
+const { CodelintWebpackPlugin } = require("@codelint/webpack");
+
+module.exports = {
+	plugins: [new CodelintWebpackPlugin()]
+};
+```
+
+| 选项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `cwd` | 编译上下文目录 | 校验根目录 |
+| `files` | 整个项目 | 要校验的文件或目录 |
+
 ## VS Code 插件
 
-同一个包也能打成 VS Code 插件，装上即用，不需要在项目里安装任何依赖，也不需要写配置文件。
+装上即用，不需要在项目里安装任何依赖，也不需要写配置文件。
 
 ```bash
 npm run ext:package
 ```
 
-产物是 `dist-vscode/easy-codelint-<version>.vsix`，用 `code --install-extension dist-vscode/easy-codelint-<version>.vsix` 安装。
+产物是 `packages/vscode/dist/codelint-<version>.vsix`，用 `code --install-extension packages/vscode/dist/codelint-<version>.vsix` 安装。
 
 ### 行为
 
 - **诊断**：打开或修改文件后自动校验，问题以波浪线标出，来源与规则名会显示在问题面板里。可自动修复的问题同样会标出来（保存后消失），无法修复的问题会一直保留
 - **保存即修复**：保存文件时自动执行可修复的格式化与修复（import 排序、JSON 字段排序、YAML 缩进、CSS 颜色写法、HTML 缩进等），一次保存对应一次撤销
-- **修复当前文件**：命令面板执行 `Easy Codelint: 修复当前文件`
-- **快速修复**：光标停在波浪线处，点灯泡或按 `Ctrl+.` 执行 `Easy Codelint：修复所有可自动修复的问题`，效果与保存修复一致
+- **修复当前文件**：命令面板执行 `Codelint: 修复当前文件`
+- **快速修复**：光标停在波浪线处，点灯泡或按 `Ctrl+.` 执行 `Codelint：修复所有可自动修复的问题`，效果与保存修复一致
 - **行尾空格高亮**：打开或修改文件时实时匹配行尾空格并高亮，不限于本工具校验的文件类型
-- **删除行尾空格**：命令面板执行 `Easy Codelint: 删除行尾空格` 清理整个文件，`Easy Codelint: 仅删除修改行的行尾空格` 只清理自上次保存以来改动过的行
+- **删除行尾空格**：命令面板执行 `Codelint: 删除行尾空格` 清理整个文件，`Codelint: 仅删除修改行的行尾空格` 只清理自上次保存以来改动过的行
 - **保存即清理行尾空格**：保存文件时顺带清掉行尾空格，与格式化修复合成一次撤销
 
 ### 设置项
 
 | 设置项 | 默认值 | 说明 |
 | --- | --- | --- |
-| `easy-codelint.enable` | `true` | 启用校验与自动修复 |
-| `easy-codelint.fixOnSave` | `true` | 保存文件时自动修复并格式化 |
-| `easy-codelint.trailingSpaces.enable` | `true` | 启用行尾空格的高亮与清理 |
-| `easy-codelint.trailingSpaces.pattern` | `[ \t]+` | 匹配行尾空格的正则 |
-| `easy-codelint.trailingSpaces.includeEmptyLines` | `true` | 清理只由空白组成的空行 |
-| `easy-codelint.trailingSpaces.highlightCurrentLine` | `true` | 高亮光标所在行的行尾空格 |
-| `easy-codelint.trailingSpaces.liveMatching` | `true` | 打开或修改文件时实时匹配并高亮 |
-| `easy-codelint.trailingSpaces.trimOnSave` | `true` | 保存文件时自动清理行尾空格 |
-| `easy-codelint.trailingSpaces.deleteModifiedLinesOnly` | `false` | 只清理自上次保存以来改动过的行 |
-| `easy-codelint.trailingSpaces.ignoreLanguages` | `["markdown", "mdx"]` | 跳过的语言标识 |
-| `easy-codelint.trailingSpaces.ignoreSchemes` | `["output"]` | 跳过的文档协议 |
-| `easy-codelint.trailingSpaces.backgroundColor` | `rgba(255,0,0,0.3)` | 行尾空格高亮的背景色 |
-| `easy-codelint.trailingSpaces.borderColor` | `rgba(255,100,100,0.15)` | 行尾空格高亮的边框色 |
-| `easy-codelint.trailingSpaces.showStatusBarMessage` | `true` | 清理后在状态栏提示 |
+| `codelint.enable` | `true` | 启用校验与自动修复 |
+| `codelint.fixOnSave` | `true` | 保存文件时自动修复并格式化 |
+| `codelint.trailingSpaces.enable` | `true` | 启用行尾空格的高亮与清理 |
+| `codelint.trailingSpaces.pattern` | `[ \t]+` | 匹配行尾空格的正则 |
+| `codelint.trailingSpaces.includeEmptyLines` | `true` | 清理只由空白组成的空行 |
+| `codelint.trailingSpaces.highlightCurrentLine` | `true` | 高亮光标所在行的行尾空格 |
+| `codelint.trailingSpaces.liveMatching` | `true` | 打开或修改文件时实时匹配并高亮 |
+| `codelint.trailingSpaces.trimOnSave` | `true` | 保存文件时自动清理行尾空格 |
+| `codelint.trailingSpaces.deleteModifiedLinesOnly` | `false` | 只清理自上次保存以来改动过的行 |
+| `codelint.trailingSpaces.ignoreLanguages` | `["markdown", "mdx"]` | 跳过的语言标识 |
+| `codelint.trailingSpaces.ignoreSchemes` | `["output"]` | 跳过的文档协议 |
+| `codelint.trailingSpaces.backgroundColor` | `rgba(255,0,0,0.3)` | 行尾空格高亮的背景色 |
+| `codelint.trailingSpaces.borderColor` | `rgba(255,100,100,0.15)` | 行尾空格高亮的边框色 |
+| `codelint.trailingSpaces.showStatusBarMessage` | `true` | 清理后在状态栏提示 |
 
 ### 与配置文件的关系
 
@@ -173,18 +246,24 @@ npm run ext:package
 
 ## AI Skill
 
-仓库里的 `skill/SKILL.md` 是一份面向 AI 助手的使用说明，让 AI 在写完代码后自己调用本工具校验并修复到通过：
+`@codelint/skill` 是一份面向 AI 助手的使用说明，让 AI 在写完代码后自己调用本工具校验并修复到通过：
 
 ```bash
-npx skills add JowayYoung/easy-codelint
+npm i -D @codelint/skill
 ```
 
-- Skill 通过 Skills 从仓库远程安装，**不随 npm 包发布**：npm 包只服务于 CLI 与 API，Skill 单独走 Skills 渠道
+- Skill 只包含一份 `SKILL.md`，装完在 `node_modules/@codelint/skill/SKILL.md`
 - 它不执行校验本身，而是告诉 AI 什么时候调用、怎么调用 CLI / API、怎么解读输出、怎么修复剩余问题
 - 约定 AI 在**本次会话的代码全部写完**后再统一运行一次，不要每生成一个文件就跑一遍
 - 内置了常用风格速查，让 AI 一次写对，减少校验往返
 
 ## 配置说明
+
+### 配置文件格式
+
+从当前目录逐级向上查找，按下列顺序取第一个命中的文件：
+
+`codelint.config.ts` → `.mts` → `.cts` → `.js` → `.mjs` → `.cjs` → `.json` → `.yaml` → `.yml`
 
 ### 段落语义
 
@@ -277,7 +356,7 @@ export default {
 
 ### Eslint 内置格式化规则
 
-`easy-codelint` 内置了五条可自动修复的 Eslint 规则，规则名统一挂在 `codelint` 插件下：
+`codelint` 内置了五条可自动修复的 Eslint 规则，规则名统一挂在 `codelint` 插件下：
 
 | 规则 | 作用 |
 | --- | --- |
@@ -290,7 +369,7 @@ export default {
 ## 程序化调用
 
 ```ts
-import { runCodelint } from "easy-codelint";
+import { runCodelint } from "@codelint/api";
 
 const result = await runCodelint({
 	cwd: process.cwd()
@@ -302,7 +381,7 @@ console.log(result.errorCount, result.warningCount);
 也可以对一段文本做校验并拿到修复后的内容（VS Code 插件用的就是这层接口）：
 
 ```ts
-import { runCodelintText } from "easy-codelint";
+import { runCodelintText } from "@codelint/api";
 
 const result = await runCodelintText({
 	cwd: process.cwd(),
@@ -331,7 +410,7 @@ console.log(result.problems);
 也可以单独取到内置的配置对象：
 
 ```ts
-import { eslintConfig, markdownlintConfig, stylelintConfig } from "easy-codelint";
+import { eslintConfig, markdownlintConfig, stylelintConfig } from "@codelint/api";
 ```
 
 ## 说明
@@ -342,68 +421,83 @@ import { eslintConfig, markdownlintConfig, stylelintConfig } from "easy-codelint
 
 ## 开发
 
-本项目使用 **npm** 管理依赖（单仓库，不需要 workspace），所有依赖版本精确锁定，不带 `^` 与 `~`。
+本项目使用 **pnpm** 管理依赖（workspace monorepo），所有依赖版本精确锁定，不带 `^` 与 `~`。
 
 ```bash
-npm install          # 安装依赖
-npm run check        # 类型检查
-npm run build        # 打包
-npm run lint         # 用本工具校验并自动修复本仓库
-npm test             # 单元测试
-npm run link         # 全局安装本工具
-npm run publish:dry  # 试发布
-npm run ext:package  # 打包 VS Code 插件
+pnpm install          # 安装依赖
+pnpm run build        # 构建全部包
+pnpm run check        # 类型检查
+pnpm test             # 单元测试
+pnpm run lint         # 用本工具校验并自动修复本仓库
+pnpm run ext:package  # 打包 VS Code 插件
 ```
 
-### 打包形态
-
-一个 `package.json` 同时承载三种产物：
-
-| 产物 | 入口 | 产物目录 |
-| --- | --- | --- |
-| npm 包 | `exports` | `dist/` |
-| CLI 命令 | `bin` | `dist/index.js` |
-| VS Code 插件 | `main` | `dist-vscode/extension.js` |
-
-VS Code 插件把依赖原样随扩展分发（`build/vsix-deps.ts` 负责装配），因此插件里的运行时行为与 CLI 完全一致，不会出现「编辑器里过了、CI 里没过」。
-
-`skill/` 不在这三种产物里，也不在 `package.json` 的 `files` 中，通过 Skills 从仓库远程安装。
-
-### 目录结构与引用规范
-
-`src` 下的目录按职责拆分，统一使用复数命名，并统一以 `index.ts` 作为**桶文件（barrel）**对外暴露：
+### 目录结构
 
 ```text
-src/
-├── configs/   # 各工具的内置配置
-│   └── index.ts
-├── core/      # 类型定义、文件检索、结果上报
-│   └── index.ts
-├── langs/     # 文案
-│   └── index.ts
-├── libs/      # 各校验器的执行入口
-│   └── index.ts
-├── rules/     # 内置 Eslint 规则
-│   └── index.ts
-├── utils/     # 通用工具
-│   └── index.ts
-└── vscode/    # VS Code 插件的接入层
-    └── index.ts
+.
+├── packages/
+│   ├── api/        @codelint/api      公开 API 收口 + 配置文件模板与部署
+│   ├── cli/        @codelint/cli      命令行入口
+│   ├── config/     @codelint/config   各校验器预设与自定义 Eslint 规则
+│   ├── core/       @codelint/core     校验引擎
+│   ├── skill/      @codelint/skill    AI Skill 说明
+│   ├── vite/       @codelint/vite     Vite 插件
+│   ├── vscode/     @codelint/vscode   VS Code 插件
+│   └── webpack/    @codelint/webpack  webpack 插件
+├── build/          仓库级脚本
+├── public/         落地页素材
+├── pnpm-workspace.yaml
+└── vitest.config.ts
 ```
+
+每个包内部沿用统一的目录约定：按职责拆成复数命名的子目录，统一以 `index.ts` 作为**桶文件（barrel）**对外暴露。
 
 引用约定：
 
-- **跨目录引用一律走桶文件**：`import { findFiles } from "../core"`，不写 `../core/files`
+- **跨目录引用一律走桶文件**：`import { findFiles } from "../base"`，不写 `../base/files`
 - **同目录内引用用相对路径**：`import { lintEslint } from "./eslint"`，避免桶文件与被引用文件互相引用形成循环依赖
 - **桶文件内部统一聚合导出**：普通模块用 `export * from "./xxx"`；纯类型模块用 `export type * from "./types"`；默认导出模块用 `export { default as X } from "./xxx"`
-- **对外 API 由 `src/export.ts` 统一收口**：只挑选需要公开的类型与函数，不整包透出
+- **对外 API 由各包的 `src/index.ts` 统一收口**：只挑选需要公开的类型与函数，不整包透出
+
+### 跨包引用
+
+包之间的依赖在 `package.json` 里用 `workspace:*` 声明，TypeScript 侧通过根 `tsconfig.json` 的 `paths` 指向源码，因此改完源码不需要先构建就能做类型检查：
+
+```json
+{
+	"paths": {
+		"@codelint/api": ["./packages/api/src/index.ts"],
+		"@codelint/config": ["./packages/config/src/index.ts"],
+		"@codelint/config/names": ["./packages/config/src/names.ts"],
+		"@codelint/core": ["./packages/core/src/index.ts"],
+		"@codelint/core/langs": ["./packages/core/src/langs/index.ts"]
+	}
+}
+```
+
+`@codelint/config/names` 与 `@codelint/core/langs` 是两个刻意开出的子路径：`names` 只放校验器名单与配置文件名这类纯数据，不加载任何预设；`langs` 只放文案。两者都不依赖重模块，可以被 `postinstall` 这类轻量脚本安全引用。
+
+### 依赖装配
+
+VS Code 插件把依赖原样随扩展分发，因此插件里的运行时行为与 CLI 完全一致，不会出现「编辑器里过了、CI 里没过」。装配用 `pnpm deploy --prod` 生成实体 `node_modules`：
+
+```bash
+pnpm --config.node-linker=hoisted --filter @codelint/vscode deploy --prod <dir>
+```
+
+依赖要放在入口文件旁边（`dist/node_modules`）而不是插件根目录，因为 `vsce` 收集文件时会硬排除根级的 `node_modules/**`。
+
+### 依赖版本
 
 `.npmrc` 里有两个开关：
 
-- `legacy-peer-deps=true` —— `eslint-plugin-react` 与 `eslint-plugin-sort-properties` 的 peer 范围还没跟上 Eslint 10，npm 严格校验会直接报错，这里跳过 peer 冲突检查（依赖版本本身仍然是精确锁定的）
+- `legacy-peer-deps=true` —— npm 侧的 peer 冲突跳过开关
 - `save-exact=true` —— 新增依赖时默认写入精确版本，不带 `^`
 
-`package.json` 的 `allowScripts` 字段用于放行 `esbuild` 的 `postinstall`（tsup 依赖它），npm 11 默认会拦截依赖的安装脚本。
+pnpm 侧用 `pnpm-workspace.yaml` 的 `peerDependencyRules.allowedVersions` 表达同样的意图：`eslint-plugin-react` 与 `eslint-plugin-sort-properties` 的 peer 范围还没跟上 Eslint 10，这里显式放行，避免 pnpm 额外装一份 Eslint 9。
+
+`allowBuilds` 放行需要执行安装脚本的依赖（`esbuild` 供 tsup 使用，`@vscode/vsce-sign` 供 VSIX 签名使用）。
 
 ## License
 

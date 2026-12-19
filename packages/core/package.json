@@ -1,0 +1,59 @@
+{
+	"name": "@codelint/core",
+	"version": "1.0.0",
+	"description": "codelint 校验引擎，整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint 与 Prettier",
+	"license": "MIT",
+	"author": {
+		"name": "JowayYoung",
+		"email": "young.joway@outlook.com"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./langs": {
+			"types": "./dist/langs.d.ts",
+			"import": "./dist/langs.js",
+			"default": "./dist/langs.js"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "pnpm run check && tsup",
+		"check": "tsc --noEmit",
+		"dev": "tsup --watch",
+		"purge": "rm -rf dist node_modules"
+	},
+	"dependencies": {
+		"@codelint/config": "workspace:*",
+		"chalk": "6.0.1",
+		"eslint": "10.17.0",
+		"figures": "6.1.0",
+		"ignore": "7.0.18",
+		"jiti": "2.7.0",
+		"jsonc-parser": "3.3.1",
+		"markdownlint": "0.42.2",
+		"prettier": "3.10.3",
+		"stylelint": "18.2.0",
+		"tinyglobby": "0.2.17",
+		"typescript": "6.0.3",
+		"typescript-eslint": "8.76.0",
+		"yaml": "2.9.1"
+	},
+	"devDependencies": {
+		"@types/node": "26.6.12",
+		"tsup": "9.0.0",
+		"typescript": "6.0.3",
+		"vitest": "5.1.2"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

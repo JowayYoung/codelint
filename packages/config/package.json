@@ -1,0 +1,69 @@
+{
+	"name": "@codelint/config",
+	"version": "1.0.0",
+	"description": "codelint 内置的各校验器预设配置与自定义 Eslint 规则",
+	"license": "MIT",
+	"author": {
+		"name": "JowayYoung",
+		"email": "young.joway@outlook.com"
+	},
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./names": {
+			"types": "./dist/names.d.ts",
+			"import": "./dist/names.js",
+			"default": "./dist/names.js"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "pnpm run check && tsup",
+		"check": "tsc --noEmit",
+		"dev": "tsup --watch",
+		"purge": "rm -rf dist node_modules"
+	},
+	"dependencies": {
+		"@eslint/js": "10.0.1",
+		"@stylistic/eslint-plugin": "6.1.0",
+		"eslint": "10.17.0",
+		"eslint-config-love": "158.0.0",
+		"eslint-plugin-html": "8.2.1",
+		"eslint-plugin-perfectionist": "5.14.0",
+		"eslint-plugin-react": "7.37.5",
+		"eslint-plugin-react-hooks": "7.1.1",
+		"eslint-plugin-sort-properties": "1.1.13",
+		"eslint-plugin-vue": "10.13.0",
+		"globals": "17.15.0",
+		"markdownlint": "0.42.2",
+		"postcss": "8.5.35",
+		"postcss-html": "2.0.1",
+		"postcss-less": "9.0.0",
+		"postcss-scss": "4.0.9",
+		"prettier": "3.10.3",
+		"stylelint": "18.2.0",
+		"stylelint-config-standard": "41.1.0",
+		"stylelint-config-standard-scss": "18.0.0",
+		"stylelint-order": "9.0.0",
+		"stylelint-prettier": "5.1.0",
+		"typescript-eslint": "8.76.0",
+		"vue-eslint-parser": "10.5.1"
+	},
+	"devDependencies": {
+		"@types/estree": "1.0.11",
+		"@types/node": "26.6.12",
+		"tsup": "9.0.0",
+		"typescript": "6.0.3"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
