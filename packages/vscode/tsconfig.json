@@ -1,12 +1,12 @@
 {
 	"compilerOptions": {
-		"noEmit": true,
 		"types": [
 			"node",
 			"vscode"
 		]
 	},
 	"exclude": [
+		"coverage",
 		"dist",
 		"node_modules"
 	],
@@ -14,6 +14,8 @@
 	"include": [
 		"build",
 		"src",
-		"tsup.config.ts"
+		"test",
+		"tsup.config.ts",
+		"vitest.config.ts"
 	]
 }

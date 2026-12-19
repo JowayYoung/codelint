@@ -11,7 +11,6 @@ import { TrailingSpaces } from "./trailing";
 const DEBOUNCE_DELAY = 300;
 const MAX_TEXT_LENGTH = 1_000_000;
 const NOTHING_TO_FIX = "codelint：未发现可修复的问题";
-const NOTHING_TO_TRIM = "codelint：未发现行尾空格";
 const DISABLED_TEXT = "codelint：已禁用，请在设置中开启";
 const FIX_ACTION_TITLE = "Codelint：修复所有可自动修复的问题";
 
@@ -166,7 +165,6 @@ function activate(context: vscode.ExtensionContext): void {
 		if (!event.affectsConfiguration("codelint")) {
 			return;
 		}
-		trailing.refresh();
 		trailing.highlightVisibleEditors();
 		if (!getSetting("enable", true)) {
 			for (const timer of timers.values()) {
@@ -193,11 +191,6 @@ function activate(context: vscode.ExtensionContext): void {
 			}
 		}
 	}));
-	context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(event => {
-		if (trailing.live && trailing.skipCurrentLine) {
-			trailing.highlight(event.textEditor);
-		}
-	}));
 	context.subscriptions.push(vscode.workspace.onWillSaveTextDocument(event => {
 		if (!getSetting("enable", true)) {
 			return;
@@ -209,7 +202,7 @@ function activate(context: vscode.ExtensionContext): void {
 		}
 		event.waitUntil(buildSaveEdit(event.document, fixOnSave));
 	}));
-	context.subscriptions.push(vscode.commands.registerCommand("codelint.fixDocument", async() => {
+	context.subscriptions.push(vscode.commands.registerCommand("codelint.fixFile", async() => {
 		const editor = vscode.window.activeTextEditor;
 		if (!editor) {
 			return;
@@ -228,30 +221,6 @@ function activate(context: vscode.ExtensionContext): void {
 				builder.replace(edit.range, edit.newText);
 			}
 		});
-	}));
-	async function trimTrailingSpaces(modifiedOnly: boolean): Promise<void> {
-		const editor = vscode.window.activeTextEditor;
-		if (!editor) {
-			return;
-		}
-		const count = await trailing.trim(editor, modifiedOnly);
-		if (!trailing.showStatusBarMessage) {
-			return;
-		}
-		const text = count > 0 ? `codelint：已删除 ${count} 处行尾空格` : NOTHING_TO_TRIM;
-		vscode.window.setStatusBarMessage(text, 3000);
-	}
-	context.subscriptions.push(vscode.commands.registerCommand("codelint.trimTrailingSpaces", async() => {
-		await trimTrailingSpaces(false);
-	}));
-	context.subscriptions.push(vscode.commands.registerCommand("codelint.trimTrailingSpacesInModifiedLines", async() => {
-		await trimTrailingSpaces(true);
-	}));
-	context.subscriptions.push(vscode.commands.registerCommand("codelint.highlightTrailingSpaces", () => {
-		const editor = vscode.window.activeTextEditor;
-		if (editor) {
-			trailing.highlight(editor);
-		}
 	}));
 	context.subscriptions.push(vscode.languages.registerCodeActionsProvider([{ scheme: "file" }, { scheme: "vscode-userdata" }], {
 		async provideCodeActions(document, _range, context) {
