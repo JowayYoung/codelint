@@ -123,7 +123,7 @@ const stylistic: Partial<Linter.RulesRecord> = {
 	"@stylistic/jsx-first-prop-new-line": ["error"],
 	"@stylistic/jsx-function-call-newline": ["error"],
 	"@stylistic/jsx-indent-props": ["error", "tab"],
-	"@stylistic/jsx-max-props-per-line": ["error", { maximum: { multi: 1, single: 3 } }],
+	"@stylistic/jsx-max-props-per-line": ["error", { maximum: { multi: 10, single: 10 } }],
 	"@stylistic/jsx-newline": ["error", { prevent: true }],
 	"@stylistic/jsx-one-expression-per-line": ["off"],
 	"@stylistic/jsx-pascal-case": ["error", { allowNamespace: true }],

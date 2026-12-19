@@ -1,7 +1,8 @@
 .DS_Store
 .claude
+.next
 coverage
 dist
-dist-vscode
 node_modules
+*.tsbuildinfo
 *.vsix

@@ -3,11 +3,11 @@ import type { CodelintConfig } from "@codelint/api";
 export default {
 	eslint: {
 		enable: true,
-		ignores: ["public/**"]
+		ignores: ["packages/website/next-env.d.ts"]
 	},
 	htmllint: {
 		enable: true,
-		ignores: ["public/**"]
+		ignores: []
 	},
 	jsonlint: {
 		enable: true,
@@ -19,11 +19,11 @@ export default {
 	},
 	prettier: {
 		enable: true,
-		ignores: ["public/**"]
+		ignores: []
 	},
 	stylelint: {
 		enable: true,
-		ignores: ["public/**"]
+		ignores: []
 	},
 	yamllint: {
 		enable: true,

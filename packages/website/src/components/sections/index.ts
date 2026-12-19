@@ -1,0 +1,11 @@
+export { Autofix } from "./autofix";
+export { Cta } from "./cta";
+export { Editor } from "./editor";
+export { Faq } from "./faq";
+export { Features } from "./features";
+export { Footer } from "./footer";
+export { Header } from "./header";
+export { Hero } from "./hero";
+export { Languages } from "./languages";
+export { Rules } from "./rules";
+export { Usage } from "./usage";

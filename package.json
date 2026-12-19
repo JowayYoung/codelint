@@ -22,7 +22,8 @@
 		"purge": "pnpm run purge:dist && pnpm run purge:cache",
 		"purge:cache": "pnpm -r exec -- rimraf node_modules && rimraf node_modules pnpm-lock.yaml",
 		"purge:dist": "pnpm -r exec -- rimraf dist",
-		"test": "vitest run"
+		"test": "vitest run",
+		"web:dev": "pnpm --filter @codelint/website run dev"
 	},
 	"devDependencies": {
 		"@codelint/api": "workspace:*",

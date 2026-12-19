@@ -1,0 +1,27 @@
+<!--
+  easy-codelint 标识：左侧是被校验的代码行，右侧是一枚判定通过的勾。
+  public/logo-dark.svg 与 public/icon.png 由本文件生成，运行 npm run icon 重新生成。
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-label="easy-codelint">
+	<title>easy-codelint</title>
+	<style>
+		.plate {
+			fill: #f4f4f5;
+		}
+		.code {
+			stroke: #a1a1aa;
+		}
+		.mark {
+			stroke: #059669;
+		}
+	</style>
+	<rect class="plate" width="64" height="64" rx="15" />
+	<g class="code" fill="none" stroke-width="3" stroke-linecap="round">
+		<path d="M9 20 H28" />
+		<path d="M9 26 H21" />
+		<path d="M9 32 H26" />
+		<path d="M9 38 H20" />
+		<path d="M9 44 H25" />
+	</g>
+	<path class="mark" d="M27 32 L35 44 L53 18" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
