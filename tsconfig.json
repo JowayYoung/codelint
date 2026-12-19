@@ -1,9 +1,6 @@
 {
 	"compilerOptions": {
-		"allowImportingTsExtensions": true,
 		"allowJs": true,
-		"experimentalDecorators": true,
-		"forceConsistentCasingInFileNames": true,
 		"jsx": "preserve",
 		"lib": [
 			"DOM",
@@ -45,8 +42,6 @@
 		"removeComments": true,
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
-		"sourceMap": false,
-		"strict": true,
 		"target": "es2022",
 		"types": [
 			"node"
