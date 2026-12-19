@@ -1,7 +1,7 @@
 {
 	"name": "@codelint/skill",
 	"version": "1.0.0",
-	"description": "codelint 的 AI Skill，让编码助手在写完代码后自动跑一遍校验并修到通过",
+	"description": "Codelint Skill",
 	"keywords": [
 		"codelint",
 		"ai",

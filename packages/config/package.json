@@ -1,7 +1,7 @@
 {
 	"name": "@codelint/config",
 	"version": "1.0.0",
-	"description": "codelint 内置的各校验器预设配置与自定义 Eslint 规则",
+	"description": "Codelint Config",
 	"keywords": [
 		"codelint",
 		"eslint",

@@ -5,6 +5,6 @@
 coverage
 dist
 node_modules
+*.map
 *.tsbuildinfo
 *.vsix
-tsup.config.bundled_*.mjs

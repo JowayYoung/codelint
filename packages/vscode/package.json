@@ -2,7 +2,7 @@
 	"name": "@codelint/vscode",
 	"displayName": "Codelint",
 	"version": "1.0.0",
-	"description": "在 VSCode 类 IDE 中校验并自动修复代码，整合 Htmllint、 Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier",
+	"description": "Codelint VSCode Extension",
 	"license": "MIT",
 	"private": true,
 	"author": {

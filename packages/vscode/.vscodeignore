@@ -3,12 +3,12 @@ node_modules
 src
 test
 public/*
-!public/icon.png
-*.config.ts
 .DS_Store
 .vscodeignore
 pnpm-lock.yaml
 pnpm-workspace.yaml
 tsconfig.json
-**/*.map
-**/*.vsix
+!public/icon.png
+*.config.ts
+*.map
+*.vsix

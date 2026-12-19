@@ -1,7 +1,7 @@
 {
 	"name": "@codelint/cli",
 	"version": "1.0.0",
-	"description": "codelint 命令行工具，一条命令校验并修复整个仓库的代码风格",
+	"description": "Codelint CLI",
 	"keywords": [
 		"codelint",
 		"lint",

@@ -1,7 +1,7 @@
 {
 	"name": "@codelint/core",
 	"version": "1.0.0",
-	"description": "codelint 校验引擎，整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint 与 Prettier",
+	"description": "Codelint Core",
 	"keywords": [
 		"codelint",
 		"lint",

@@ -1,7 +1,7 @@
 {
 	"name": "@codelint/api",
 	"version": "1.0.0",
-	"description": "codelint 对外门面：校验接口、内置预设与配置文件部署",
+	"description": "Codelint API",
 	"keywords": [
 		"codelint",
 		"lint",
