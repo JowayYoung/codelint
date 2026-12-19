@@ -1,24 +1,29 @@
-import type { LinterName } from "@codelint/api";
+import type { LinterName } from "@codelint/api/light";
 import type { TextDocument } from "vscode";
 import { dirname, extname } from "node:path";
-import { getLinterNamesForFile, isPrettierScope, LINTER_NAMES } from "@codelint/api";
+import { getLinterNamesForFile, isPrettierScope, LINTER_NAMES } from "@codelint/api/light";
 import * as vscode from "vscode";
 
+import { LintClient } from "./client";
 import { toDiagnostic } from "./diagnostic";
-import { LintService } from "./service";
 import { TrailingSpaces } from "./trailing";
 
-const DEBOUNCE_DELAY = 300;
+const LINT_DELAY = 300;
 const MAX_TEXT_LENGTH = 1_000_000;
 const NOTHING_TO_FIX = "codelint：未发现可修复的问题";
 const DISABLED_TEXT = "codelint：已禁用，请在设置中开启";
 const FIX_ACTION_TITLE = "Codelint：修复所有可自动修复的问题";
+const SUPPORTED_SCHEMES = new Set(["file", "vscode-userdata"]);
+
+interface DocumentState {
+	generation: number
+	needsFix?: boolean
+	version: number
+}
 
 function getSetting<T>(key: string, fallback: T): T {
 	return vscode.workspace.getConfiguration("codelint").get<T>(key, fallback);
 }
-
-const SUPPORTED_SCHEMES = new Set(["file", "vscode-userdata"]);
 
 function isSupported(document: TextDocument): boolean {
 	if (!SUPPORTED_SCHEMES.has(document.uri.scheme)) {
@@ -45,100 +50,128 @@ function isOwnDiagnostic(diagnostic: vscode.Diagnostic): boolean {
 }
 
 function activate(context: vscode.ExtensionContext): void {
+	const client = new LintClient();
 	const diagnostics = vscode.languages.createDiagnosticCollection("codelint");
-	const trailing = new TrailingSpaces();
-	const services = new Map<string, LintService>();
+	const states = new Map<string, DocumentState>();
 	const timers = new Map<string, ReturnType<typeof setTimeout>>();
-	const generations = new Map<string, number>();
-	function getService(document: TextDocument): LintService {
+	const trailing = new TrailingSpaces();
+	function getRoot(document: TextDocument): string {
 		const folder = vscode.workspace.getWorkspaceFolder(document.uri);
-		const root = folder?.uri.fsPath ?? dirname(document.uri.fsPath);
-		const cached = services.get(root);
-		if (cached) {
-			return cached;
-		}
-		const service = new LintService(root);
-		services.set(root, service);
-		return service;
+		return folder?.uri.fsPath ?? dirname(document.uri.fsPath);
 	}
-	function nextGeneration(document: TextDocument): { generation: number; key: string } {
+	function invalidate(document: TextDocument): void {
 		const key = document.uri.toString();
-		const generation = (generations.get(key) ?? 0) + 1;
-		generations.set(key, generation);
-		return { generation, key };
-	}
-	function highlightEditors(document: TextDocument): void {
-		for (const editor of vscode.window.visibleTextEditors) {
-			if (editor.document === document) {
-				trailing.highlight(editor);
-			}
+		const state = states.get(key);
+		if (state) {
+			state.generation++;
+			state.needsFix = undefined;
+			state.version = document.version;
+			return;
 		}
+		states.set(key, { generation: 1, version: document.version });
+	}
+	function isClean(document: TextDocument): boolean {
+		const state = states.get(document.uri.toString());
+		return state !== undefined && state.version === document.version && state.needsFix === false;
 	}
 	async function lintDocument(document: TextDocument): Promise<void> {
-		if (!getSetting("enable", true) || !isSupported(document)) {
+		if (!getSetting("enable", true) || !getSetting("lintOnChange", true) || !isSupported(document)) {
 			return;
 		}
 		const text = document.getText();
 		if (text.length > MAX_TEXT_LENGTH) {
 			return;
 		}
-		const { generation, key } = nextGeneration(document);
+		const key = document.uri.toString();
+		let state = states.get(key);
+		if (!state) {
+			state = { generation: 0, version: document.version };
+			states.set(key, state);
+		}
+		const generation = state.generation;
 		try {
-			const result = await getService(document).lintText(document.uri.fsPath, text, false);
-			if (generations.get(key) === generation && !document.isClosed) {
-				diagnostics.set(document.uri, result.problems.map(problem => toDiagnostic(problem)));
+			const response = await client.request({
+				filePath: document.uri.fsPath,
+				fix: false,
+				root: getRoot(document),
+				text
+			});
+			const current = states.get(key);
+			if (!current || current.generation !== generation || document.isClosed) {
+				return;
 			}
+			if (response.error) {
+				diagnostics.delete(document.uri);
+				return;
+			}
+			diagnostics.set(document.uri, response.problems.map(problem => toDiagnostic(problem)));
+			current.needsFix = response.needsFix;
+			current.version = document.version;
 		} catch {
-			if (generations.get(key) === generation) {
+			const current = states.get(key);
+			if (current && current.generation === generation) {
 				diagnostics.delete(document.uri);
 			}
 		}
 	}
-	async function computeFixedContent(document: TextDocument, text: string): Promise<string | null> {
+	async function requestFix(document: TextDocument, text: string): Promise<string | null> {
 		if (text.length > MAX_TEXT_LENGTH) {
 			return null;
 		}
 		try {
-			const result = await getService(document).lintText(document.uri.fsPath, text, true);
-			return result.fixed ? result.content : text;
+			const response = await client.request({
+				filePath: document.uri.fsPath,
+				fix: true,
+				root: getRoot(document),
+				text
+			});
+			if (response.error) {
+				return null;
+			}
+			return response.content ?? null;
 		} catch {
 			return null;
 		}
 	}
-	async function buildFix(document: TextDocument): Promise<vscode.TextEdit[]> {
-		if (!getSetting("enable", true)) {
-			return [];
-		}
-		const content = await computeFixedContent(document, document.getText());
-		if (content === null || content === document.getText()) {
-			return [];
-		}
-		return [vscode.TextEdit.replace(fullRange(document), content)];
-	}
 	async function buildSaveEdit(document: TextDocument, fixOnSave: boolean): Promise<vscode.TextEdit[]> {
 		const text = document.getText();
-		let content = trailing.shouldTrimOnSave(document) ? trailing.trimDocument(document) : text;
-		if (fixOnSave) {
-			content = await computeFixedContent(document, content) ?? content;
+		const trimmed = trailing.shouldTrimOnSave(document) ? trailing.trimDocument(document) : text;
+		if (fixOnSave && trimmed === text && isClean(document)) {
+			return [];
 		}
+		const content = fixOnSave ? await requestFix(document, trimmed) ?? trimmed : trimmed;
 		if (content === text) {
 			return [];
 		}
 		return [vscode.TextEdit.replace(fullRange(document), content)];
 	}
+	async function buildFix(document: TextDocument): Promise<vscode.TextEdit[]> {
+		if (!getSetting("enable", true)) {
+			return [];
+		}
+		const text = document.getText();
+		const content = await requestFix(document, text);
+		if (content === null || content === text) {
+			return [];
+		}
+		return [vscode.TextEdit.replace(fullRange(document), content)];
+	}
+	context.subscriptions.push(client);
 	context.subscriptions.push(diagnostics);
 	context.subscriptions.push(trailing);
 	context.subscriptions.push(vscode.workspace.onDidOpenTextDocument(document => {
 		if (trailing.live) {
-			highlightEditors(document);
+			trailing.scheduleHighlight();
 		}
+		invalidate(document);
 		void lintDocument(document);
 	}));
 	context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(event => {
 		if (trailing.live) {
-			highlightEditors(event.document);
+			trailing.scheduleHighlight();
 		}
-		if (!getSetting("enable", true) || !isSupported(event.document)) {
+		invalidate(event.document);
+		if (!getSetting("enable", true) || !getSetting("lintOnChange", true) || !isSupported(event.document)) {
 			return;
 		}
 		const key = event.document.uri.toString();
@@ -149,12 +182,12 @@ function activate(context: vscode.ExtensionContext): void {
 		timers.set(key, setTimeout(() => {
 			timers.delete(key);
 			void lintDocument(event.document);
-		}, DEBOUNCE_DELAY));
+		}, getSetting("lintDelay", LINT_DELAY)));
 	}));
 	context.subscriptions.push(vscode.workspace.onDidCloseTextDocument(document => {
 		diagnostics.delete(document.uri);
 		const key = document.uri.toString();
-		generations.delete(key);
+		states.delete(key);
 		const timer = timers.get(key);
 		if (timer) {
 			clearTimeout(timer);
@@ -171,24 +204,23 @@ function activate(context: vscode.ExtensionContext): void {
 				clearTimeout(timer);
 			}
 			timers.clear();
-			generations.clear();
+			states.clear();
 			diagnostics.clear();
 			return;
 		}
-		for (const document of vscode.workspace.textDocuments) {
+		const active = vscode.window.activeTextEditor?.document;
+		const documents = [...vscode.workspace.textDocuments];
+		if (active) {
+			documents.sort((left, right) => left === active ? -1 : right === active ? 1 : 0);
+		}
+		for (const document of documents) {
+			invalidate(document);
 			void lintDocument(document);
 		}
 	}));
 	context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(editor => {
 		if (editor && trailing.live) {
 			trailing.highlight(editor);
-		}
-	}));
-	context.subscriptions.push(vscode.window.onDidChangeVisibleTextEditors(editors => {
-		for (const editor of editors) {
-			if (trailing.live) {
-				trailing.highlight(editor);
-			}
 		}
 	}));
 	context.subscriptions.push(vscode.workspace.onWillSaveTextDocument(event => {
@@ -247,9 +279,13 @@ function activate(context: vscode.ExtensionContext): void {
 		providedCodeActionKinds: [vscode.CodeActionKind.QuickFix]
 	}));
 	for (const document of vscode.workspace.textDocuments) {
+		invalidate(document);
 		void lintDocument(document);
 	}
 	trailing.highlightVisibleEditors();
+	if (vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0) {
+		client.warmup();
+	}
 }
 
 export { activate };

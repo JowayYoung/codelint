@@ -88,6 +88,17 @@
 					"type": "boolean",
 					"default": true,
 					"description": "保存文件时自动修复并格式化"
+				},
+				"codelint.lintDelay": {
+					"type": "number",
+					"default": 300,
+					"minimum": 0,
+					"description": "停止输入多少毫秒后触发校验"
+				},
+				"codelint.lintOnChange": {
+					"type": "boolean",
+					"default": true,
+					"description": "编辑文件时自动校验"
 				}
 			}
 		}

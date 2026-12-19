@@ -3,15 +3,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { LintService } from "../src/service";
+import { ConfigService } from "../src/config";
 
 function createProject(): string {
 	return mkdtempSync(join(tmpdir(), "codelint-vscode-"));
 }
 
-describe("LintService", () => {
+describe("ConfigService", () => {
 	it("没有配置文件时用默认配置", async() => {
-		const service = new LintService(createProject());
+		const service = new ConfigService(createProject());
 		const config = await service.getConfig();
 		expect(config.eslint.enable).toBe(true);
 		expect(config.prettier.enable).toBe(true);
@@ -19,7 +19,7 @@ describe("LintService", () => {
 	it("读取项目里的配置文件", async() => {
 		const root = createProject();
 		writeFileSync(join(root, "codelint.config.json"), "{\"eslint\":{\"enable\":false}}", "utf8");
-		const service = new LintService(root);
+		const service = new ConfigService(root);
 		const config = await service.getConfig();
 		expect(config.eslint.enable).toBe(false);
 		expect(config.stylelint.enable).toBe(false);
@@ -27,7 +27,7 @@ describe("LintService", () => {
 	it("配置里写了段落就启用", async() => {
 		const root = createProject();
 		writeFileSync(join(root, "codelint.config.json"), "{\"eslint\":{\"enable\":true},\"stylelint\":{\"enable\":true}}", "utf8");
-		const service = new LintService(root);
+		const service = new ConfigService(root);
 		const config = await service.getConfig();
 		expect(config.eslint.enable).toBe(true);
 		expect(config.stylelint.enable).toBe(true);
@@ -35,7 +35,7 @@ describe("LintService", () => {
 	it("重复读取时走缓存", async() => {
 		const root = createProject();
 		writeFileSync(join(root, "codelint.config.json"), "{\"eslint\":{\"enable\":true}}", "utf8");
-		const service = new LintService(root);
+		const service = new ConfigService(root);
 		const first = await service.getConfig();
 		const second = await service.getConfig();
 		expect(second).toBe(first);
@@ -44,19 +44,12 @@ describe("LintService", () => {
 		const root = createProject();
 		const file = join(root, "codelint.config.json");
 		writeFileSync(file, "{\"eslint\":{\"enable\":false}}", "utf8");
-		const service = new LintService(root);
+		const service = new ConfigService(root);
 		expect((await service.getConfig()).eslint.enable).toBe(false);
 		await new Promise(resolve => {
 			setTimeout(resolve, 20);
 		});
 		writeFileSync(file, "{\"eslint\":{\"enable\":true}}", "utf8");
 		expect((await service.getConfig()).eslint.enable).toBe(true);
-	});
-	it("能校验文本并返回问题", async() => {
-		const root = createProject();
-		writeFileSync(join(root, "codelint.config.json"), "{\"eslint\":{\"enable\":true}}", "utf8");
-		const service = new LintService(root);
-		const result = await service.lintText(join(root, "a.ts"), "const msg = 'demo'\n", false);
-		expect(result.problems.length).toBeGreaterThan(0);
 	});
 });

@@ -8,6 +8,7 @@ import { readTextFile, stripTrailingNewlines, writeTextFile } from "../utils";
 
 interface MarkdownContentResult {
 	content: string
+	needsFix: boolean
 	problems: LintProblem[]
 }
 
@@ -67,9 +68,12 @@ async function lintContents(contents: Record<string, string>, fix: boolean): Pro
 		}
 	}
 	for (const file of Object.keys(contents)) {
+		const problems = toProblems(errorsMap[file] ?? [], file);
+		const content = fix ? current[file] : contents[file];
 		output.set(file, {
-			content: fix ? current[file] : contents[file],
-			problems: toProblems(errorsMap[file] ?? [], file)
+			content,
+			needsFix: fix ? content !== contents[file] : problems.some(problem => problem.fixable),
+			problems
 		});
 	}
 	return output;
@@ -106,6 +110,7 @@ async function lintMarkdownlintText(options: TextLintOptions): Promise<TextLintR
 	return {
 		content,
 		fixed: content !== options.text,
+		needsFix: result?.needsFix ?? false,
 		problems: result?.problems ?? []
 	};
 }

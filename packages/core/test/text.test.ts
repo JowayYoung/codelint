@@ -250,6 +250,54 @@ describe("runCodelintText", () => {
 		});
 		expect(result.problems.some(problem => problem.rule === "@typescript-eslint/no-unused-vars")).toBe(true);
 	});
+	it("干净文件不会被标记为需要修复", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.json"),
+			fix: false,
+			text: "{\n\t\"name\": \"demo\"\n}"
+		});
+		expect(result.needsFix).toBe(false);
+	});
+	it("格式不一致的文件会被标记为需要修复", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.json"),
+			fix: false,
+			text: "{\"name\":\"demo\"}\n"
+		});
+		expect(result.needsFix).toBe(true);
+	});
+	it("有可修复问题时会被标记为需要修复", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.ts"),
+			fix: false,
+			text: "const unused = 1;\n"
+		});
+		expect(result.needsFix).toBe(true);
+	});
+	it("修复后的内容不再需要修复", async() => {
+		const dir = createFixture();
+		const filePath = join(dir, "a.json");
+		const fixed = await runCodelintText({
+			cwd: dir,
+			filePath,
+			fix: true,
+			text: "{\"name\":\"demo\"}\n"
+		});
+		expect(fixed.content).toBe("{\n\t\"name\": \"demo\"\n}");
+		const recheck = await runCodelintText({
+			cwd: dir,
+			filePath,
+			fix: false,
+			text: fixed.content
+		});
+		expect(recheck.needsFix).toBe(false);
+	});
 	it("filePath 位于 cwd 外时会抛错", async() => {
 		const dir = createFixture();
 		await expect(runCodelintText({

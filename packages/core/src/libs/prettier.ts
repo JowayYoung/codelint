@@ -33,6 +33,7 @@ async function lintPrettierText(options: TextLintOptions): Promise<TextLintResul
 		return {
 			content: fixed ? content : options.text,
 			fixed,
+			needsFix: content !== options.text,
 			problems: []
 		};
 	}
@@ -46,12 +47,14 @@ async function lintPrettierText(options: TextLintOptions): Promise<TextLintResul
 		return {
 			content: fixed ? content : options.text,
 			fixed,
+			needsFix: content !== options.text,
 			problems: []
 		};
 	} catch(error) {
 		return {
 			content: options.text,
 			fixed: false,
+			needsFix: false,
 			problems: [toProblem(error as PrettierSyntaxError, options.filePath)]
 		};
 	}

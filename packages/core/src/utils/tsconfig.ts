@@ -8,22 +8,37 @@ interface TsConfigFilesCache {
 	mtime: number
 }
 
+interface TsConfigPathCache {
+	checkedAt: number
+	path: string | null
+}
+
 const tsConfigFilesCache = new Map<string, TsConfigFilesCache>();
-const REFRESH_INTERVAL = 1000;
+const tsConfigPathCache = new Map<string, TsConfigPathCache>();
+const REFRESH_INTERVAL = 5000;
 
 function findTsConfig(cwd: string): string | null {
+	const now = Date.now();
+	const cached = tsConfigPathCache.get(cwd);
+	if (cached && now - cached.checkedAt < REFRESH_INTERVAL) {
+		return cached.path;
+	}
 	let dir = resolve(cwd);
+	let path: string | null = null;
 	while (true) {
 		const file = resolve(dir, "tsconfig.json");
 		if (existsSync(file)) {
-			return file;
+			path = file;
+			break;
 		}
 		const parent = dirname(dir);
 		if (parent === dir) {
-			return null;
+			break;
 		}
 		dir = parent;
 	}
+	tsConfigPathCache.set(cwd, { checkedAt: now, path });
+	return path;
 }
 
 function collectTsConfigFiles(tsConfigPath: string): Set<string> {
@@ -55,4 +70,13 @@ function getTsConfigFiles(tsConfigPath: string, probe?: string): Set<string> {
 	return files;
 }
 
-export { findTsConfig, getTsConfigFiles };
+function getTsConfigMtime(tsConfigPath: string): number {
+	return statSync(tsConfigPath).mtimeMs;
+}
+
+function clearTsConfigCache(): void {
+	tsConfigFilesCache.clear();
+	tsConfigPathCache.clear();
+}
+
+export { clearTsConfigCache, collectTsConfigFiles, findTsConfig, getTsConfigFiles, getTsConfigMtime };

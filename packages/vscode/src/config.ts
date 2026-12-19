@@ -1,6 +1,6 @@
-import type { ResolvedCodelintConfig, TextLintResult } from "@codelint/api";
+import type { ResolvedCodelintConfig } from "@codelint/api";
 import { statSync } from "node:fs";
-import { defaultCodelintConfig, findConfigFile, loadCodelintConfig, resolveCodelintConfig, runCodelintText } from "@codelint/api";
+import { defaultCodelintConfig, findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "@codelint/api";
 
 interface ConfigSnapshot {
 	mtime: number
@@ -8,7 +8,7 @@ interface ConfigSnapshot {
 	resolved: ResolvedCodelintConfig
 }
 
-class LintService {
+class ConfigService {
 	private snapshot: ConfigSnapshot | null = null;
 	constructor(private readonly root: string) {}
 	async getConfig(): Promise<ResolvedCodelintConfig> {
@@ -25,10 +25,6 @@ class LintService {
 		this.snapshot = { mtime, path, resolved };
 		return resolved;
 	}
-	async lintText(filePath: string, text: string, fix: boolean): Promise<TextLintResult> {
-		const config = await this.getConfig();
-		return await runCodelintText({ config, cwd: this.root, filePath, fix, text });
-	}
 }
 
-export { LintService };
+export { ConfigService };

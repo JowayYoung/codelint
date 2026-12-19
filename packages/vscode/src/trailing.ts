@@ -1,10 +1,11 @@
-import type { TrailingRegion } from "@codelint/api";
-import { findTrailingRegions, trimRegions } from "@codelint/api";
+import type { TrailingRegion } from "@codelint/api/light";
+import { findTrailingRegions, trimRegions } from "@codelint/api/light";
 import * as vscode from "vscode";
 
 const MAX_HIGHLIGHT_LENGTH = 1_000_000;
 const IGNORE_LANGUAGES = ["markdown", "mdx"];
 const IGNORE_SCHEMES = ["output"];
+const HIGHLIGHT_DELAY = 150;
 
 function createDecoration(): vscode.TextEditorDecorationType {
 	return vscode.window.createTextEditorDecorationType({
@@ -16,12 +17,19 @@ function createDecoration(): vscode.TextEditorDecorationType {
 	});
 }
 
+function toSignature(regions: TrailingRegion[]): string {
+	return regions.map(region => `${region.start}:${region.end}`).join(",");
+}
+
 class TrailingSpaces {
+	private applied = new WeakMap<vscode.TextEditor, string>();
 	private decoration: vscode.TextEditorDecorationType;
+	private timer: ReturnType<typeof setTimeout> | null = null;
 	constructor() {
 		this.decoration = createDecoration();
 	}
 	dispose(): void {
+		this.cancel();
 		this.decoration.dispose();
 	}
 	get pluginEnable(): boolean {
@@ -46,9 +54,28 @@ class TrailingSpaces {
 		}
 		return findTrailingRegions(text, { includeEmptyLines: true, pattern: "[ \\t]+" });
 	}
+	cancel(): void {
+		if (this.timer) {
+			clearTimeout(this.timer);
+			this.timer = null;
+		}
+	}
+	scheduleHighlight(): void {
+		this.cancel();
+		this.timer = setTimeout(() => {
+			this.timer = null;
+			this.highlightVisibleEditors();
+		}, HIGHLIGHT_DELAY);
+	}
 	highlight(editor: vscode.TextEditor): void {
 		const document = editor.document;
-		const ranges = this.getRegions(document).map(region => new vscode.Range(document.positionAt(region.start), document.positionAt(region.end)));
+		const regions = this.getRegions(document);
+		const signature = toSignature(regions);
+		if (this.applied.get(editor) === signature) {
+			return;
+		}
+		this.applied.set(editor, signature);
+		const ranges = regions.map(region => new vscode.Range(document.positionAt(region.start), document.positionAt(region.end)));
 		editor.setDecorations(this.decoration, ranges);
 	}
 	highlightVisibleEditors(): void {

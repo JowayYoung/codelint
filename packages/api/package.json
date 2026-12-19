@@ -36,6 +36,11 @@
 			"types": "./dist/deploy.d.ts",
 			"import": "./dist/deploy.js",
 			"default": "./dist/deploy.js"
+		},
+		"./light": {
+			"types": "./dist/light.d.ts",
+			"import": "./dist/light.js",
+			"default": "./dist/light.js"
 		}
 	},
 	"files": [

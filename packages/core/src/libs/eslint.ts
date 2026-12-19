@@ -5,11 +5,19 @@ import { ESLint as Eslint } from "eslint";
 import TypescriptEslint from "typescript-eslint";
 
 import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../base";
-import { findTsConfig, getTsConfigFiles } from "../utils";
+import { clearTsConfigCache, findTsConfig, getTsConfigFiles, getTsConfigMtime } from "../utils";
 
 type EslintMode = "typed" | "untyped";
 
+interface EslintModeCache {
+	checkedAt: number
+	mode: EslintMode
+	mtime: number
+}
+
 const eslintCache = new Map<string, Eslint>();
+const eslintModeCache = new Map<string, EslintModeCache>();
+const MODE_REFRESH_INTERVAL = 5000;
 
 function toRelativePath(base: string, file: string): string {
 	return relative(base, file).split(sep)
@@ -35,8 +43,17 @@ function getEslintMode(cwd: string, file: string): EslintMode {
 	if (isOutsidePath(key)) {
 		return "untyped";
 	}
+	const mtime = getTsConfigMtime(tsConfigPath);
+	const cacheKey = `${tsConfigPath}|${key}`;
+	const now = Date.now();
+	const cached = eslintModeCache.get(cacheKey);
+	if (cached && cached.mtime === mtime && (cached.mode === "typed" || now - cached.checkedAt < MODE_REFRESH_INTERVAL)) {
+		return cached.mode;
+	}
 	const covered = getTsConfigFiles(tsConfigPath, key);
-	return covered.has(key) ? "typed" : "untyped";
+	const mode: EslintMode = covered.has(key) ? "typed" : "untyped";
+	eslintModeCache.set(cacheKey, { checkedAt: now, mode, mtime });
+	return mode;
 }
 
 function buildConfig(cwd: string, mode: EslintMode): Linter.Config[] {
@@ -62,8 +79,7 @@ function buildConfig(cwd: string, mode: EslintMode): Linter.Config[] {
 }
 
 function getEslint(cwd: string, mode: EslintMode, fix: boolean): Eslint {
-	const tsConfigRoot = getTsConfigRoot(cwd);
-	const key = `${cwd}|${tsConfigRoot}|${mode}|${fix}`;
+	const key = `${cwd}|${mode}|${fix}`;
 	const cached = eslintCache.get(key);
 	if (cached) {
 		return cached;
@@ -127,7 +143,8 @@ async function lintEslint(context: LintContext): Promise<LintResult> {
 
 async function lintEslintText(options: TextLintOptions): Promise<TextLintResult> {
 	const mode = getEslintMode(options.cwd, options.filePath);
-	const eslint = getEslint(options.cwd, mode, options.fix ?? true);
+	const fix = options.fix ?? true;
+	const eslint = getEslint(options.cwd, mode, fix);
 	const results = await eslint.lintText(options.text, { filePath: options.filePath, warnIgnored: false });
 	const problems: LintProblem[] = [];
 	let content = options.text;
@@ -139,9 +156,16 @@ async function lintEslintText(options: TextLintOptions): Promise<TextLintResult>
 	}
 	return {
 		content,
-		fixed: content !== options.text,
+		fixed: fix && content !== options.text,
+		needsFix: fix ? content !== options.text : problems.some(problem => problem.fixable),
 		problems
 	};
 }
 
-export { lintEslint, lintEslintText };
+function clearEslintCache(): void {
+	eslintCache.clear();
+	eslintModeCache.clear();
+	clearTsConfigCache();
+}
+
+export { clearEslintCache, lintEslint, lintEslintText };

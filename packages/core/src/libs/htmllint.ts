@@ -21,6 +21,7 @@ function lintHtmlText(options: TextLintOptions): TextLintResult {
 	return {
 		content: fixed ? result.content : options.text,
 		fixed,
+		needsFix: fixable,
 		problems
 	};
 }

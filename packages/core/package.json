@@ -38,6 +38,11 @@
 			"types": "./dist/langs.d.ts",
 			"import": "./dist/langs.js",
 			"default": "./dist/langs.js"
+		},
+		"./light": {
+			"types": "./dist/light.d.ts",
+			"import": "./dist/light.js",
+			"default": "./dist/light.js"
 		}
 	},
 	"files": [

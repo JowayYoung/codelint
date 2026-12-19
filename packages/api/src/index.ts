@@ -21,6 +21,7 @@ export { deployConfig } from "./deploy";
 export { eslintConfig, markdownlintConfig, prettierConfig, stylelintConfig } from "@codelint/config";
 export { LINTER_NAMES } from "@codelint/config/names";
 export {
+	clearEslintCache,
 	defaultCodelintConfig,
 	findConfigFile,
 	findTrailingRegions,

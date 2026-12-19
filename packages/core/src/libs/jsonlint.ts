@@ -26,6 +26,7 @@ function lintJsonlintText(options: TextLintOptions): TextLintResult {
 	return {
 		content: fixed ? result.content : options.text,
 		fixed,
+		needsFix: changed,
 		problems
 	};
 }

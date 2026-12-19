@@ -5,7 +5,8 @@ export default defineConfig({
 	dts: true,
 	entry: {
 		deploy: "src/deploy.ts",
-		index: "src/index.ts"
+		index: "src/index.ts",
+		light: "src/light.ts"
 	},
 	format: [
 		"esm"

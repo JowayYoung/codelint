@@ -3,7 +3,8 @@ import { defineConfig } from "tsup";
 export default defineConfig({
 	clean: true,
 	entry: {
-		extension: "src/index.ts"
+		extension: "src/index.ts",
+		worker: "src/worker.ts"
 	},
 	external: [
 		"vscode"

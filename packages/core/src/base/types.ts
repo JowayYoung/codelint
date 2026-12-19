@@ -75,6 +75,7 @@ interface TextLintOptions {
 interface TextLintResult {
 	content: string
 	fixed: boolean
+	needsFix?: boolean
 	problems: LintProblem[]
 }
 

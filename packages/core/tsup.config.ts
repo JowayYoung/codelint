@@ -5,7 +5,8 @@ export default defineConfig({
 	dts: true,
 	entry: {
 		index: "src/index.ts",
-		langs: "src/langs/index.ts"
+		langs: "src/langs/index.ts",
+		light: "src/light.ts"
 	},
 	format: [
 		"esm"

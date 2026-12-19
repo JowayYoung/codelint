@@ -58,35 +58,74 @@ function supportsFile(name: LinterName, filePath: string): boolean {
 	return name === "prettier" ? isPrettierScope(filePath) : isLinterFile(name, filePath);
 }
 
-async function runCodelintText(options: TextLintOptions): Promise<TextLintResult> {
-	const config = options.config ?? defaultCodelintConfig();
-	const names = options.linters ?? LINTER_ORDER;
-	const filePath = resolveInsideCwd(options.cwd, options.filePath);
+function mergeNeedsFix(current: boolean | undefined, next: boolean | undefined): boolean | undefined {
+	if (next === true) {
+		return true;
+	}
+	if (next === undefined) {
+		return current === true ? true : undefined;
+	}
+	return current;
+}
+
+async function runFixChain(names: LinterName[], options: TextLintOptions, filePath: string): Promise<TextLintResult> {
 	const problems: LintProblem[] = [];
 	let content = options.text;
-	let fixed = false;
 	for (const name of names) {
-		if (!config[name].enable) {
-			continue;
-		}
-		if (!supportsFile(name, filePath)) {
-			continue;
-		}
-		if (isIgnored(filePath, getIgnores(name, config), options.cwd)) {
-			continue;
-		}
 		const result = await TEXT_RUNNERS[name]({ ...options, filePath, text: content });
 		problems.push(...result.problems.map(problem => ({ ...problem, linter: name })));
-		if (result.fixed) {
+		if (result.content !== content) {
 			content = result.content;
-			fixed = true;
 		}
 	}
 	return {
 		content,
-		fixed,
+		fixed: content !== options.text,
+		needsFix: content !== options.text,
 		problems
 	};
+}
+
+async function runParallel(names: LinterName[], options: TextLintOptions, filePath: string): Promise<TextLintResult> {
+	const settled = await Promise.allSettled(names.map(name => TEXT_RUNNERS[name]({ ...options, filePath, text: options.text })));
+	const problems: LintProblem[] = [];
+	let needsFix: boolean | undefined = false;
+	for (const [index, item] of settled.entries()) {
+		if (item.status === "rejected") {
+			throw item.reason;
+		}
+		const result = item.value;
+		problems.push(...result.problems.map(problem => ({ ...problem, linter: names[index] })));
+		needsFix = mergeNeedsFix(needsFix, result.needsFix);
+	}
+	return {
+		content: options.text,
+		fixed: false,
+		needsFix,
+		problems
+	};
+}
+
+async function runCodelintText(options: TextLintOptions): Promise<TextLintResult> {
+	const config = options.config ?? defaultCodelintConfig();
+	const fix = options.fix ?? true;
+	const names = options.linters ?? LINTER_ORDER;
+	const filePath = resolveInsideCwd(options.cwd, options.filePath);
+	const targets = names.filter(name => config[name].enable
+		&& supportsFile(name, filePath)
+		&& !isIgnored(filePath, getIgnores(name, config), options.cwd));
+	if (targets.length === 0) {
+		return {
+			content: options.text,
+			fixed: false,
+			needsFix: false,
+			problems: []
+		};
+	}
+	if (fix) {
+		return await runFixChain(targets, { ...options, fix }, filePath);
+	}
+	return await runParallel(targets, { ...options, fix: false }, filePath);
 }
 
 export { runCodelintText };

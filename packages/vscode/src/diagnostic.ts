@@ -1,4 +1,4 @@
-import type { LintProblem } from "@codelint/api";
+import type { LintProblem } from "@codelint/api/light";
 import { Diagnostic, DiagnosticSeverity, Position, Range } from "vscode";
 
 function toDiagnostic(problem: LintProblem): Diagnostic {

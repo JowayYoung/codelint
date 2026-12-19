@@ -26,6 +26,9 @@
 			"@codelint/api": [
 				"./packages/api/src/index.ts"
 			],
+			"@codelint/api/light": [
+				"./packages/api/src/light.ts"
+			],
 			"@codelint/config": [
 				"./packages/config/src/index.ts"
 			],
@@ -37,6 +40,9 @@
 			],
 			"@codelint/core/langs": [
 				"./packages/core/src/langs/index.ts"
+			],
+			"@codelint/core/light": [
+				"./packages/core/src/light.ts"
 			]
 		},
 		"removeComments": true,

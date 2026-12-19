@@ -30,6 +30,7 @@ async function lintYamllintText(options: TextLintOptions): Promise<TextLintResul
 	return {
 		content: fixed ? result.content : options.text,
 		fixed,
+		needsFix: fix ? fixable : undefined,
 		problems
 	};
 }

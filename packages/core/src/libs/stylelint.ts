@@ -116,13 +116,14 @@ async function lintStylelintText(options: TextLintOptions): Promise<TextLintResu
 	});
 	const item = result.results[0];
 	if (!item || item.ignored) {
-		return { content: options.text, fixed: false, problems: [] };
+		return { content: options.text, fixed: false, needsFix: false, problems: [] };
 	}
 	const content = result.code === undefined ? options.text : stripTrailingNewlines(result.code);
 	const fixed = fix && content !== options.text;
 	return {
 		content: fixed ? content : options.text,
 		fixed,
+		needsFix: fix ? content !== options.text : item.warnings.some(warning => Boolean(warning.fix)),
 		problems: toProblems(item, options.filePath)
 	};
 }

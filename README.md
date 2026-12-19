@@ -198,7 +198,7 @@ module.exports = {
 装上即用，不需要在项目里安装任何依赖，也不需要写配置文件。
 
 ```bash
-pnpm run pack:vsix
+pnpm run packext
 ```
 
 产物是 `packages/vscode/dist/codelint-<version>.vsix`，用 `code --install-extension packages/vscode/dist/codelint-<version>.vsix` 安装。
@@ -218,11 +218,21 @@ pnpm run pack:vsix
 | --- | --- | --- |
 | `codelint.enable` | `true` | 启用校验与自动修复 |
 | `codelint.fixOnSave` | `true` | 保存文件时自动修复并格式化 |
+| `codelint.lintOnChange` | `true` | 编辑文件时自动校验，关掉后只在保存时修复 |
+| `codelint.lintDelay` | `300` | 停止输入多少毫秒后触发校验 |
 
 ### 与配置文件的关系
 
 - 工作区里存在 `codelint.config.*` 时，插件按其中的 `enable` 与 `ignores` 执行
 - 不存在时，七个校验器默认全部开启，忽略规则沿用内置规则
+
+### 性能设计
+
+- 校验跑在独立的工作线程里，不占用扩展宿主的主线程，输入与命令响应不会被校验过程卡住
+- 编辑线程只加载轻量的文本工具，Eslint、Prettier、Stylelint 等依赖仅在工作线程内按需加载，扩展激活本身几乎不耗时
+- 停止输入 `codelint.lintDelay` 毫秒后才触发校验，同一文件的连续请求只保留最后一次
+- 校验结果缓存复用，同一份内容重复校验不重复计算；文件没有可修复问题时保存直接放行
+- 停止输入一段时间后会在后台预计算修复结果，之后的保存与快速修复基本即时返回
 
 ### 注意事项
 
