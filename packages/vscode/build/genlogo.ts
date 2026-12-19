@@ -20,7 +20,7 @@ function toDarkTheme(svg: string): string {
 }
 
 function rasterize(svg: string, target: string): void {
-	const stage = mkdtempSync(join(tmpdir(), "easy-codelint-logo-"));
+	const stage = mkdtempSync(join(tmpdir(), "codelint-logo-"));
 	try {
 		const file = join(stage, "logo.svg");
 		writeFileSync(file, svg, "utf8");
