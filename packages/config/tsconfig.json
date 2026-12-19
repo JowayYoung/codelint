@@ -1,8 +1,6 @@
 {
-	"compilerOptions": {
-		"noEmit": true
-	},
 	"exclude": [
+		"coverage",
 		"dist",
 		"node_modules"
 	],
@@ -10,6 +8,7 @@
 	"include": [
 		"src",
 		"test",
-		"tsup.config.ts"
+		"tsup.config.ts",
+		"vitest.config.ts"
 	]
 }

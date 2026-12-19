@@ -39,9 +39,6 @@
 			"default": "./dist/names.js"
 		}
 	},
-	"files": [
-		"dist"
-	],
 	"scripts": {
 		"build": "pnpm run check && tsup",
 		"check": "tsc --noEmit",
@@ -78,11 +75,15 @@
 		"@types/estree": "1.0.11",
 		"@types/node": "26.6.12",
 		"tsup": "9.0.0",
-		"typescript": "6.0.3"
+		"typescript": "6.0.3",
+		"vitest": "5.1.2"
 	},
 	"engines": {
 		"node": ">=26.0.0"
 	},
+	"files": [
+		"dist"
+	],
 	"publishConfig": {
 		"access": "public"
 	}

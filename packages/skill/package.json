@@ -25,6 +25,9 @@
 		"url": "https://github.com/JowayYoung/codelint/issues"
 	},
 	"type": "module",
+	"engines": {
+		"node": ">=26.0.0"
+	},
 	"files": [
 		"SKILL.md"
 	],
