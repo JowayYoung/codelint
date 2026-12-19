@@ -2,10 +2,26 @@
 	"name": "@codelint/webpack",
 	"version": "1.0.0",
 	"description": "codelint 的 webpack 插件，构建期校验并阻断代码风格问题",
+	"keywords": [
+		"codelint",
+		"webpack",
+		"webpack-plugin",
+		"lint",
+		"format"
+	],
 	"license": "MIT",
 	"author": {
 		"name": "JowayYoung",
 		"email": "young.joway@outlook.com"
+	},
+	"homepage": "https://github.com/JowayYoung/codelint",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/JowayYoung/codelint"
+	},
+	"bugs": {
+		"email": "young.joway@outlook.com",
+		"url": "https://github.com/JowayYoung/codelint/issues"
 	},
 	"type": "module",
 	"main": "./dist/index.js",
@@ -38,6 +54,9 @@
 	},
 	"peerDependencies": {
 		"webpack": ">=5.0.0"
+	},
+	"engines": {
+		"node": ">=26.0.0"
 	},
 	"publishConfig": {
 		"access": "public"

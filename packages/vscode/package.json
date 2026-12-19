@@ -9,12 +9,16 @@
 		"email": "young.joway@outlook.com"
 	},
 	"publisher": "JowayYoung",
+	"private": true,
 	"homepage": "https://github.com/JowayYoung/codelint",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/JowayYoung/codelint"
 	},
-	"private": true,
+	"bugs": {
+		"email": "young.joway@outlook.com",
+		"url": "https://github.com/JowayYoung/codelint/issues"
+	},
 	"type": "module",
 	"main": "./dist/extension.js",
 	"files": [
@@ -37,7 +41,8 @@
 		"@types/node": "26.6.12",
 		"@types/vscode": "1.146.0",
 		"tsup": "9.0.0",
-		"typescript": "6.0.3"
+		"typescript": "6.0.3",
+		"vitest": "5.1.2"
 	},
 	"engines": {
 		"vscode": "^1.146.0"

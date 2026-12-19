@@ -9,13 +9,15 @@ const FILE_NAMES: Record<ConfigFormat, string> = {
 	yaml: "codelint.config.yaml"
 };
 
+const TYPE_SOURCES = ["@codelint/cli", "@codelint/api"];
+
 const SECTIONS = LINTER_NAMES.map(name => `\t${name}: {\n\t\tenable: true,\n\t\tignores: []\n\t}`).join(",\n");
 
-const TS_TEMPLATE = `import type { CodelintConfig } from "@codelint/api";
-
-export default {
+const TS_BODY = `export default {
 ${SECTIONS}
-} satisfies CodelintConfig;`;
+}`;
+
+const TS_TEMPLATE = `${TS_BODY} satisfies CodelintConfig;`;
 
 const JS_TEMPLATE = `export default {
 ${SECTIONS}
@@ -30,13 +32,19 @@ const YAML_TEMPLATE = `${LINTER_NAMES.map(name => `${name}:\n  enable: true\n  i
 const TEMPLATES: Record<ConfigFormat, string> = {
 	js: JS_TEMPLATE,
 	json: JSON_TEMPLATE,
-	ts: TS_TEMPLATE,
+	ts: TS_BODY,
 	yaml: YAML_TEMPLATE
 };
 
-function renderTemplate(format: ConfigFormat): string {
-	return TEMPLATES[format];
+function renderTemplate(format: ConfigFormat, typeSource?: string | null): string {
+	if (format !== "ts") {
+		return TEMPLATES[format];
+	}
+	if (!typeSource) {
+		return TS_BODY;
+	}
+	return `import type { CodelintConfig } from "${typeSource}";\n\n${TS_TEMPLATE}`;
 }
 
 export type { ConfigFormat };
-export { renderTemplate, FILE_NAMES };
+export { renderTemplate, FILE_NAMES, TYPE_SOURCES };

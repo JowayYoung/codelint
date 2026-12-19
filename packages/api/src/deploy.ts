@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { CONFIG_NAMES } from "@codelint/config/names";
 
 import type { ConfigFormat } from "./templates";
-import { FILE_NAMES, renderTemplate } from "./templates";
+import { FILE_NAMES, renderTemplate, TYPE_SOURCES } from "./templates";
 
 interface DeployOptions {
 	force?: boolean
@@ -82,6 +82,15 @@ function findExistingConfig(root: string): string | null {
 	return null;
 }
 
+function resolveTypeSource(root: string): string | null {
+	for (const name of TYPE_SOURCES) {
+		if (existsSync(join(root, "node_modules", ...name.split("/")))) {
+			return name;
+		}
+	}
+	return null;
+}
+
 function deployConfig(options: DeployOptions = {}): DeployResult {
 	const root = options.root ? resolve(options.root) : findProjectRoot();
 	const existing = findExistingConfig(root);
@@ -94,7 +103,7 @@ function deployConfig(options: DeployOptions = {}): DeployResult {
 	}
 	const format = detectFormat(root);
 	const path = join(root, FILE_NAMES[format]);
-	writeFileSync(path, renderTemplate(format), "utf8");
+	writeFileSync(path, renderTemplate(format, resolveTypeSource(root)), "utf8");
 	return {
 		created: true,
 		format,
@@ -103,4 +112,4 @@ function deployConfig(options: DeployOptions = {}): DeployResult {
 }
 
 export type { ConfigFormat, DeployOptions, DeployResult };
-export { deployConfig, detectFormat, findProjectRoot };
+export { deployConfig, detectFormat, findProjectRoot, resolveTypeSource };

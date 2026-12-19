@@ -16,6 +16,7 @@ interface Recorder {
 }
 
 type BuildStart = (this: Recorder["context"]) => void | Promise<void>;
+type HotUpdate = (this: unknown, context: { file: string; server: unknown }) => void | Promise<void>;
 
 function createRecorder(): Recorder {
 	const errors: string[] = [];
@@ -53,6 +54,30 @@ async function runBuildStart(root: string, options: CodelintViteOptions = {}): P
 	return recorder;
 }
 
+async function runHotUpdate(root: string, file: string, options: CodelintViteOptions = {}): Promise<string[]> {
+	const plugin = codelint({ cwd: root, ...options });
+	const hotUpdate = plugin.handleHotUpdate as unknown as HotUpdate | undefined;
+	if (!hotUpdate) {
+		throw new Error("插件缺少 handleHotUpdate 钩子");
+	}
+	const warnings: string[] = [];
+	const context = {
+		file,
+		server: {
+			config: {
+				logger: {
+					info: () => undefined,
+					warn: (message: string) => {
+						warnings.push(message);
+					}
+				}
+			}
+		}
+	};
+	await hotUpdate.call(context, { file, server: context.server });
+	return warnings;
+}
+
 describe("codelint vite 插件", () => {
 	it("发现 error 时中断构建", async() => {
 		const root = createProject({
@@ -86,5 +111,41 @@ describe("codelint vite 插件", () => {
 		});
 		const recorder = await runBuildStart(root, { lintOnBuild: false });
 		expect(recorder.errors.length).toBe(0);
+	});
+});
+
+describe("codelint vite 插件 dev 模式", () => {
+	it("变更文件时报告问题", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const warnings = await runHotUpdate(root, join(root, "a.ts"));
+		expect(warnings.length).toBe(1);
+		expect(warnings[0]).toContain("no-unused-vars");
+	});
+	it("没有问题时不报告", async() => {
+		const root = createProject({
+			"a.ts": "export const value = 1;",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const warnings = await runHotUpdate(root, join(root, "a.ts"));
+		expect(warnings.length).toBe(0);
+	});
+	it("关掉 dev 校验后不报告", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const warnings = await runHotUpdate(root, join(root, "a.ts"), { lintOnDev: false });
+		expect(warnings.length).toBe(0);
+	});
+	it("工作区外的文件不参与校验", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const warnings = await runHotUpdate(root, join(tmpdir(), "outside.ts"));
+		expect(warnings.length).toBe(0);
 	});
 });

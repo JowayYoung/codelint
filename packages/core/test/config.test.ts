@@ -43,6 +43,20 @@ describe("findConfigFile", () => {
 		writeFileSync(file, "eslint:\n  enable: true\n", "utf8");
 		expect(findConfigFile(root)).toBe(file);
 	});
+	it("多种配置并存时取优先级最高的一个", () => {
+		const root = mkdtempSync(join(tmpdir(), "codelint-config-"));
+		for (const name of ["codelint.config.yaml", "codelint.config.json", "codelint.config.js", "codelint.config.ts"]) {
+			writeFileSync(join(root, name), "", "utf8");
+		}
+		expect(findConfigFile(root)).toBe(join(root, "codelint.config.ts"));
+	});
+	it("JSON 优先于 YAML", () => {
+		const root = mkdtempSync(join(tmpdir(), "codelint-config-"));
+		for (const name of ["codelint.config.yaml", "codelint.config.json"]) {
+			writeFileSync(join(root, name), "", "utf8");
+		}
+		expect(findConfigFile(root)).toBe(join(root, "codelint.config.json"));
+	});
 });
 
 describe("loadCodelintConfig", () => {

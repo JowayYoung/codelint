@@ -2,10 +2,35 @@
 	"name": "@codelint/cli",
 	"version": "1.0.0",
 	"description": "codelint 命令行工具，一条命令校验并修复整个仓库的代码风格",
+	"keywords": [
+		"codelint",
+		"lint",
+		"check",
+		"format",
+		"frontend",
+		"eslint",
+		"htmllint",
+		"jsonlint",
+		"markdownlint",
+		"stylelint",
+		"yamllint",
+		"prettier",
+		"typescript",
+		"monorepo"
+	],
 	"license": "MIT",
 	"author": {
 		"name": "JowayYoung",
 		"email": "young.joway@outlook.com"
+	},
+	"homepage": "https://github.com/JowayYoung/codelint",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/JowayYoung/codelint"
+	},
+	"bugs": {
+		"email": "young.joway@outlook.com",
+		"url": "https://github.com/JowayYoung/codelint/issues"
 	},
 	"type": "module",
 	"main": "./dist/export.js",
@@ -41,7 +66,11 @@
 		"@types/node": "26.6.12",
 		"@types/semver": "7.8.0",
 		"tsup": "9.0.0",
-		"typescript": "6.0.3"
+		"typescript": "6.0.3",
+		"vitest": "5.1.2"
+	},
+	"engines": {
+		"node": ">=26.0.0"
 	},
 	"publishConfig": {
 		"access": "public"

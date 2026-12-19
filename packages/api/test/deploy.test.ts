@@ -1,19 +1,29 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { deployConfig, detectFormat } from "../src/deploy";
+import { deployConfig, detectFormat, findProjectRoot, resolveTypeSource } from "../src/deploy";
 import { renderTemplate } from "../src/templates";
 
 const LINTERS = ["eslint", "htmllint", "jsonlint", "markdownlint", "prettier", "stylelint", "yamllint"];
 
-function createProject(files: Record<string, string>): string {
+function createProject(files: Record<string, string> = {}): string {
 	const root = mkdtempSync(join(tmpdir(), "codelint-api-"));
 	for (const [name, content] of Object.entries(files)) {
-		writeFileSync(join(root, name), content, "utf8");
+		const path = join(root, name);
+		mkdirSync(join(path, ".."), { recursive: true });
+		writeFileSync(path, content, "utf8");
 	}
 	return root;
+}
+
+function restoreInitCwd(previous: string | undefined): void {
+	if (previous === undefined) {
+		delete process.env.INIT_CWD;
+		return;
+	}
+	process.env.INIT_CWD = previous;
 }
 
 describe("detectFormat", () => {
@@ -30,8 +40,52 @@ describe("detectFormat", () => {
 		expect(detectFormat(root)).toBe("json");
 	});
 	it("没有 package.json 时选 yaml", () => {
-		const root = createProject({});
+		const root = createProject();
 		expect(detectFormat(root)).toBe("yaml");
+	});
+	it("package.json 解析失败时退回 json", () => {
+		const root = createProject({ "package.json": "{ 坏掉的 json" });
+		expect(detectFormat(root)).toBe("json");
+	});
+});
+
+describe("findProjectRoot", () => {
+	it("优先用 INIT_CWD", () => {
+		const root = createProject({ "package.json": "{}" });
+		const previous = process.env.INIT_CWD;
+		process.env.INIT_CWD = root;
+		try {
+			expect(findProjectRoot()).toBe(root);
+		} finally {
+			restoreInitCwd(previous);
+		}
+	});
+	it("INIT_CWD 没有 package.json 时回退到当前目录", () => {
+		const previous = process.env.INIT_CWD;
+		process.env.INIT_CWD = tmpdir();
+		try {
+			expect(findProjectRoot()).toBe(process.cwd());
+		} finally {
+			restoreInitCwd(previous);
+		}
+	});
+});
+
+describe("resolveTypeSource", () => {
+	it("优先识别 @codelint/cli", () => {
+		const root = createProject({
+			"node_modules/@codelint/api/package.json": "{}",
+			"node_modules/@codelint/cli/package.json": "{}"
+		});
+		expect(resolveTypeSource(root)).toBe("@codelint/cli");
+	});
+	it("只有 api 时识别 @codelint/api", () => {
+		const root = createProject({ "node_modules/@codelint/api/package.json": "{}" });
+		expect(resolveTypeSource(root)).toBe("@codelint/api");
+	});
+	it("都没装时返回 null", () => {
+		const root = createProject();
+		expect(resolveTypeSource(root)).toBeNull();
 	});
 });
 
@@ -44,6 +98,24 @@ describe("deployConfig", () => {
 		expect(result.path).toBe(join(root, "codelint.config.ts"));
 		expect(readFileSync(result.path, "utf8")).toBe(renderTemplate("ts"));
 	});
+	it("生成的文件带可解析的类型导入", () => {
+		const root = createProject({
+			"node_modules/@codelint/cli/package.json": "{}",
+			"package.json": "{}",
+			"tsconfig.json": "{}"
+		});
+		const result = deployConfig({ root });
+		const content = readFileSync(result.path, "utf8");
+		expect(content).toContain("import type { CodelintConfig } from \"@codelint/cli\";");
+		expect(content).toContain("satisfies CodelintConfig;");
+	});
+	it("没有装任何包时不生成类型导入", () => {
+		const root = createProject({ "package.json": "{}", "tsconfig.json": "{}" });
+		const result = deployConfig({ root });
+		const content = readFileSync(result.path, "utf8");
+		expect(content).not.toContain("import type");
+		expect(content).not.toContain("satisfies");
+	});
 	it("已有配置时不覆盖", () => {
 		const root = createProject({ "codelint.config.json": "{}", "package.json": "{}" });
 		const result = deployConfig({ root });
@@ -52,10 +124,20 @@ describe("deployConfig", () => {
 		expect(result.path).toBe(join(root, "codelint.config.json"));
 	});
 	it("force 时覆盖已有配置", () => {
-		const root = createProject({ "codelint.config.json": "{}", "package.json": "{}", "tsconfig.json": "{}" });
+		const root = createProject({
+			"codelint.config.json": "{}",
+			"package.json": "{}",
+			"tsconfig.json": "{}"
+		});
 		const result = deployConfig({ force: true, root });
 		expect(result.created).toBe(true);
 		expect(result.path).toBe(join(root, "codelint.config.ts"));
+	});
+	it("识别已存在的 yaml 配置", () => {
+		const root = createProject({ "codelint.config.yaml": "eslint: {}\n", "package.json": "{}" });
+		const result = deployConfig({ root });
+		expect(result.created).toBe(false);
+		expect(result.format).toBe("yaml");
 	});
 });
 
@@ -70,7 +152,16 @@ describe("renderTemplate", () => {
 			expect(content).toContain("ignores");
 		}
 	});
-	it("TypeScript 模板引用 @codelint/api 的类型", () => {
-		expect(renderTemplate("ts")).toContain("import type { CodelintConfig } from \"@codelint/api\";");
+	it("TypeScript 模板按类型来源生成导入", () => {
+		expect(renderTemplate("ts", "@codelint/api")).toContain("import type { CodelintConfig } from \"@codelint/api\";");
+		expect(renderTemplate("ts", "@codelint/cli")).toContain("import type { CodelintConfig } from \"@codelint/cli\";");
+	});
+	it("非 TypeScript 模板不带类型导入", () => {
+		for (const format of ["json", "js", "yaml"] as const) {
+			expect(renderTemplate(format, "@codelint/cli")).not.toContain("import type");
+		}
+	});
+	it("YAML 模板用两空格缩进", () => {
+		expect(renderTemplate("yaml")).toContain("eslint:\n  enable: true\n  ignores: []");
 	});
 });

@@ -98,6 +98,8 @@ export default {
 } satisfies CodelintConfig;
 ```
 
+`.ts` 模板里的类型导入会指向项目里实际装着的那个包（`@codelint/cli` 或 `@codelint/api`），两个都没装时就不写这行导入，免得编辑器里报一个解析不出来的模块。
+
 ### 2. 执行校验
 
 ```bash
@@ -430,6 +432,7 @@ pnpm run check        # 类型检查
 pnpm test             # 单元测试
 pnpm run lint         # 用本工具校验并自动修复本仓库
 pnpm run ext:package  # 打包 VS Code 插件
+pnpm run web:dev      # 启动官网开发服务器
 ```
 
 ### 目录结构
@@ -444,9 +447,9 @@ pnpm run ext:package  # 打包 VS Code 插件
 │   ├── skill/      @codelint/skill    AI Skill 说明
 │   ├── vite/       @codelint/vite     Vite 插件
 │   ├── vscode/     @codelint/vscode   VS Code 插件
+│   ├── website/    @codelint/website  官网（Next.js）
 │   └── webpack/    @codelint/webpack  webpack 插件
 ├── build/          仓库级脚本
-├── public/         落地页素材
 ├── pnpm-workspace.yaml
 └── vitest.config.ts
 ```
