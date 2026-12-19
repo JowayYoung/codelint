@@ -2,14 +2,14 @@
 	"name": "@codelint/vscode",
 	"displayName": "Codelint",
 	"version": "1.0.0",
-	"description": "在 VS Code 里校验并自动修复代码风格，整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint 与 Prettier",
+	"description": "在 VSCode 类 IDE 中校验并自动修复代码，整合 Htmllint、 Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier",
 	"license": "MIT",
+	"private": true,
 	"author": {
 		"name": "JowayYoung",
 		"email": "young.joway@outlook.com"
 	},
 	"publisher": "JowayYoung",
-	"private": true,
 	"homepage": "https://github.com/JowayYoung/codelint",
 	"repository": {
 		"type": "git",
@@ -21,17 +21,13 @@
 	},
 	"type": "module",
 	"main": "./dist/extension.js",
-	"files": [
-		"dist",
-		"public"
-	],
 	"scripts": {
 		"build": "pnpm run check && tsup",
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
-		"generate:icon": "node build/icon.ts",
-		"pack:vsix": "node build/vsix-deps.ts",
-		"publish:vsix": "node build/vsix-deps.ts --publish",
+		"genlogo": "node build/genlogo.ts",
+		"pack:vsix": "node build/packext.ts",
+		"publish:vsix": "node build/packext.ts --publish",
 		"purge": "rm -rf dist node_modules"
 	},
 	"dependencies": {
@@ -45,10 +41,9 @@
 		"vitest": "5.1.2"
 	},
 	"engines": {
-		"vscode": "^1.146.0"
+		"vscode": "^1.150.0"
 	},
 	"activationEvents": [
-		"onStartupFinished",
 		"onLanguage:css",
 		"onLanguage:html",
 		"onLanguage:javascript",
@@ -61,7 +56,8 @@
 		"onLanguage:typescript",
 		"onLanguage:typescriptreact",
 		"onLanguage:vue",
-		"onLanguage:yaml"
+		"onLanguage:yaml",
+		"onStartupFinished"
 	],
 	"capabilities": {
 		"untrustedWorkspaces": {

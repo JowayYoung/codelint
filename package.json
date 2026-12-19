@@ -1,7 +1,7 @@
 {
-	"name": "@codelint/monorepo",
+	"name": "codelint",
 	"version": "1.0.0",
-	"description": "codelint monorepo",
+	"description": "Codelint Monorepo",
 	"private": true,
 	"license": "MIT",
 	"author": {
@@ -13,17 +13,17 @@
 		"build": "pnpm run purge:dist && pnpm -r --if-present run build",
 		"check": "tsc --noEmit && pnpm -r --if-present run check",
 		"commit": "git add -A . && git-cz",
-		"generate:icon": "pnpm --filter @codelint/vscode run generate:icon",
+		"dev:website": "pnpm --filter @codelint/website run dev",
+		"genlogo": "pnpm --filter @codelint/vscode run genlogo",
 		"lint": "pnpm run build && node packages/cli/dist/index.js -p . && tsc --noEmit",
 		"pack:vsix": "pnpm --filter @codelint/vscode run pack:vsix",
 		"prepare": "node build/prepare.ts",
-		"publish:packages": "pnpm -r publish",
 		"publish:vsix": "pnpm --filter @codelint/vscode run publish:vsix",
 		"purge": "pnpm run purge:dist && pnpm run purge:cache",
 		"purge:cache": "pnpm -r exec -- rimraf node_modules && rimraf node_modules pnpm-lock.yaml",
 		"purge:dist": "pnpm -r exec -- rimraf dist",
-		"test": "vitest run",
-		"web:dev": "pnpm --filter @codelint/website run dev"
+		"release": "pnpm -r publish",
+		"test": "vitest run"
 	},
 	"devDependencies": {
 		"@codelint/api": "workspace:*",

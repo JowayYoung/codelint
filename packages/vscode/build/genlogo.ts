@@ -5,8 +5,8 @@ import { join, resolve } from "node:path";
 
 const ROOT = resolve(".");
 const SOURCE = resolve(ROOT, "public/logo.svg");
-const DARK_TARGET = resolve(ROOT, "public/logo-dark.svg");
-const PNG_TARGET = resolve(ROOT, "public/icon.png");
+const TARGET_DARK_SVG = resolve(ROOT, "public/logo-dark.svg");
+const TARGET_PNG = resolve(ROOT, "public/icon.png");
 const SIZE = 512;
 
 const PALETTE = [
@@ -20,7 +20,7 @@ function toDarkTheme(svg: string): string {
 }
 
 function rasterize(svg: string, target: string): void {
-	const stage = mkdtempSync(join(tmpdir(), "easy-codelint-icon-"));
+	const stage = mkdtempSync(join(tmpdir(), "easy-codelint-logo-"));
 	try {
 		const file = join(stage, "logo.svg");
 		writeFileSync(file, svg, "utf8");
@@ -38,7 +38,7 @@ function rasterize(svg: string, target: string): void {
 }
 
 const svg = readFileSync(SOURCE, "utf8");
-writeFileSync(DARK_TARGET, toDarkTheme(svg), "utf8");
-rasterize(svg, PNG_TARGET);
-console.log(`已生成 ${DARK_TARGET}`);
-console.log(`已生成 ${PNG_TARGET}`);
+writeFileSync(TARGET_DARK_SVG, toDarkTheme(svg), "utf8");
+rasterize(svg, TARGET_PNG);
+console.log(`已生成 ${TARGET_DARK_SVG}`);
+console.log(`已生成 ${TARGET_PNG}`);
