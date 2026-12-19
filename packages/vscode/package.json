@@ -26,8 +26,8 @@
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
 		"genlogo": "node build/genlogo.ts",
-		"pack:vsix": "node build/packext.ts",
-		"publish:vsix": "node build/packext.ts --publish",
+		"packext": "node build/packext.ts",
+		"packext:release": "node build/packext.ts --publish",
 		"purge": "rm -rf dist node_modules"
 	},
 	"dependencies": {
