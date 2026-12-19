@@ -29,9 +29,9 @@
 		"build": "pnpm run check && tsup",
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
-		"ext:package": "node build/vsix-deps.ts",
-		"ext:publish": "node build/vsix-deps.ts --publish",
-		"icon": "node build/icon.ts",
+		"generate:icon": "node build/icon.ts",
+		"pack:vsix": "node build/vsix-deps.ts",
+		"publish:vsix": "node build/vsix-deps.ts --publish",
 		"purge": "rm -rf dist node_modules"
 	},
 	"dependencies": {

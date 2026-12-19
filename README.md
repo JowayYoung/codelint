@@ -198,7 +198,7 @@ module.exports = {
 装上即用，不需要在项目里安装任何依赖，也不需要写配置文件。
 
 ```bash
-npm run ext:package
+pnpm run pack:vsix
 ```
 
 产物是 `packages/vscode/dist/codelint-<version>.vsix`，用 `code --install-extension packages/vscode/dist/codelint-<version>.vsix` 安装。
@@ -431,7 +431,7 @@ pnpm run build        # 构建全部包
 pnpm run check        # 类型检查
 pnpm test             # 单元测试
 pnpm run lint         # 用本工具校验并自动修复本仓库
-pnpm run ext:package  # 打包 VS Code 插件
+pnpm run pack:vsix  # 打包 VS Code 插件
 pnpm run web:dev      # 启动官网开发服务器
 ```
 
