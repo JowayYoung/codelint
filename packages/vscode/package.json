@@ -32,8 +32,8 @@
 		"build": "pnpm run check && tsup",
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
-		"packext": "node build/packext.ts",
-		"packext:release": "node build/packext.ts --publish",
+		"pack": "node build/packext.ts",
+		"pack:release": "node build/packext.ts --publish",
 		"purge": "rm -rf dist node_modules"
 	},
 	"dependencies": {

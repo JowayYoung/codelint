@@ -129,7 +129,7 @@ pnpm run check          # 类型检查
 pnpm test               # 单元测试
 pnpm run lint           # 用 Codelint 校验并自动修复本仓库
 pnpm run dev:website    # 启动官网
-pnpm run packext        # 打包 VSCode 插件
+pnpm run pack           # 打包 VSCode 插件
 ```
 
 Node 版本要求 `>= 26.0.0`。完整的脚本清单、目录结构、跨包引用、依赖策略、桶文件约定等开发约定详见 [docs/development.md](./docs/development.md)。
