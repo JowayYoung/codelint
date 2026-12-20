@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 
 import { GITHUB_URL, INSTALL_COMMAND } from "../../lib";
-import { CopyButton, Reveal } from "../widgets";
+import { CopyButton, Reveal } from "../widget";
 
 function Cta(): ReactElement {
 	return (

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { ShieldCheck, WandSparkles } from "lucide-react";
 
-import { Reveal, SectionHeading } from "../widgets";
+import { Reveal, SectionHeading } from "../widget";
 
 const BUILTIN_RULES = [
 	{

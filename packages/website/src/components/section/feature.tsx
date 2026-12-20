@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { cn } from "cn";
 import { Sparkles, WandSparkles } from "lucide-react";
 
-import { Reveal, SectionHeading } from "../widgets";
+import { Reveal, SectionHeading } from "../widget";
 
 const TOOLS = ["htmllint", "stylelint", "eslint", "markdownlint", "jsonlint", "yamllint", "prettier"];
 

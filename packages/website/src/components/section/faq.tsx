@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
-import { Reveal, SectionHeading } from "../widgets";
+import { Reveal, SectionHeading } from "../widget";
 
 const FAQS = [
 	{

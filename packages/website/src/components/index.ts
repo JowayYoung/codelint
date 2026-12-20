@@ -1,2 +1,2 @@
-export * from "./sections";
-export * from "./widgets";
+export * from "./section";
+export * from "./widget";

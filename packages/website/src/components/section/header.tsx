@@ -7,7 +7,7 @@ import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion
 import { useState } from "react";
 
 import { GITHUB_URL, NAV_LINKS } from "../../lib";
-import { MobileNav } from "../widgets";
+import { MobileNav } from "../widget";
 
 function GitHubMark(): ReactElement {
 	return (

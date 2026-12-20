@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { GITHUB_URL, INSTALL_COMMAND } from "../../lib";
-import { CopyButton, LoopConsole, Reveal } from "../widgets";
+import { CopyButton, LoopConsole, Reveal } from "../widget";
 
 const STATS = [
 	{ label: "校验器合一", value: "7" },

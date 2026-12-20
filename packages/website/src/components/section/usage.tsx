@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { CodePanel, Reveal, SectionHeading } from "../widgets";
+import { CodePanel, Reveal, SectionHeading } from "../widget";
 
 const STEPS = [
 	{
