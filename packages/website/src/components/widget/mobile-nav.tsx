@@ -8,7 +8,11 @@ import { useState } from "react";
 
 import { GITHUB_URL, NAV_LINKS } from "../../lib";
 
-export function MobileNav(): ReactElement {
+interface MobileNavProps {
+	activeHref?: string
+}
+
+export function MobileNav({ activeHref }: MobileNavProps): ReactElement {
 	const [open, setOpen] = useState(false);
 	const reduced = useReducedMotion();
 	function handleClose(): void {
@@ -52,7 +56,16 @@ export function MobileNav(): ReactElement {
 						<ul className="grid gap-1">
 							{NAV_LINKS.map(link => (
 								<li key={link.href}>
-									<a className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm text-[#cfe0d6] transition-colors hover:bg-white/[0.05] hover:text-white" href={link.href} onClick={handleClose}>
+									<a
+										key={link.href}
+										aria-current={activeHref === link.href ? "location" : undefined}
+										className={cn(
+											"flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-colors",
+											activeHref === link.href ? "bg-[#46ec9d]/[0.08] font-medium text-[#46ec9d]" : "text-[#cfe0d6] hover:bg-white/[0.05] hover:text-white"
+										)}
+										href={link.href}
+										onClick={handleClose}
+									>
 										{link.label}
 									</a>
 								</li>

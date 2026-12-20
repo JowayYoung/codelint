@@ -3,11 +3,61 @@
 import type { ReactElement } from "react";
 import { cn } from "cn";
 import { ArrowRight } from "lucide-react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
-import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useState } from "react";
 
 import { GITHUB_URL, NAV_LINKS } from "../../lib";
 import { MobileNav } from "../widget";
+
+const SCROLL_OFFSET = 96;
+const SCROLL_THRESHOLD = 12;
+
+interface ScrollState {
+	active: string
+	scrolled: boolean
+}
+
+function useScrollState(): ScrollState {
+	const [active, setActive] = useState("");
+	const [scrolled, setScrolled] = useState(false);
+	useEffect(() => {
+		const sections = NAV_LINKS.map(link => document.getElementById(link.href.slice(1))).filter((section): section is HTMLElement => section !== null);
+		let frame = 0;
+		function sync(): void {
+			frame = 0;
+			setScrolled(window.scrollY > SCROLL_THRESHOLD);
+			const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+			let current = "";
+			for (const section of sections) {
+				if (section.getBoundingClientRect().top <= SCROLL_OFFSET) {
+					current = `#${section.id}`;
+				}
+			}
+			const last = sections.at(-1);
+			if (atBottom && last) {
+				current = `#${last.id}`;
+			}
+			setActive(current);
+		}
+		function schedule(): void {
+			if (frame !== 0) {
+				return;
+			}
+			frame = requestAnimationFrame(sync);
+		}
+		schedule();
+		window.addEventListener("scroll", schedule, { passive: true });
+		window.addEventListener("resize", schedule);
+		return () => {
+			window.removeEventListener("scroll", schedule);
+			window.removeEventListener("resize", schedule);
+			if (frame !== 0) {
+				cancelAnimationFrame(frame);
+			}
+		};
+	}, []);
+	return { active, scrolled };
+}
 
 function GitHubMark(): ReactElement {
 	return (
@@ -18,12 +68,8 @@ function GitHubMark(): ReactElement {
 }
 
 export function Header(): ReactElement {
-	const [scrolled, setScrolled] = useState(false);
+	const { active, scrolled } = useScrollState();
 	const reduced = useReducedMotion();
-	const { scrollY } = useScroll();
-	useMotionValueEvent(scrollY, "change", latest => {
-		setScrolled(latest > 12);
-	});
 	return (
 		<motion.header
 			animate={{ opacity: 1 }}
@@ -42,7 +88,15 @@ export function Header(): ReactElement {
 				</a>
 				<div className="ml-auto hidden items-center gap-0.5 lg:flex">
 					{NAV_LINKS.map(link => (
-						<a key={link.href} className="rounded-full px-3 py-2 text-sm text-[#92a59b] transition-colors hover:bg-white/[0.05] hover:text-[#eef6f1]" href={link.href}>
+						<a
+							key={link.href}
+							aria-current={active === link.href ? "location" : undefined}
+							className={cn(
+								"rounded-full px-3 py-2 text-sm transition-colors",
+								active === link.href ? "bg-[#46ec9d]/[0.08] font-medium text-[#46ec9d]" : "text-[#92a59b] hover:bg-white/[0.05] hover:text-[#eef6f1]"
+							)}
+							href={link.href}
+						>
 							{link.label}
 						</a>
 					))}
@@ -62,7 +116,7 @@ export function Header(): ReactElement {
 						开始使用
 						<ArrowRight aria-hidden="true" className="size-3.5" />
 					</motion.a>
-					<MobileNav />
+					<MobileNav activeHref={active} />
 				</div>
 			</nav>
 		</motion.header>

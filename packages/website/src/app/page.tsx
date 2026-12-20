@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Fragment } from "react";
 
-import { Coverage, Cta, Faq, Feature, Footer, Header, Hero, Loop, Rule, Showcase, Ticker, Usage, Why } from "../components";
+import { BackToTop, Coverage, Cta, Faq, Feature, Footer, Header, Hero, Loop, Rule, Showcase, Ticker, Usage, Why } from "../components";
 
 function Home(): ReactElement {
 	return (
@@ -24,6 +24,7 @@ function Home(): ReactElement {
 				<Cta />
 			</main>
 			<Footer />
+			<BackToTop />
 		</Fragment>
 	);
 }
