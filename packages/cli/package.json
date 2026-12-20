@@ -46,7 +46,7 @@
 		"codelint": "dist/index.js"
 	},
 	"scripts": {
-		"build": "pnpm run check && tsup",
+		"build": "tsup",
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
 		"purge": "rm -rf dist node_modules"

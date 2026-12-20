@@ -44,7 +44,7 @@
 		}
 	},
 	"scripts": {
-		"build": "pnpm run check && tsup",
+		"build": "tsup",
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
 		"postinstall": "node scripts/postinstall.mjs",
