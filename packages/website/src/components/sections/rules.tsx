@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
+import { ShieldCheck, WandSparkles } from "lucide-react";
 
-import { SectionHeading } from "../widgets";
+import { Reveal, SectionHeading } from "../widgets";
 
 const BUILTIN_RULES = [
 	{
@@ -70,17 +71,23 @@ function Rules(): ReactElement {
 				<SectionHeading description="社区规则集 + 五条自研 Eslint 规则全部内置，可自动修复；不开放逐条开关，所有项目共享同一套标准。" index="06 / Built-in Rules" title={<>规则不是建议，<span className="whitespace-nowrap text-[#46ec9d]">是底线。</span></>} />
 				<div className="mt-12 grid gap-3">
 					{BUILTIN_RULES.map((rule, index) => (
-						<div key={rule.name} className="flex flex-col gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-5 py-4 transition-colors hover:border-[#46ec9d]/30 hover:bg-[#46ec9d]/[0.04] sm:flex-row sm:items-center sm:gap-6" data-reveal>
+						<Reveal key={rule.name} className="flex flex-col gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-5 py-4 transition-colors hover:border-[#46ec9d]/30 hover:bg-[#46ec9d]/[0.04] sm:flex-row sm:items-center sm:gap-6" delay={index * 0.06}>
 							<span className="font-mono text-[11px] text-[#4b5c54]">0{index + 1}</span>
 							<h3 className="shrink-0 font-mono text-sm text-[#46ec9d] sm:w-[19rem]">{rule.name}</h3>
 							<p className="min-w-0 flex-1 text-sm leading-relaxed text-[#92a59b]">{rule.desc}</p>
-							<span className="shrink-0 self-start rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#62746b] sm:self-center">auto-fix</span>
-						</div>
+							<span className="inline-flex shrink-0 items-center gap-1 self-start rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#62746b] sm:self-center">
+								<WandSparkles aria-hidden="true" className="size-3" />
+								auto-fix
+							</span>
+						</Reveal>
 					))}
 				</div>
-				<div className="mt-14 overflow-hidden rounded-2xl border border-white/[0.08]" data-reveal>
+				<Reveal className="mt-14 overflow-hidden rounded-2xl border border-white/[0.08]" delay={0.06}>
 					<div className="flex flex-col gap-2 border-b border-white/[0.07] bg-white/[0.02] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-						<h3 className="text-base font-semibold text-[#eef6f1]">七个校验器，各管一段</h3>
+						<h3 className="flex items-center gap-2 text-base font-semibold text-[#eef6f1]">
+							<ShieldCheck aria-hidden="true" className="size-4 text-[#46ec9d]" />
+							七个校验器，各管一段
+						</h3>
 						<p className="font-mono text-[11px] text-[#62746b]">同一套输出 · 同一个退出码</p>
 					</div>
 					<div className="overflow-x-auto">
@@ -94,7 +101,7 @@ function Rules(): ReactElement {
 							</thead>
 							<tbody>
 								{LINTERS.map(linter => (
-									<tr key={linter.name} className="border-b border-white/[0.05] last:border-0 hover:bg-white/[0.02]">
+									<tr key={linter.name} className="border-b border-white/[0.05] transition-colors last:border-0 hover:bg-white/[0.02]">
 										<td className="whitespace-nowrap px-5 py-4 align-top font-mono text-[13px] text-[#eef6f1]">{linter.name}</td>
 										<td className="whitespace-nowrap px-5 py-4 align-top font-mono text-[11px] leading-relaxed text-[#46ec9d]/80">{linter.files}</td>
 										<td className="px-5 py-4 align-top text-[13px] leading-relaxed text-[#92a59b]">{linter.desc}</td>
@@ -103,7 +110,7 @@ function Rules(): ReactElement {
 							</tbody>
 						</table>
 					</div>
-				</div>
+				</Reveal>
 			</div>
 		</section>
 	);

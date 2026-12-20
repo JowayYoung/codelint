@@ -1,6 +1,9 @@
 "use client";
 
 import type { ReactElement } from "react";
+import { cn } from "cn";
+import { CircleAlert, CircleCheck, WandSparkles } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
 interface FixSample {
@@ -107,42 +110,73 @@ const FIX_SAMPLES: FixSample[] = [
 	}
 ];
 
+const PANEL_PRE_CLASS = "overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.8] text-[#d7e5dd] sm:text-[13px]";
+const PANEL_HEAD_CLASS = "flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5 font-mono text-[11px]";
+
 function FixTabs(): ReactElement {
 	const [active, setActive] = useState("ts");
+	const reduced = useReducedMotion();
 	const sample = FIX_SAMPLES.find(item => item.id === active) ?? FIX_SAMPLES[0];
+	const pillTransition = reduced ? { duration: 0 } : { bounce: 0.2, duration: 0.45, type: "spring" as const };
 	return (
-		<div data-reveal>
+		<div>
 			<div aria-label="选择文件类型" className="flex flex-wrap gap-2" role="tablist">
-				{FIX_SAMPLES.map(item => (
-					<button key={item.id} aria-selected={active === item.id} className={`cursor-pointer rounded-full border px-4 py-2 font-mono text-xs transition-colors ${active === item.id ? "border-[#46ec9d]/50 bg-[#46ec9d]/10 text-[#a8ffd5]" : "border-white/10 text-[#92a59b] hover:border-white/20 hover:text-white"}`} role="tab" type="button" onClick={() => setActive(item.id)}>
-						{item.label}
-					</button>
-				))}
+				{FIX_SAMPLES.map(item => {
+					const selected = active === item.id;
+					return (
+						<button
+							key={item.id}
+							aria-selected={selected}
+							className={cn(
+								"relative cursor-pointer rounded-full border px-4 py-2 font-mono text-xs transition-colors",
+								selected ? "border-transparent text-[#a8ffd5]" : "border-white/10 text-[#92a59b] hover:border-white/20 hover:text-white"
+							)}
+							role="tab"
+							type="button"
+							onClick={() => setActive(item.id)}
+						>
+							{selected && <motion.span className="absolute inset-0 rounded-full border border-[#46ec9d]/50 bg-[#46ec9d]/10" layoutId="fix-tab-pill" transition={pillTransition} />}
+							<span className="relative">{item.label}</span>
+						</button>
+					);
+				})}
 			</div>
-			<div className="mt-5 grid gap-4 lg:grid-cols-2">
-				<div className="overflow-hidden rounded-xl border border-[#ff8080]/15 bg-[#120b0c]/70">
-					<div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5 font-mono text-[11px]">
-						<span className="size-1.5 rounded-full bg-[#ff8080]" />
-						<span className="text-[#ff9d9d]">修复前</span>
-						<span className="ml-auto text-[#62746b]">raw</span>
+			<AnimatePresence initial={false} mode="wait">
+				<motion.div
+					key={sample.id}
+					animate={{ opacity: 1, y: 0 }}
+					className="mt-5 grid gap-4 lg:grid-cols-2"
+					exit={reduced ? undefined : { opacity: 0, transition: { duration: 0.15 }, y: -8 }}
+					initial={reduced ? false : { opacity: 0, y: 10 }}
+					transition={{ duration: reduced ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
+				>
+					<div className="overflow-hidden rounded-xl border border-[#ff8080]/15 bg-[#120b0c]/70">
+						<div className={cn(PANEL_HEAD_CLASS, "text-[#ff9d9d]")}>
+							<CircleAlert aria-hidden="true" className="size-3.5" />
+							<span>修复前</span>
+							<span className="ml-auto text-[#62746b]">raw</span>
+						</div>
+						<pre className={PANEL_PRE_CLASS}>
+							<code dangerouslySetInnerHTML={{ __html: sample.before }} />
+						</pre>
 					</div>
-					<pre className="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.8] text-[#d7e5dd] sm:text-[13px]">
-						<code dangerouslySetInnerHTML={{ __html: sample.before }} />
-					</pre>
-				</div>
-				<div className="overflow-hidden rounded-xl border border-[#46ec9d]/20 bg-[#07120e]/80">
-					<div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5 font-mono text-[11px]">
-						<span className="size-1.5 rounded-full bg-[#46ec9d]" />
-						<span className="text-[#46ec9d]">修复后</span>
-						<span className="ml-auto text-[#62746b]">written back</span>
+					<div className="overflow-hidden rounded-xl border border-[#46ec9d]/20 bg-[#07120e]/80">
+						<div className={cn(PANEL_HEAD_CLASS, "text-[#46ec9d]")}>
+							<CircleCheck aria-hidden="true" className="size-3.5" />
+							<span>修复后</span>
+							<span className="ml-auto text-[#62746b]">written back</span>
+						</div>
+						<pre className={PANEL_PRE_CLASS}>
+							<code dangerouslySetInnerHTML={{ __html: sample.after }} />
+						</pre>
 					</div>
-					<pre className="overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.8] text-[#d7e5dd] sm:text-[13px]">
-						<code dangerouslySetInnerHTML={{ __html: sample.after }} />
-					</pre>
-				</div>
-			</div>
+				</motion.div>
+			</AnimatePresence>
 			<div className="mt-4 flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3.5">
-				<span className="mt-0.5 shrink-0 rounded border border-[#46ec9d]/25 px-1.5 py-0.5 font-mono text-[10px] text-[#46ec9d]">AUTO FIX</span>
+				<span className="mt-0.5 flex shrink-0 items-center gap-1 rounded border border-[#46ec9d]/25 px-1.5 py-0.5 font-mono text-[10px] text-[#46ec9d]">
+					<WandSparkles aria-hidden="true" className="size-3" />
+					AUTO FIX
+				</span>
 				<p className="text-sm leading-relaxed text-[#92a59b]">{sample.note}</p>
 			</div>
 		</div>

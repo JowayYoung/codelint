@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { SKILL_INSTALL_COMMAND } from "../../lib";
-import { CodePanel, CopyButton, SectionHeading } from "../widgets";
+import { CodePanel, CopyButton, Reveal, SectionHeading } from "../widgets";
 
 const LOOP_STEPS = [
 	{
@@ -46,15 +46,15 @@ function Loop(): ReactElement {
 					<div className="lg:col-span-8">
 						<SectionHeading description="AI 不缺写代码的能力，缺的是一个写完之后的强制反馈。@codelint/skill 把校验写进 AI 的工作流：会话收尾跑一次，修到通过再交付。" index="02 / The Loop" title={<>把 Lint 塞进 <span className="whitespace-nowrap text-[#46ec9d]">AI 的循环</span>里</>} />
 					</div>
-					<div className="lg:col-span-4 lg:justify-self-end" data-reveal>
+					<Reveal className="lg:col-span-4 lg:justify-self-end" delay={0.12}>
 						<p className="mono-label">安装 Skill</p>
 						<CopyButton className="mt-3" command={SKILL_INSTALL_COMMAND} />
-					</div>
+					</Reveal>
 				</div>
 				<div className="mt-14 grid gap-6 lg:grid-cols-12">
 					<ol className="grid gap-0 lg:col-span-7">
 						{LOOP_STEPS.map((step, index) => (
-							<li key={step.title} className="relative grid grid-cols-[auto_1fr] gap-5 pb-6 last:pb-0" data-reveal>
+							<Reveal key={step.title} as="li" className="relative grid grid-cols-[auto_1fr] gap-5 pb-6 last:pb-0" delay={index * 0.08}>
 								<div className="relative flex flex-col items-center">
 									<span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#46ec9d]/30 bg-[#46ec9d]/[0.08] font-mono text-xs text-[#46ec9d]">{index + 1}</span>
 									{index < LOOP_STEPS.length - 1 && <span aria-hidden="true" className="mt-2 w-px flex-1 bg-gradient-to-b from-[#46ec9d]/30 to-white/[0.06]" />}
@@ -66,17 +66,17 @@ function Loop(): ReactElement {
 									</div>
 									<p className="mt-2.5 text-sm leading-[1.85] text-[#92a59b]">{step.body}</p>
 								</div>
-							</li>
+							</Reveal>
 						))}
 					</ol>
-					<div className="min-w-0 lg:col-span-5" data-reveal>
+					<Reveal className="min-w-0 lg:col-span-5" delay={0.12}>
 						<div className="lg:sticky lg:top-28">
 							<CodePanel code={SKILL_SAMPLE} title="SKILL.md · Codelint" />
 							<div className="mt-4 rounded-xl border border-[#46ec9d]/20 bg-[#46ec9d]/[0.05] p-4">
 								<p className="text-sm leading-relaxed text-[#cfe6d9]">不逐文件打扰，不凭记忆猜格式。会话收尾统一校验，能自动修的当场回写，修不了的列出来让 AI 改到通过。</p>
 							</div>
 						</div>
-					</div>
+					</Reveal>
 				</div>
 			</div>
 		</section>

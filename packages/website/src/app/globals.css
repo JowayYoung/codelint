@@ -51,17 +51,6 @@
 	}
 }
 @layer components {
-	[data-reveal] {
-		opacity: 0;
-		transform: translateY(18px);
-		transition:
-			opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-			transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-	[data-reveal].is-in {
-		opacity: 1;
-		transform: none;
-	}
 	.shell {
 		margin-left: auto;
 		margin-right: auto;
@@ -262,18 +251,9 @@
 		box-shadow: 0 0 0 6px rgb(70, 236, 157, 0);
 	}
 }
-noscript [data-reveal] {
-	opacity: 1 !important;
-	transform: none !important;
-}
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
-	}
-	[data-reveal] {
-		opacity: 1;
-		transform: none;
-		transition: none;
 	}
 	.marquee-track,
 	.marquee-track-reverse,

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactElement, ReactNode } from "react";
 
-import { RevealObserver } from "../components";
 import { SITE_URL } from "../lib";
 import "./globals.css";
 
@@ -42,10 +41,7 @@ const viewport: Viewport = {
 function RootLayout({ children }: RootLayoutProps): ReactElement {
 	return (
 		<html className="scroll-smooth" lang="zh-CN">
-			<body className="antialiased">
-				{children}
-				<RevealObserver />
-			</body>
+			<body className="antialiased">{children}</body>
 		</html>
 	);
 }

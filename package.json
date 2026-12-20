@@ -34,7 +34,6 @@
 		"build": "pnpm run purge:dist && pnpm -r --if-present run build",
 		"check": "tsc --noEmit && pnpm -r --if-present run check",
 		"commit": "git add -A . && git-cz",
-		"dev:website": "pnpm --filter @codelint/website run dev",
 		"genlogo": "pnpm --filter @codelint/vscode run genlogo",
 		"init": "pnpm i",
 		"lint": "pnpm run build && node packages/cli/dist/index.js -p . && tsc --noEmit",
@@ -45,6 +44,7 @@
 		"purge:cache": "pnpm -r exec -- rimraf node_modules && rimraf node_modules pnpm-lock.yaml",
 		"purge:dist": "pnpm -r exec -- rimraf .next coverage dist && rimraf coverage dist",
 		"release": "pnpm -r publish",
+		"serve": "pnpm --filter @codelint/website run dev",
 		"test": "vitest run"
 	},
 	"devDependencies": {

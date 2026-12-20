@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { ArrowUpRight, Mail } from "lucide-react";
 
 import { GITHUB_URL, MAIL_ADDRESS, NPM_URL } from "../../lib";
 
@@ -39,16 +40,25 @@ function Footer(): ReactElement {
 							<p className="mono-label">资源</p>
 							<ul className="mt-4 grid gap-2.5 text-sm text-[#92a59b]">
 								<li>
-									<a className="transition-colors hover:text-[#46ec9d]" href={GITHUB_URL} rel="noreferrer" target="_blank">GitHub 仓库 ↗</a>
+									<a className="group inline-flex items-center gap-1 transition-colors hover:text-[#46ec9d]" href={GITHUB_URL} rel="noreferrer" target="_blank">
+										GitHub 仓库
+										<ArrowUpRight aria-hidden="true" className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+									</a>
 								</li>
 								<li>
-									<a className="transition-colors hover:text-[#46ec9d]" href={NPM_URL} rel="noreferrer" target="_blank">npm 包 ↗</a>
+									<a className="group inline-flex items-center gap-1 transition-colors hover:text-[#46ec9d]" href={NPM_URL} rel="noreferrer" target="_blank">
+										npm 包
+										<ArrowUpRight aria-hidden="true" className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+									</a>
 								</li>
 								<li>
 									<a className="transition-colors hover:text-[#46ec9d]" href="#loop">AI Skill</a>
 								</li>
 								<li>
-									<a className="transition-colors hover:text-[#46ec9d]" href={`mailto:${MAIL_ADDRESS}`}>{MAIL_ADDRESS}</a>
+									<a className="inline-flex items-center gap-1.5 transition-colors hover:text-[#46ec9d]" href={`mailto:${MAIL_ADDRESS}`}>
+										<Mail aria-hidden="true" className="size-3.5" />
+										{MAIL_ADDRESS}
+									</a>
 								</li>
 							</ul>
 						</div>

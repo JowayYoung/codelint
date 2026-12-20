@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import { Reveal } from "../widgets";
+
 const REASONS = [
 	{
 		body: "单引号和双引号混用、tab 与空格打架、import 乱序、随手留下的注释……AI 每生成一轮就多漂一点，几十轮迭代之后，仓库就成了一座没人敢重构的屎山。",
@@ -21,7 +23,7 @@ function Why(): ReactElement {
 			<div className="shell">
 				<div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
 					<div className="lg:col-span-5">
-						<div className="lg:sticky lg:top-28" data-reveal>
+						<Reveal className="lg:sticky lg:top-28">
 							<p className="eyebrow">01 / Why Now</p>
 							<h2 className="display mt-6 text-[1.9rem] text-[#eef6f1] sm:text-4xl lg:text-[2.85rem]">
 								AI 写代码的门槛没了，
@@ -39,12 +41,12 @@ function Why(): ReactElement {
 								</blockquote>
 								<figcaption className="mt-3 font-mono text-[11px] tracking-wide text-[#62746b]">— Codelint 的设计前提</figcaption>
 							</figure>
-						</div>
+						</Reveal>
 					</div>
 					<div className="lg:col-span-7">
 						<div className="grid gap-4">
 							{REASONS.map((reason, index) => (
-								<article key={reason.title} className="card card-hover p-6 sm:p-8" data-reveal>
+								<Reveal key={reason.title} as="article" className="card card-hover p-6 sm:p-8" delay={index * 0.08}>
 									<div className="flex items-start gap-5">
 										<span className="pt-1 font-mono text-xs text-[#46ec9d]/80">0{index + 1}</span>
 										<div className="min-w-0">
@@ -52,7 +54,7 @@ function Why(): ReactElement {
 											<p className="mt-3 text-sm leading-[1.85] text-[#92a59b] sm:text-[15px]">{reason.body}</p>
 										</div>
 									</div>
-								</article>
+								</Reveal>
 							))}
 						</div>
 					</div>

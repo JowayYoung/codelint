@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
+import { cn } from "cn";
+import { Sparkles, WandSparkles } from "lucide-react";
 
-import { SectionHeading } from "../widgets";
+import { Reveal, SectionHeading } from "../widgets";
 
 const TOOLS = ["htmllint", "stylelint", "eslint", "markdownlint", "jsonlint", "yamllint", "prettier"];
 
@@ -75,13 +77,15 @@ const ADOPTIONS = [
 	}
 ];
 
+const PRE_CLASS = "mt-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6]";
+
 function Features(): ReactElement {
 	return (
 		<section className="relative py-24 sm:py-32" id="features">
 			<div className="shell">
 				<SectionHeading description="分开装意味着七个配置文件、七套版本、七个升级节奏，还要在 CI 上适配七种输出。Codelint 把它们合成一个依赖、一个配置文件、一条命令。" index="03 / Capabilities" title={<>七个校验器，一个依赖，<span className="whitespace-nowrap text-[#46ec9d]">一套规矩</span></>} />
 				<div className="mt-14 grid gap-4 lg:grid-cols-12">
-					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-7" data-reveal>
+					<Reveal as="article" className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-7">
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">只装一个包，七个校验器全到位</h3>
 						<p className="mt-2 max-w-lg text-sm leading-[1.8] text-[#92a59b]">Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier 以及它们的插件预设全部内置，不用单独安装，也不用处理版本冲突。</p>
 						<div className="mt-6 rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-xs">
@@ -98,15 +102,15 @@ function Features(): ReactElement {
 								))}
 							</div>
 						</div>
-					</article>
-					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" data-reveal>
+					</Reveal>
+					<Reveal as="article" className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" delay={0.06}>
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">一个配置文件，只有开关和忽略</h3>
 						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">每个校验器只有 enable 与 ignores 两个参数。段落缺失就不运行，写 enable: false 才关闭。</p>
-						<pre className="mt-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6] sm:text-xs">
+						<pre className={cn(PRE_CLASS, "sm:text-xs")}>
 							<code dangerouslySetInnerHTML={{ __html: CONFIG_SAMPLE }} />
 						</pre>
-					</article>
-					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" data-reveal>
+					</Reveal>
+					<Reveal as="article" className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" delay={0.04}>
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">规则写死在包里，改不了也漂不了</h3>
 						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">Stylelint、Eslint、Prettier 的规则与格式化配置全部内置，不读取你机器上的任何 .eslintrc / .prettierrc，团队之间没有配置漂移。</p>
 						<div className="mt-6 grid gap-1.5 font-mono text-[11px]">
@@ -117,48 +121,56 @@ function Features(): ReactElement {
 								</span>
 							))}
 						</div>
-					</article>
-					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-7" data-reveal>
-						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">顺手修复，直接写回磁盘</h3>
+					</Reveal>
+					<Reveal as="article" className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-7" delay={0.08}>
+						<h3 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">
+							<WandSparkles aria-hidden="true" className="size-5 text-[#46ec9d]" />
+							顺手修复，直接写回磁盘
+						</h3>
 						<p className="mt-2 max-w-lg text-sm leading-[1.8] text-[#92a59b]">能自动改的问题当场修复并回写，只把需要判断的问题留给人。每一条修复都可以复现，不靠猜。</p>
 						<div className="mt-6 flex flex-wrap gap-2">
 							{FIX_CHIPS.map(chip => <span key={chip} className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px] text-[#cfe0d6]">{chip}</span>)}
 						</div>
-					</article>
-					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-7" data-reveal>
+					</Reveal>
+					<Reveal as="article" className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-7" delay={0.04}>
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">统一输出，退出码能接 CI</h3>
 						<p className="mt-2 max-w-lg text-sm leading-[1.8] text-[#92a59b]">七个校验器输出风格一致，没有 error 退出码为 0，否则为 1。接进流水线或 pre-commit，不用再为不同工具各写一套解析。</p>
-						<pre className="mt-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6] sm:text-xs">
+						<pre className={cn(PRE_CLASS, "sm:text-xs")}>
 							<code dangerouslySetInnerHTML={{ __html: CI_SAMPLE }} />
 						</pre>
-					</article>
-					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" data-reveal>
+					</Reveal>
+					<Reveal as="article" className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" delay={0.08}>
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">文本级 API，编辑器同款能力</h3>
 						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">传入一段文本，返回修复后的内容与剩余问题。VS Code 扩展就构建在这层接口上。</p>
-						<pre className="mt-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6]">
+						<pre className={PRE_CLASS}>
 							<code dangerouslySetInnerHTML={{ __html: API_SAMPLE }} />
 						</pre>
-					</article>
+					</Reveal>
 				</div>
 				<div className="mt-20">
-					<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" data-reveal>
+					<Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 						<div>
 							<p className="eyebrow">六种形态 / Integrations</p>
 							<h3 className="display mt-4 text-2xl text-[#eef6f1] sm:text-3xl">不管你怎么写，它都在场。</h3>
 						</div>
 						<p className="max-w-md text-sm leading-relaxed text-[#92a59b]">命令行、程序接口、构建插件、编辑器扩展与 AI Skill，共用同一套规则、同一份配置、同一种输出。</p>
-					</div>
+					</Reveal>
 					<div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{ADOPTIONS.map((item, index) => (
-							<article key={item.tag} className={`card card-hover flex flex-col p-5 sm:p-6 ${index === 0 ? "card-featured" : ""}`} data-reveal>
+							<Reveal key={item.tag} as="article" className={cn("card card-hover flex flex-col p-5 sm:p-6", index === 0 && "card-featured")} delay={index * 0.05}>
 								<div className="flex items-center justify-between gap-3">
-									<span className={`font-mono text-[10px] uppercase tracking-[0.18em] ${index === 0 ? "text-[#46ec9d]" : "text-[#62746b]"}`}>{item.tag}</span>
-									{index === 0 && <span className="rounded-full border border-[#46ec9d]/30 px-2 py-0.5 font-mono text-[10px] text-[#46ec9d]">为 AI 而生</span>}
+									<span className={cn("font-mono text-[10px] uppercase tracking-[0.18em]", index === 0 ? "text-[#46ec9d]" : "text-[#62746b]")}>{item.tag}</span>
+									{index === 0 && (
+										<span className="flex items-center gap-1 rounded-full border border-[#46ec9d]/30 px-2 py-0.5 font-mono text-[10px] text-[#46ec9d]">
+											<Sparkles aria-hidden="true" className="size-3" />
+											为 AI 而生
+										</span>
+									)}
 								</div>
 								<h4 className="mt-4 text-base font-semibold text-[#eef6f1]">{item.title}</h4>
 								<p className="mt-2 flex-1 text-sm leading-[1.75] text-[#92a59b]">{item.desc}</p>
 								<p className="mt-4 font-mono text-[11px] text-[#62746b]">{item.meta}</p>
-							</article>
+							</Reveal>
 						))}
 					</div>
 				</div>
