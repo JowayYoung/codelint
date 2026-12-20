@@ -1,0 +1,127 @@
+# Codelint 开发约定
+
+> README 只保留概览，实现与协作约定统一放这里。术语与命名口径见 [codelint-terminology-plan.md](./codelint-terminology-plan.md)。
+
+## 环境要求
+
+- **Node 版本**：`>= 26.0.0`（根 `package.json` 与各子包 `engines` 一致）
+- **包管理**：pnpm（workspace 为 `packages/*`），依赖版本全部精确锁定，不带 `^` 与 `~`
+- **VS Code 插件**：`engines.vscode` 要求 `^1.150.0`
+- **安装依赖**：执行 `pnpm run init`（即 `pnpm i`；根 `prepare` 会运行 `build/prepare.ts`，存在 `.git` 时安装 husky 钩子）
+
+## 常用脚本
+
+根 `package.json` 的脚本：
+
+| 命令 | 作用 |
+| --- | --- |
+| `pnpm run init` | 安装依赖（`pnpm i`） |
+| `pnpm run build` | 清理 `dist` 后递归构建全部包 |
+| `pnpm run check` | 根项目 `tsc --noEmit` + 各子包 `check` |
+| `pnpm test` | Vitest 全量测试（`vitest run`，按 `packages/*` 分项目） |
+| `pnpm run lint` | 构建后用 Codelint 校验整个仓库并自动修复，最后再跑一次 `tsc --noEmit` |
+| `pnpm run dev:website` | 启动官网开发服务器（`@codelint/website` 的 `next dev`） |
+| `pnpm run packext` | 打包 VS Code 插件，产物为 `packages/vscode/dist/codelint-<version>.vsix` |
+| `pnpm run packext:release` | 打包并发布 VS Code 插件 |
+| `pnpm run genlogo` | 生成 VS Code 插件图标 |
+| `pnpm run commit` | `git add -A` 后用 commitizen 交互式提交 |
+| `pnpm run release` | 递归发布各包（`pnpm -r publish`） |
+| `pnpm run purge` | 清理各包 `dist`、缓存与 `node_modules` |
+
+## 目录结构
+
+```text
+.
+├── build/                 仓库级脚本（prepare.ts 安装 husky 钩子）
+├── config/                编辑器设置（settings.json）
+├── docs/                  口径、计划与开发约定
+├── packages/
+│   ├── api/        @codelint/api      公开 API 收口 + 配置文件模板与部署（postinstall）
+│   ├── cli/        @codelint/cli      命令行入口，提供 codelint 命令
+│   ├── config/     @codelint/config   各 Linter 的内置预设与自定义 Eslint 规则
+│   ├── core/       @codelint/core     Lint 引擎：Check、Fix、Format
+│   ├── skill/      @codelint/skill    AI Skill 说明（仅 SKILL.md）
+│   ├── vite/       @codelint/vite     Vite 插件
+│   ├── vscode/     @codelint/vscode   VS Code 插件
+│   ├── webpack/    @codelint/webpack  webpack 插件
+│   └── website/    @codelint/website  官网（Next.js）
+├── codelint.config.ts      本仓库自身的 Codelint 配置
+├── pnpm-workspace.yaml     workspace 与 pnpm 行为配置
+├── tsconfig.json           根 TypeScript 配置（含跨包 paths）
+└── vitest.config.ts        Vitest 配置
+```
+
+每个包内部按职责拆成子目录（如 `core/src` 的 `base` / `libs` / `utils` / `langs`，`config/src` 的 `configs` / `rules`），统一以 `index.ts` 作为**桶文件（barrel）**对外暴露；轻量包（如 `vite`、`webpack`）直接以 `src/index.ts` 收口。`packages/vscode` 另有 `build/`（打包脚本 `packext.ts`、`genlogo.ts`）与 `public/`（图标资源）。
+
+## 桶文件与引用约定
+
+- **跨目录引用一律走桶文件**：如 `import { getLinterIgnores } from "../base"`，不写 `../base/files`
+- **同目录内引用用相对路径**：如 `import { runEslint } from "./eslint"`，避免桶文件与被引用文件互相引用形成循环依赖
+- **桶文件内部统一聚合导出**：普通模块用 `export * from "./xxx"`（见 `packages/core/src/libs/index.ts`）；纯类型模块用 `export type * from "./types"`（见 `packages/core/src/base/index.ts`）；默认导出模块用 `export { default as X } from "./xxx"`（见 `packages/config/src/index.ts`）
+- **对外 API 由各包的 `src/index.ts` 统一收口**：只挑选需要公开的类型与函数，不整包透出
+
+## 跨包引用
+
+包之间的依赖在 `package.json` 里用 `workspace:*` 声明，TypeScript 侧通过根 `tsconfig.json` 的 `paths` 指向源码，因此改完源码不需要先构建就能做类型检查：
+
+```json
+{
+	"paths": {
+		"@codelint/api": ["./packages/api/src/index.ts"],
+		"@codelint/api/light": ["./packages/api/src/light.ts"],
+		"@codelint/config": ["./packages/config/src/index.ts"],
+		"@codelint/config/names": ["./packages/config/src/names.ts"],
+		"@codelint/core": ["./packages/core/src/index.ts"],
+		"@codelint/core/langs": ["./packages/core/src/langs/index.ts"],
+		"@codelint/core/light": ["./packages/core/src/light.ts"]
+	}
+}
+```
+
+同时各包 `package.json` 的 `exports` 也开出了这些子路径，指向构建后的 `dist`：
+
+- `@codelint/config/names`：只放校验器名单与配置文件名（`LINTER_NAMES`、`CONFIG_NAMES`）这类纯数据，不加载任何预设，供 `postinstall` 这类轻量脚本引用
+- `@codelint/config/ignores`：忽略规则常量（`BUILTIN_IGNORES`、`DEFAULT_IGNORES`、`LOCK_IGNORES`）
+- `@codelint/core/langs`：各包文案（如 `LINTER_TEXT`、`CONFIG_TEXT`）
+- `@codelint/core/light` 与 `@codelint/api/light`：轻量入口，只导出类型、文本工具（`findTrailingRegions`、`trimRegions`、`trimTrailingSpaces` 等）与文件归属判断，不加载 Eslint、Prettier 等重依赖；供 VS Code 插件主线程的诊断、行尾高亮、命令注册等使用
+
+依赖方向为 `config` → `core` → `api` → `cli` / `vite` / `webpack` / `vscode`（`cli` 同时直接依赖 `core`）。
+
+## 依赖装配（VS Code 插件）
+
+VS Code 插件把依赖原样随扩展分发，因此插件里的运行时行为与 CLI 完全一致，不会出现「编辑器里过了、CI 里没过」。装配由 `packages/vscode/build/packext.ts` 完成：
+
+1. 递归构建工作区（`pnpm -r --if-present run build`）
+2. 用 `pnpm --config.node-linker=hoisted --filter @codelint/vscode deploy --prod <临时目录>` 生成实体 `node_modules`
+3. 把生成的 `node_modules` 移到 `dist/node_modules`
+4. 改写插件清单：`name` 为 `codelint`、`displayName` 为 `Codelint`、`main` 为 `./dist/extension.js`，`workspace:*` 依赖替换为具体版本号，并移除 `files` / `private` / `scripts`
+5. 复制 `README.md`、`LICENSE` 与 `.vscodeignore`，用 `vsce package --no-dependencies`（或 `publish`）打包
+6. 产物复制到 `packages/vscode/dist/codelint-<version>.vsix`
+
+依赖放在入口文件旁边（`dist/node_modules`）而不是插件根目录，因为 `vsce` 收集文件时会硬排除根级的 `node_modules/**`。
+
+## 依赖版本策略
+
+仓库没有 `.npmrc`，pnpm 相关策略统一写在 `pnpm-workspace.yaml`：
+
+- `saveExact: true`：新增依赖时默认写入精确版本，不带 `^` 与 `~`
+- `peerDependencyRules.allowedVersions`：放行 `eslint-plugin-react` 与 `eslint-plugin-sort-properties` 的 peer 依赖 `eslint` 到 `10`，避免 pnpm 额外装一份 Eslint 9
+- `allowBuilds`：放行需要执行安装脚本的依赖——`esbuild`（供 tsup 使用）与 `@vscode/vsce-sign`（供 VSIX 签名使用）
+- `injectWorkspacePackages: true`：workspace 包以注入方式联动
+- `verifyDepsBeforeRun: false`：运行脚本前不校验依赖
+- `minimumReleaseAgeExclude`：对 `webpack@5.114.1` 豁免最小发布年龄限制
+
+## TypeScript 说明
+
+- **TypeScript 版本**：`typescript-eslint@8.76.0` 的 peer 依赖要求 `typescript >= 4.8.4 < 6.1.0`，所以本项目锁的是 `typescript@6.0.3`，不使用 7.x
+- **类型感知**：配置继承 `eslint-config-love@158`（其内置 `projectService` 类型感知规则）。`packages/core/src/utils/tsconfig.ts` 从校验根目录向上查找 `tsconfig.json`，并用 TypeScript API 解析它收录的文件；`packages/core/src/libs/eslint.ts` 对被 `tsconfig.json` 收录的文件使用 `typed` 模式，其余文件与找不到 `tsconfig.json` 的项目追加 `TypescriptEslint.configs.disableTypeChecked` 关闭类型感知规则。首次 `typed` 校验需要构建 TypeScript 程序，耗时较长，结果按 `cwd`、模式与 `fix` 开关缓存
+
+## 忽略规则与文件归属
+
+相关常量集中在 `packages/config/src/ignores.ts` 与 `packages/core/src/base/match.ts`、`files.ts`：
+
+- `BUILTIN_IGNORES`：`.git`、`.next`、`coverage`、`dist`、`dist-vscode`、`node_modules`
+- `LOCK_IGNORES`：各类 lockfile（`*.lock`、`package-lock.json`、`pnpm-lock.yaml`、`yarn.lock` 等）
+- `DEFAULT_IGNORES`：各 Linter 的默认忽略（如 `jsonlint` 排除 `*.min.json`）
+- 用户配置的 `ignores` 追加在内置规则之后：`getLinterIgnores` 按 `BUILTIN_IGNORES → LOCK_IGNORES → DEFAULT_IGNORES[linter] → 用户 ignores` 的顺序合并
+- `LINTER_NAMES` 保持字母序（配置字段与 CLI 子命令按它生成）；实际执行顺序由 `LINTER_ORDER` 决定：`eslint → stylelint → markdownlint → jsonlint → yamllint → htmllint → prettier`，最后执行 `Format` 阶段兜底
