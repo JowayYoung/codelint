@@ -1,8 +1,8 @@
-import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../base";
+import type { LinterContext, LinterResult, LintProblem, TextLintOptions, TextLintResult } from "../base";
 import { keepsFieldOrder } from "../base";
 import { formatJson, readTextFile, writeTextFile } from "../utils";
 
-function lintJsonlintText(options: TextLintOptions): TextLintResult {
+function runJsonlintText(options: TextLintOptions): TextLintResult {
 	const result = formatJson(options.text, {
 		allowTrailingComma: options.filePath.endsWith(".jsonc"),
 		sort: !keepsFieldOrder(options.filePath)
@@ -31,12 +31,12 @@ function lintJsonlintText(options: TextLintOptions): TextLintResult {
 	};
 }
 
-function lintJsonlint(context: LintContext): LintResult {
+function runJsonlint(context: LinterContext): LinterResult {
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
 	for (const file of context.files) {
 		const text = readTextFile(file);
-		const result = lintJsonlintText({ cwd: context.cwd, filePath: file, text });
+		const result = runJsonlintText({ cwd: context.cwd, filePath: file, text });
 		problems.push(...result.problems);
 		if (result.fixed) {
 			writeTextFile(file, result.content);
@@ -52,4 +52,4 @@ function lintJsonlint(context: LintContext): LintResult {
 	};
 }
 
-export { lintJsonlint, lintJsonlintText };
+export { runJsonlint, runJsonlintText };

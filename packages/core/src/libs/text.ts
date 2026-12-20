@@ -4,22 +4,22 @@ import Ignore from "ignore";
 import type { LinterName, LintProblem, ResolvedCodelintConfig, TextLintOptions, TextLintResult } from "../base";
 import { getLinterIgnores, getPrettierIgnores, isLinterFile, isLockFile, isOutsidePath, isPrettierScope, LINTER_ORDER } from "../base";
 import { defaultCodelintConfig, formatFileText } from "../utils";
-import { lintEslintText } from "./eslint";
-import { lintHtmlText } from "./htmllint";
-import { lintJsonlintText } from "./jsonlint";
-import { lintMarkdownlintText } from "./markdownlint";
-import { lintPrettierText } from "./prettier";
-import { lintStylelintText } from "./stylelint";
-import { lintYamllintText } from "./yamllint";
+import { runEslintText } from "./eslint";
+import { runHtmlText } from "./htmllint";
+import { runJsonlintText } from "./jsonlint";
+import { runMarkdownlintText } from "./markdownlint";
+import { runPrettierText } from "./prettier";
+import { runStylelintText } from "./stylelint";
+import { runYamllintText } from "./yamllint";
 
 const TEXT_RUNNERS: Record<LinterName, (options: TextLintOptions) => TextLintResult | Promise<TextLintResult>> = {
-	eslint: lintEslintText,
-	htmllint: lintHtmlText,
-	jsonlint: lintJsonlintText,
-	markdownlint: lintMarkdownlintText,
-	prettier: lintPrettierText,
-	stylelint: lintStylelintText,
-	yamllint: lintYamllintText
+	eslint: runEslintText,
+	htmllint: runHtmlText,
+	jsonlint: runJsonlintText,
+	markdownlint: runMarkdownlintText,
+	prettier: runPrettierText,
+	stylelint: runStylelintText,
+	yamllint: runYamllintText
 };
 
 function getIgnores(name: LinterName, config: ResolvedCodelintConfig): string[] {

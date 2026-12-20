@@ -4,7 +4,7 @@ import { eslintConfig } from "@codelint/config";
 import { ESLint as Eslint } from "eslint";
 import TypescriptEslint from "typescript-eslint";
 
-import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../base";
+import type { LinterContext, LinterResult, LintProblem, TextLintOptions, TextLintResult } from "../base";
 import { clearTsConfigCache, findTsConfig, getTsConfigFiles, getTsConfigMtime } from "../utils";
 
 type EslintMode = "typed" | "untyped";
@@ -108,7 +108,7 @@ function toProblems(messages: Linter.LintMessage[], filePath: string): LintProbl
 	}));
 }
 
-async function lintEslint(context: LintContext): Promise<LintResult> {
+async function runEslint(context: LinterContext): Promise<LinterResult> {
 	const typed: string[] = [];
 	const untyped: string[] = [];
 	for (const file of context.files) {
@@ -141,7 +141,7 @@ async function lintEslint(context: LintContext): Promise<LintResult> {
 	};
 }
 
-async function lintEslintText(options: TextLintOptions): Promise<TextLintResult> {
+async function runEslintText(options: TextLintOptions): Promise<TextLintResult> {
 	const mode = getEslintMode(options.cwd, options.filePath);
 	const fix = options.fix ?? true;
 	const eslint = getEslint(options.cwd, mode, fix);
@@ -168,4 +168,4 @@ function clearEslintCache(): void {
 	clearTsConfigCache();
 }
 
-export { clearEslintCache, lintEslint, lintEslintText };
+export { clearEslintCache, runEslint, runEslintText };

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { lintEslint, lintMarkdownlint, lintStylelint } from "../src/libs";
+import { runEslint, runMarkdownlint, runStylelint } from "../src/libs";
 
 function createFixture(files: Record<string, string>): string {
 	const dir = mkdtempSync(join(tmpdir(), "codelint-"));
@@ -24,13 +24,13 @@ const TSCONFIG = JSON.stringify({
 	include: ["*.ts"]
 });
 
-describe("lintEslint", () => {
+describe("runEslint", () => {
 	it("自动修复 ts 文件的格式问题", async() => {
 		const dir = createFixture({
 			"a.ts": "const msg = \"demo\"\n"
 		});
 		const file = join(dir, "a.ts");
-		const result = await lintEslint({
+		const result = await runEslint({
 			cwd: dir,
 			files: [file]
 		});
@@ -41,7 +41,7 @@ describe("lintEslint", () => {
 		const dir = createFixture({
 			"a.ts": "const unused = 1;\n"
 		});
-		const result = await lintEslint({
+		const result = await runEslint({
 			cwd: dir,
 			files: [join(dir, "a.ts")]
 		});
@@ -52,7 +52,7 @@ describe("lintEslint", () => {
 			"a.html": "<!DOCTYPE html>\n<html>\n<head><title>x</title></head>\n<body><script>\ndebugger;\n</script></body>\n</html>\n",
 			"tsconfig.json": TSCONFIG
 		});
-		const result = await lintEslint({
+		const result = await runEslint({
 			cwd: dir,
 			files: [join(dir, "a.html")]
 		});
@@ -64,7 +64,7 @@ describe("lintEslint", () => {
 			"a.vue": "<template>\n\t<div>{{ msg }}</div>\n</template>\n\n<script setup lang=\"ts\">\ndebugger;\n</script>\n",
 			"tsconfig.json": TSCONFIG
 		});
-		const result = await lintEslint({
+		const result = await runEslint({
 			cwd: dir,
 			files: [join(dir, "a.vue")]
 		});
@@ -86,7 +86,7 @@ describe("lintEslint", () => {
 			"a.ts": source
 		});
 		const file = join(dir, "a.ts");
-		await lintEslint({
+		await runEslint({
 			cwd: dir,
 			files: [file]
 		});
@@ -112,7 +112,7 @@ describe("lintEslint", () => {
 				include: ["*"]
 			})
 		});
-		const result = await lintEslint({
+		const result = await runEslint({
 			cwd: dir,
 			files: [join(dir, "a.js")]
 		});
@@ -123,7 +123,7 @@ describe("lintEslint", () => {
 			"a.cjsx": "import React from \"react\";\nexport default function App() { return <div>hi</div> }\n",
 			"tsconfig.json": TSCONFIG
 		});
-		const result = await lintEslint({
+		const result = await runEslint({
 			cwd: dir,
 			files: [join(dir, "a.cjsx")]
 		});
@@ -131,13 +131,13 @@ describe("lintEslint", () => {
 	});
 });
 
-describe("lintStylelint", () => {
+describe("runStylelint", () => {
 	it("自动修复 css 文件的格式问题", async() => {
 		const dir = createFixture({
 			"a.css": ".a {\n  color: #FFFFFF;\n}\n"
 		});
 		const file = join(dir, "a.css");
-		const result = await lintStylelint({
+		const result = await runStylelint({
 			cwd: dir,
 			files: [file]
 		});
@@ -149,7 +149,7 @@ describe("lintStylelint", () => {
 			"a.css": ".a {\n\tcolor: red;\n}\n\n"
 		});
 		const file = join(dir, "a.css");
-		const result = await lintStylelint({
+		const result = await runStylelint({
 			cwd: dir,
 			files: [file]
 		});
@@ -160,7 +160,7 @@ describe("lintStylelint", () => {
 		const dir = createFixture({
 			"a.css": ".a {\n\tcolor: #ggg;\n}\n"
 		});
-		const result = await lintStylelint({
+		const result = await runStylelint({
 			cwd: dir,
 			files: [join(dir, "a.css")]
 		});
@@ -168,13 +168,13 @@ describe("lintStylelint", () => {
 	});
 });
 
-describe("lintMarkdownlint", () => {
+describe("runMarkdownlint", () => {
 	it("自动修复 markdown 文件的行尾空格与末尾空行", async() => {
 		const dir = createFixture({
 			"a.md": "# 标题\n\n正文   \n"
 		});
 		const file = join(dir, "a.md");
-		const result = await lintMarkdownlint({
+		const result = await runMarkdownlint({
 			cwd: dir,
 			files: [file]
 		});
@@ -185,7 +185,7 @@ describe("lintMarkdownlint", () => {
 		const dir = createFixture({
 			"a.md": "# 标题\n\n```\n代码\n```"
 		});
-		const result = await lintMarkdownlint({
+		const result = await runMarkdownlint({
 			cwd: dir,
 			files: [join(dir, "a.md")]
 		});
@@ -196,7 +196,7 @@ describe("lintMarkdownlint", () => {
 			"a.md": "# 标题\n\n正文   \n",
 			"b.md": "# 标题\n\n```\n代码\n```"
 		});
-		const result = await lintMarkdownlint({
+		const result = await runMarkdownlint({
 			cwd: dir,
 			files: [join(dir, "a.md"), join(dir, "b.md")]
 		});
@@ -207,7 +207,7 @@ describe("lintMarkdownlint", () => {
 		const dir = createFixture({
 			"a.css": "a {\n\tcolor: red; // scss\n}\n"
 		});
-		const result = await lintStylelint({
+		const result = await runStylelint({
 			cwd: dir,
 			files: [join(dir, "a.css")]
 		});
@@ -219,7 +219,7 @@ describe("lintMarkdownlint", () => {
 			"a.css": "a{color:red}\n"
 		});
 		const file = join(dir, "a.css");
-		const result = await lintStylelint({
+		const result = await runStylelint({
 			cwd: dir,
 			files: [file]
 		});
@@ -231,7 +231,7 @@ describe("lintMarkdownlint", () => {
 			"a.css": ".a{background:linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet)}\n.b{color:blue}\n"
 		});
 		const file = join(dir, "a.css");
-		await lintStylelint({
+		await runStylelint({
 			cwd: dir,
 			files: [file]
 		});

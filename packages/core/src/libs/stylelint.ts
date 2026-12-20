@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { stylelintConfig } from "@codelint/config";
 import Stylelint from "stylelint";
 
-import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../base";
+import type { LinterContext, LinterResult, LintProblem, TextLintOptions, TextLintResult } from "../base";
 import { readTextFileSafe, stripTrailingNewlines, writeTextFile } from "../utils";
 
 const DISABLED_IGNORE_FILE = "__codelint_no_ignore__";
@@ -57,7 +57,7 @@ function toProblems(item: StylelintResult, filePath: string): LintProblem[] {
 	return problems;
 }
 
-async function lintStylelint(context: LintContext): Promise<LintResult> {
+async function runStylelint(context: LinterContext): Promise<LinterResult> {
 	const originals = new Map<string, string | null>();
 	for (const file of context.files) {
 		originals.set(file, readTextFileSafe(file));
@@ -103,7 +103,7 @@ async function lintStylelint(context: LintContext): Promise<LintResult> {
 	};
 }
 
-async function lintStylelintText(options: TextLintOptions): Promise<TextLintResult> {
+async function runStylelintText(options: TextLintOptions): Promise<TextLintResult> {
 	const fix = options.fix ?? true;
 	const result = await Stylelint.lint({
 		code: normalizeText(options.text),
@@ -128,4 +128,4 @@ async function lintStylelintText(options: TextLintOptions): Promise<TextLintResu
 	};
 }
 
-export { lintStylelint, lintStylelintText };
+export { runStylelint, runStylelintText };

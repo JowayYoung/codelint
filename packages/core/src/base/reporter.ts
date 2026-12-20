@@ -1,14 +1,14 @@
 import { relative } from "node:path";
 import Chalk from "chalk";
 
-import type { LintProblem, LintResult } from "./types";
+import type { LinterResult, LintProblem } from "./types";
 import { LINTER_TEXT } from "../langs";
 
 const { gray, greenBright, redBright, yellowBright } = Chalk;
 
 interface LinterReport {
 	name: string
-	result: LintResult
+	result: LinterResult
 }
 
 function groupByFile(problems: LintProblem[], cwd: string): Map<string, LintProblem[]> {
@@ -42,7 +42,7 @@ function formatProblems(problems: LintProblem[], cwd: string): string {
 	return lines.join("\n");
 }
 
-function reportLinter(name: string, result: LintResult, cwd: string): void {
+function reportLinter(name: string, result: LinterResult, cwd: string): void {
 	const title = LINTER_TEXT[name as keyof typeof LINTER_TEXT] ?? name;
 	if (result.problems.length === 0) {
 		console.log(greenBright(`✔ ${title} 通过`));

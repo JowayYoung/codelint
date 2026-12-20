@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { lintJsonlint, lintYamllint } from "../src/libs";
+import { runJsonlint, runYamllint } from "../src/libs";
 
 function createFixture(files: Record<string, string>): string {
 	const dir = mkdtempSync(join(tmpdir(), "codelint-"));
@@ -13,13 +13,13 @@ function createFixture(files: Record<string, string>): string {
 	return dir;
 }
 
-describe("lintJsonlint", () => {
+describe("runJsonlint", () => {
 	it("自动修复会重排字段并改用 tab 缩进", () => {
 		const dir = createFixture({
 			"a.json": "{\"name\":\"demo\",\"version\":\"1.0.0\"}\n"
 		});
 		const file = join(dir, "a.json");
-		const result = lintJsonlint({
+		const result = runJsonlint({
 			cwd: dir,
 			files: [file]
 		});
@@ -33,7 +33,7 @@ describe("lintJsonlint", () => {
 			"a.json": source
 		});
 		const file = join(dir, "a.json");
-		const result = lintJsonlint({
+		const result = runJsonlint({
 			cwd: dir,
 			files: [file]
 		});
@@ -47,7 +47,7 @@ describe("lintJsonlint", () => {
 			"a.json": source
 		});
 		const file = join(dir, "a.json");
-		const result = lintJsonlint({
+		const result = runJsonlint({
 			cwd: dir,
 			files: [file]
 		});
@@ -60,7 +60,7 @@ describe("lintJsonlint", () => {
 			"a.json": "{\n\t// 注释\n\t\"a\": 1,\n\n}\n\n"
 		});
 		const file = join(dir, "a.json");
-		const result = lintJsonlint({
+		const result = runJsonlint({
 			cwd: dir,
 			files: [file]
 		});
@@ -73,7 +73,7 @@ describe("lintJsonlint", () => {
 			"package.json": "{\"version\":\"1.0.0\",\"name\":\"demo\"}\n"
 		});
 		const file = join(dir, "package.json");
-		const result = lintJsonlint({
+		const result = runJsonlint({
 			cwd: dir,
 			files: [file]
 		});
@@ -83,13 +83,13 @@ describe("lintJsonlint", () => {
 	});
 });
 
-describe("lintYamllint", () => {
+describe("runYamllint", () => {
 	it("自动修复会重排字段并改用两个空格缩进", async() => {
 		const dir = createFixture({
 			"a.yaml": "version: 1.0.0\nscripts:\n    build: echo hi\n"
 		});
 		const file = join(dir, "a.yaml");
-		const result = await lintYamllint({
+		const result = await runYamllint({
 			cwd: dir,
 			files: [file]
 		});
@@ -103,7 +103,7 @@ describe("lintYamllint", () => {
 			"a.yaml": source
 		});
 		const file = join(dir, "a.yaml");
-		const result = await lintYamllint({
+		const result = await runYamllint({
 			cwd: dir,
 			files: [file]
 		});

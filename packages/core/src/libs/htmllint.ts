@@ -1,4 +1,4 @@
-import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../base";
+import type { LinterContext, LinterResult, LintProblem, TextLintOptions, TextLintResult } from "../base";
 import type { HtmlError } from "../utils";
 import { formatHtml, readTextFile, writeTextFile } from "../utils";
 
@@ -13,7 +13,7 @@ function toProblems(errors: HtmlError[], filePath: string): LintProblem[] {
 	}));
 }
 
-function lintHtmlText(options: TextLintOptions): TextLintResult {
+function runHtmlText(options: TextLintOptions): TextLintResult {
 	const result = formatHtml(options.text);
 	const problems = toProblems(result.errors, options.filePath);
 	const fixable = result.errors.length === 0 && result.content !== options.text;
@@ -26,12 +26,12 @@ function lintHtmlText(options: TextLintOptions): TextLintResult {
 	};
 }
 
-function lintHtml(context: LintContext): LintResult {
+function runHtml(context: LinterContext): LinterResult {
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
 	for (const file of context.files) {
 		const text = readTextFile(file);
-		const result = lintHtmlText({ cwd: context.cwd, filePath: file, text });
+		const result = runHtmlText({ cwd: context.cwd, filePath: file, text });
 		problems.push(...result.problems);
 		if (result.fixed) {
 			writeTextFile(file, result.content);
@@ -47,4 +47,4 @@ function lintHtml(context: LintContext): LintResult {
 	};
 }
 
-export { lintHtml, lintHtmlText };
+export { runHtml, runHtmlText };

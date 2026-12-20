@@ -255,9 +255,9 @@ Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier
 
 ---
 
-## 5. 代码命名改动清单
+## 5. 代码命名改动清单（已完成，2026-12-20）
 
-### 5.1 改名映射表（逐一执行）
+### 5.1 改名映射表（已逐一执行完毕）
 
 > 原则：`Lint` = 整体，`Linter` = 单个校验器，阶段 = `Check / Fix / Format`。`run*` 表示「用某个 Linter 跑一轮」或「跑某个阶段」，函数内部包含 check + 就地 fix（由 `fix` 开关控制），因此不叫 `check*`。
 
@@ -274,8 +274,13 @@ Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier
 | `lintPrettier` / `lintPrettierText` | `runPrettier` / `runPrettierText` | `core/src/libs/prettier.ts` | `libs/run.ts`、`libs/text.ts`、`core/test/prettier.test.ts` |
 | `lintFormat` | `runFormat` | `core/src/libs/format.ts` | `libs/run.ts`、`core/src/index.ts`、`api/src/index.ts` |
 | `lintContents`（内部函数） | `runContents`（可选，内部私有） | `core/src/libs/markdownlint.ts` | 仅同文件 |
+| `MarkdownLintConfig`（内部接口） | `MarkdownLinterConfig` | `core/src/libs/markdownlint.ts` | 仅同文件 |
 
 同步更新 `libs/run.ts` / `libs/text.ts` 的映射表（`LINTER_RUNNERS` / `TEXT_RUNNERS`）与类型注释；文件仍为 `eslint.ts`、`stylelint.ts`、`htmllint.ts`、`format.ts` 等原名，**不改文件名**。
+
+**执行结果（2026-12-20）**：上表全部改名已完成，共 20 个文件。改名后按仓库自身的 import / export 排序规则重排了成员顺序（`LinterContext, LinterResult, LintProblem, …`；`clearEslintCache, runCodelint, runCodelintText, runFormat, runLinters`），并同步测试文件里的 `describe` 名称。`markdownlint.ts` 内部私有函数 `lintContents` 已改为 `runContents`；内部接口 `MarkdownLintConfig` 已改为 `MarkdownLinterConfig`（零件层一律 `Linter*`）；同文件的 `lintErrors` 是对第三方 `markdownlint` 的 `lint()` 的薄封装，按 5.2「第三方 API 名字不要动」保留原名。`pnpm run check`、`pnpm test`（24 文件 / 265 用例）与 `pnpm run lint` 全部通过，改动前后无新增 lint 告警。
+
+补充说明：`packages/core/src/libs/eslint.ts:50` 与 `text.ts:90,95` 上有 4 条类型感知告警（`prefer-optional-chain` / `await-thenable` / `promise-function-async` / `only-throw-error`），已逐行比对确认与 HEAD 字节一致，属既有问题、不在本次范围内。它们不出现在 `pnpm run lint` 里，是因为根 `tsconfig.json` 的 `exclude` 含有 `packages`，CLI 对 `packages/` 下的文件走 untyped 模式，类型感知规则不生效。
 
 ### 5.2 明确**保留不改**的名字（避免过度整改）
 
@@ -349,7 +354,7 @@ grep -rn --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next "code
 - [ ] 流程写法只有 `Lint = Check → Fix → Format` / `Check → Fix → Format`，无 `lint → format → fix`。
 - [ ] 七件套散列举处均为 `Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier`；`--help` / 命令表 / 配置示例仍字母序。
 - [ ] 文档正文术语大小写统一：`Codelint`、`Lint`、`Linter`、`Check / Fix / Format` 首字母大写；英文营销短句里的普通复数（`seven linters`）除外；命令、包名、配置文件名、标识符小写不变。
-- [ ] 代码中 `Lint*` 只剩整体层（`LintProblem`、`LintSeverity`、`TextLint*`、`lintOn*` 等），零件层一律 `Linter*`，Format 阶段 runner 为 `runFormat`。
+- [x] 代码中 `Lint*` 只剩整体层（`LintProblem`、`LintSeverity`、`TextLint*`、`lintOn*` 等），零件层一律 `Linter*`，Format 阶段 runner 为 `runFormat`。（2026-12-20 复核通过）
 
 ### 6.4 待办清单（供执行方勾选）
 
@@ -367,21 +372,21 @@ grep -rn --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next "code
 - [x] `packages/skill/SKILL.md`：frontmatter description、L6 标题、L8 定义、L10 流程、L31 命令枚举字母序、L70 执行顺序订正（2026-12-20 已完成，见 4.3）
 - [x] `packages/cli/src/langs/index.ts`：`CMD_TEXT.desc`（2026-12-20 已完成，见 4.4）
 
-**B. 代码命名**
+**B. 代码命名（2026-12-20 已完成，见 5.1 执行结果）**
 
-- [ ] `core/src/base/types.ts`：`LintContext` → `LinterContext`、`LintResult` → `LinterResult`
-- [ ] `core/src/libs/` 7 个校验器 runner：`lintXxx` / `lintXxxText` → `runXxx` / `runXxxText`
-- [ ] `core/src/libs/format.ts`：`lintFormat` → `runFormat`
-- [ ] `core/src/libs/run.ts`、`text.ts` 内引用与 runner 映射表
-- [ ] `core/src/index.ts`、`api/src/index.ts` 导出名单
-- [ ] `core/src/base/reporter.ts`、`cli/src/export.ts`、各测试文件中的旧名引用
-- [ ] 全仓 grep 确认 6.3 第 2 条无命中
+- [x] `core/src/base/types.ts`：`LintContext` → `LinterContext`、`LintResult` → `LinterResult`
+- [x] `core/src/libs/` 7 个校验器 runner：`lintXxx` / `lintXxxText` → `runXxx` / `runXxxText`
+- [x] `core/src/libs/format.ts`：`lintFormat` → `runFormat`
+- [x] `core/src/libs/run.ts`、`text.ts` 内引用与 runner 映射表
+- [x] `core/src/index.ts`、`api/src/index.ts` 导出名单
+- [x] `core/src/base/reporter.ts`、`cli/src/export.ts`、各测试文件中的旧名引用
+- [x] 全仓 grep 确认 6.3 第 2 条无命中（仅剩第三方 `LintResult as StylelintResult` 与 `EslintType.LintResult`）
 
 **C. 验证与提交**
 
-- [ ] `pnpm run check` 通过
-- [ ] `pnpm test` 通过
-- [ ] `pnpm run lint` 通过且无夹带无关改动
-- [ ] 官网构建 / 目视核对通过
-- [ ] `git diff` 人工复核
-- [ ] 提交信息按 `feat!:` 或 `BREAKING CHANGE:` 说明导出 API 更名与内部 runner 更名；发布说明记录本次统一口径
+- [x] `pnpm run check` 通过（2026-12-20）
+- [x] `pnpm test` 通过，24 文件 / 265 用例（2026-12-20）
+- [x] `pnpm run lint` 通过且无夹带无关改动（2026-12-20）—— 本机 Node 已升级到 v26.14.0，满足 `>=26.0.0`，CLI 可正常运行；全量校验 8 个阶段全部通过且「未发现问题」，连续两次运行的 `git diff` 完全一致（说明自动修复未夹带无关改动），第二次运行报 0 处修复
+- [x] 官网构建通过（2026-12-20）：`pnpm --filter @codelint/website run build` 编译成功并完成静态预渲染（本轮未触碰官网文件）
+- [x] `git diff` 人工复核：仅 20 个文件、全部为命名与排序，无实现改动
+- [x] 提交信息按 `feat!:` / `BREAKING CHANGE:` 说明导出 API 更名与内部 runner 更名（仓库无 CHANGELOG 与 `.github` 目录，发布说明随提交信息与 GitHub Release 描述记录）

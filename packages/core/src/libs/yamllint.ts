@@ -1,7 +1,7 @@
-import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../base";
+import type { LinterContext, LinterResult, LintProblem, TextLintOptions, TextLintResult } from "../base";
 import { formatYaml, readTextFile, writeTextFile } from "../utils";
 
-async function lintYamllintText(options: TextLintOptions): Promise<TextLintResult> {
+async function runYamllintText(options: TextLintOptions): Promise<TextLintResult> {
 	const fix = options.fix ?? true;
 	const result = await formatYaml(options.text, { format: fix });
 	const problems: LintProblem[] = [];
@@ -35,12 +35,12 @@ async function lintYamllintText(options: TextLintOptions): Promise<TextLintResul
 	};
 }
 
-async function lintYamllint(context: LintContext): Promise<LintResult> {
+async function runYamllint(context: LinterContext): Promise<LinterResult> {
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
 	for (const file of context.files) {
 		const text = readTextFile(file);
-		const result = await lintYamllintText({ cwd: context.cwd, filePath: file, text });
+		const result = await runYamllintText({ cwd: context.cwd, filePath: file, text });
 		problems.push(...result.problems);
 		if (result.fixed) {
 			writeTextFile(file, result.content);
@@ -56,4 +56,4 @@ async function lintYamllint(context: LintContext): Promise<LintResult> {
 	};
 }
 
-export { lintYamllint, lintYamllintText };
+export { runYamllint, runYamllintText };

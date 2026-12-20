@@ -37,12 +37,12 @@ interface LintProblem {
 	severity: LintSeverity
 }
 
-interface LintContext {
+interface LinterContext {
 	cwd: string
 	files: string[]
 }
 
-interface LintResult {
+interface LinterResult {
 	errorCount: number
 	fixedCount: number
 	problems: LintProblem[]
@@ -83,10 +83,10 @@ export type {
 	CodelintConfig,
 	CodelintLinterConfig,
 	CodelintResult,
-	LintContext,
+	LinterContext,
 	LinterName,
+	LinterResult,
 	LintProblem,
-	LintResult,
 	LintSeverity,
 	ResolvedCodelintConfig,
 	ResolvedLinterConfig,

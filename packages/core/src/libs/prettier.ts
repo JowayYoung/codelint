@@ -1,7 +1,7 @@
 import { prettierConfig } from "@codelint/config";
 import { format, getFileInfo } from "prettier";
 
-import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../base";
+import type { LinterContext, LinterResult, LintProblem, TextLintOptions, TextLintResult } from "../base";
 import { readTextFileSafe, stripTrailingNewlines, writeTextFile } from "../utils";
 
 interface PrettierSyntaxError extends Error {
@@ -25,7 +25,7 @@ function toProblem(error: PrettierSyntaxError, filePath: string): LintProblem {
 	};
 }
 
-async function lintPrettierText(options: TextLintOptions): Promise<TextLintResult> {
+async function runPrettierText(options: TextLintOptions): Promise<TextLintResult> {
 	const fileInfo = await getFileInfo(options.filePath, { ignorePath: [], resolveConfig: false });
 	if (!fileInfo.inferredParser) {
 		const content = stripTrailingNewlines(options.text);
@@ -60,13 +60,13 @@ async function lintPrettierText(options: TextLintOptions): Promise<TextLintResul
 	}
 }
 
-async function lintPrettier(context: LintContext): Promise<LintResult> {
+async function runPrettier(context: LinterContext): Promise<LinterResult> {
 	const entries = await Promise.all(context.files.map(async file => {
 		const text = readTextFileSafe(file);
 		if (text === null) {
 			return null;
 		}
-		return { file, result: await lintPrettierText({ cwd: context.cwd, filePath: file, text }) };
+		return { file, result: await runPrettierText({ cwd: context.cwd, filePath: file, text }) };
 	}));
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
@@ -89,4 +89,4 @@ async function lintPrettier(context: LintContext): Promise<LintResult> {
 	};
 }
 
-export { lintPrettier, lintPrettierText };
+export { runPrettier, runPrettierText };

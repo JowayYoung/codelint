@@ -3,7 +3,7 @@ import { markdownlintConfig } from "@codelint/config";
 import { applyFixes } from "markdownlint";
 import { lint } from "markdownlint/promise";
 
-import type { LintContext, LintProblem, LintResult, TextLintOptions, TextLintResult } from "../base";
+import type { LinterContext, LinterResult, LintProblem, TextLintOptions, TextLintResult } from "../base";
 import { readTextFile, stripTrailingNewlines, writeTextFile } from "../utils";
 
 interface MarkdownContentResult {
@@ -12,7 +12,7 @@ interface MarkdownContentResult {
 	problems: LintProblem[]
 }
 
-interface MarkdownLintConfig {
+interface MarkdownLinterConfig {
 	config: typeof markdownlintConfig
 	handleRuleFailures: boolean
 	strings: Record<string, string>
@@ -35,7 +35,7 @@ function toProblems(errors: LintError[], filePath: string): LintProblem[] {
 }
 
 async function lintErrors(strings: Record<string, string>): Promise<Record<string, LintError[]>> {
-	const options: MarkdownLintConfig = {
+	const options: MarkdownLinterConfig = {
 		config: markdownlintConfig,
 		handleRuleFailures: true,
 		strings
@@ -43,7 +43,7 @@ async function lintErrors(strings: Record<string, string>): Promise<Record<strin
 	return await lint(options);
 }
 
-async function lintContents(contents: Record<string, string>, fix: boolean): Promise<Map<string, MarkdownContentResult>> {
+async function runContents(contents: Record<string, string>, fix: boolean): Promise<Map<string, MarkdownContentResult>> {
 	const output = new Map<string, MarkdownContentResult>();
 	const errorsMap = { ...await lintErrors(contents) };
 	const current = { ...contents };
@@ -79,12 +79,12 @@ async function lintContents(contents: Record<string, string>, fix: boolean): Pro
 	return output;
 }
 
-async function lintMarkdownlint(context: LintContext): Promise<LintResult> {
+async function runMarkdownlint(context: LinterContext): Promise<LinterResult> {
 	const contents: Record<string, string> = {};
 	for (const file of context.files) {
 		contents[file] = readTextFile(file);
 	}
-	const output = await lintContents(contents, true);
+	const output = await runContents(contents, true);
 	const problems: LintProblem[] = [];
 	let fixedCount = 0;
 	for (const [file, result] of output) {
@@ -103,8 +103,8 @@ async function lintMarkdownlint(context: LintContext): Promise<LintResult> {
 	};
 }
 
-async function lintMarkdownlintText(options: TextLintOptions): Promise<TextLintResult> {
-	const output = await lintContents({ [options.filePath]: options.text }, options.fix ?? true);
+async function runMarkdownlintText(options: TextLintOptions): Promise<TextLintResult> {
+	const output = await runContents({ [options.filePath]: options.text }, options.fix ?? true);
 	const result = output.get(options.filePath);
 	const content = result?.content ?? options.text;
 	return {
@@ -115,4 +115,4 @@ async function lintMarkdownlintText(options: TextLintOptions): Promise<TextLintR
 	};
 }
 
-export { lintMarkdownlint, lintMarkdownlintText };
+export { runMarkdownlint, runMarkdownlintText };

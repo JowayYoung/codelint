@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { lintHtml } from "../src/libs";
+import { runHtml } from "../src/libs";
 import { formatHtml } from "../src/utils";
 
 function createFixture(files: Record<string, string>): string {
@@ -123,13 +123,13 @@ describe("formatHtml", () => {
 	});
 });
 
-describe("lintHtml", () => {
+describe("runHtml", () => {
 	it("自动修复并回写 html 文件", () => {
 		const dir = createFixture({
 			"a.html": "<div>\n<span>hi</span>\n</div>\n"
 		});
 		const file = join(dir, "a.html");
-		const result = lintHtml({
+		const result = runHtml({
 			cwd: dir,
 			files: [file]
 		});
@@ -143,7 +143,7 @@ describe("lintHtml", () => {
 			"a.html": source
 		});
 		const file = join(dir, "a.html");
-		const result = lintHtml({
+		const result = runHtml({
 			cwd: dir,
 			files: [file]
 		});

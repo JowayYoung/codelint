@@ -1,29 +1,29 @@
 import { resolve } from "node:path";
 
-import type { CodelintResult, LintContext, LinterName, LinterReport, LintResult, RunCodelintOptions } from "../base";
+import type { CodelintResult, LinterContext, LinterName, LinterReport, LinterResult, RunCodelintOptions } from "../base";
 import { discoverFiles, filterByIgnores, getLinterIgnores, getPrettierIgnores, isLinterFile, isPrettierScope, LINTER_ORDER } from "../base";
 import { CONFIG_TEXT } from "../langs";
 import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../utils";
-import { lintEslint } from "./eslint";
-import { lintFormat } from "./format";
-import { lintHtml } from "./htmllint";
-import { lintJsonlint } from "./jsonlint";
-import { lintMarkdownlint } from "./markdownlint";
-import { lintPrettier } from "./prettier";
-import { lintStylelint } from "./stylelint";
-import { lintYamllint } from "./yamllint";
+import { runEslint } from "./eslint";
+import { runFormat } from "./format";
+import { runHtml } from "./htmllint";
+import { runJsonlint } from "./jsonlint";
+import { runMarkdownlint } from "./markdownlint";
+import { runPrettier } from "./prettier";
+import { runStylelint } from "./stylelint";
+import { runYamllint } from "./yamllint";
 
-const LINTER_RUNNERS: Record<LinterName, (context: LintContext) => LintResult | Promise<LintResult>> = {
-	eslint: lintEslint,
-	htmllint: lintHtml,
-	jsonlint: lintJsonlint,
-	markdownlint: lintMarkdownlint,
-	prettier: lintPrettier,
-	stylelint: lintStylelint,
-	yamllint: lintYamllint
+const LINTER_RUNNERS: Record<LinterName, (context: LinterContext) => LinterResult | Promise<LinterResult>> = {
+	eslint: runEslint,
+	htmllint: runHtml,
+	jsonlint: runJsonlint,
+	markdownlint: runMarkdownlint,
+	prettier: runPrettier,
+	stylelint: runStylelint,
+	yamllint: runYamllint
 };
 
-function emptyResult(): LintResult {
+function emptyResult(): LinterResult {
 	return {
 		errorCount: 0,
 		fixedCount: 0,
@@ -58,7 +58,7 @@ async function runLinters(options: RunCodelintOptions = {}): Promise<LinterRepor
 		reports.push({ name, result });
 	}
 	if (options.linters === undefined) {
-		const result = discovered.length > 0 ? lintFormat({ cwd, files: discovered }) : emptyResult();
+		const result = discovered.length > 0 ? runFormat({ cwd, files: discovered }) : emptyResult();
 		reports.push({ name: "format", result });
 	}
 	return reports;

@@ -1,8 +1,8 @@
-import type { LintContext, LintResult } from "../base";
+import type { LinterContext, LinterResult } from "../base";
 import { isLockFile } from "../base";
 import { formatFileText, readTextFileSafe, writeTextFile } from "../utils";
 
-function lintFormat(context: LintContext): LintResult {
+function runFormat(context: LinterContext): LinterResult {
 	let fixedCount = 0;
 	for (const file of context.files) {
 		if (isLockFile(file)) {
@@ -27,4 +27,4 @@ function lintFormat(context: LintContext): LintResult {
 	};
 }
 
-export { lintFormat };
+export { runFormat };

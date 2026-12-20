@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { LintProblem, LintResult } from "../src/base";
+import type { LinterResult, LintProblem } from "../src/base";
 import { formatProblems, reportLinter, reportSummary } from "../src/base";
 
 function createProblem(overrides: Partial<LintProblem> = {}): LintProblem {
@@ -15,7 +15,7 @@ function createProblem(overrides: Partial<LintProblem> = {}): LintProblem {
 	};
 }
 
-function createResult(overrides: Partial<LintResult> = {}): LintResult {
+function createResult(overrides: Partial<LinterResult> = {}): LinterResult {
 	return {
 		errorCount: 0,
 		fixedCount: 0,

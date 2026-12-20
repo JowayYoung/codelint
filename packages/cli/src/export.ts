@@ -3,8 +3,8 @@ export type {
 	CodelintLinterConfig,
 	CodelintResult,
 	LinterName,
+	LinterResult,
 	LintProblem,
-	LintResult,
 	RunCodelintOptions,
 	TextLintOptions,
 	TextLintResult
