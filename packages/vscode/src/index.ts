@@ -10,8 +10,8 @@ import { TrailingSpaces } from "./trailing";
 
 const LINT_DELAY = 300;
 const MAX_TEXT_LENGTH = 1_000_000;
-const NOTHING_TO_FIX = "codelint：未发现可修复的问题";
-const DISABLED_TEXT = "codelint：已禁用，请在设置中开启";
+const NOTHING_TO_FIX = "Codelint：未发现可修复的问题";
+const DISABLED_TEXT = "Codelint：已禁用，请在设置中开启";
 const FIX_ACTION_TITLE = "Codelint：修复所有可自动修复的问题";
 const SUPPORTED_SCHEMES = new Set(["file", "vscode-userdata"]);
 

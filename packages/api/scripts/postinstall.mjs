@@ -12,8 +12,8 @@ try {
 	const { deployConfig } = await import(DEPLOY);
 	const result = deployConfig();
 	console.log(result.created
-		? `[codelint] 已生成配置文件 ${result.path}`
-		: `[codelint] 已存在配置文件 ${result.path}，未覆盖`);
+		? `[Codelint] 已生成配置文件 ${result.path}`
+		: `[Codelint] 已存在配置文件 ${result.path}，未覆盖`);
 } catch(error) {
-	console.warn(`[codelint] 生成配置文件失败：${error instanceof Error ? error.message : String(error)}`);
+	console.warn(`[Codelint] 生成配置文件失败：${error instanceof Error ? error.message : String(error)}`);
 }

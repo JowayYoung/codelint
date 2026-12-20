@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { SectionHeading } from "../widgets";
 
-const TOOLS = ["eslint", "stylelint", "markdownlint", "jsonlint", "yamllint", "htmllint", "prettier"];
+const TOOLS = ["htmllint", "stylelint", "eslint", "markdownlint", "jsonlint", "yamllint", "prettier"];
 
 const CONFIG_SAMPLE = `<span class="text-[#62746b]">// codelint.config.ts</span>
 <span class="text-[#b3a6ff]">export default</span> {
@@ -79,11 +79,11 @@ function Features(): ReactElement {
 	return (
 		<section className="relative py-24 sm:py-32" id="features">
 			<div className="shell">
-				<SectionHeading description="分开装意味着七个配置文件、七套版本、七个升级节奏，还要在 CI 上适配七种输出。codelint 把它们合成一个依赖、一个配置文件、一条命令。" index="03 / Capabilities" title={<>七个工具，一个依赖，<span className="whitespace-nowrap text-[#46ec9d]">一套规矩</span></>} />
+				<SectionHeading description="分开装意味着七个配置文件、七套版本、七个升级节奏，还要在 CI 上适配七种输出。Codelint 把它们合成一个依赖、一个配置文件、一条命令。" index="03 / Capabilities" title={<>七个校验器，一个依赖，<span className="whitespace-nowrap text-[#46ec9d]">一套规矩</span></>} />
 				<div className="mt-14 grid gap-4 lg:grid-cols-12">
 					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-7" data-reveal>
-						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">只装一个包，七个工具全到位</h3>
-						<p className="mt-2 max-w-lg text-sm leading-[1.8] text-[#92a59b]">Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint、Prettier 以及它们的插件预设全部内置，不用单独安装，也不用处理版本冲突。</p>
+						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">只装一个包，七个校验器全到位</h3>
+						<p className="mt-2 max-w-lg text-sm leading-[1.8] text-[#92a59b]">Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier 以及它们的插件预设全部内置，不用单独安装，也不用处理版本冲突。</p>
 						<div className="mt-6 rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-xs">
 							<p className="text-[#92a59b]">
 								<span className="text-[#46ec9d]">$</span>
@@ -101,14 +101,14 @@ function Features(): ReactElement {
 					</article>
 					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" data-reveal>
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">一个配置文件，只有开关和忽略</h3>
-						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">每个工具只有 enable 与 ignores 两个参数。段落缺失就不运行，写 enable: false 才关闭。</p>
+						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">每个校验器只有 enable 与 ignores 两个参数。段落缺失就不运行，写 enable: false 才关闭。</p>
 						<pre className="mt-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6] sm:text-xs">
 							<code dangerouslySetInnerHTML={{ __html: CONFIG_SAMPLE }} />
 						</pre>
 					</article>
 					<article className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" data-reveal>
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">规则写死在包里，改不了也漂不了</h3>
-						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">Eslint、Stylelint、Prettier 的规则与格式化配置全部内置，不读取你机器上的任何 .eslintrc / .prettierrc，团队之间没有配置漂移。</p>
+						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">Stylelint、Eslint、Prettier 的规则与格式化配置全部内置，不读取你机器上的任何 .eslintrc / .prettierrc，团队之间没有配置漂移。</p>
 						<div className="mt-6 grid gap-1.5 font-mono text-[11px]">
 							{BUILTIN_RULES.map(rule => (
 								<span key={rule} className="flex items-center gap-2 text-[#46ec9d]/85">

@@ -4,7 +4,7 @@ import { SectionHeading } from "../widgets";
 
 const FAQS = [
 	{
-		answer: "装 codelint 就自带 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint、Prettier 以及它们的预设，不用再单独装、也不用处理版本冲突。规则与格式化配置内置不可改，输出与退出码统一，还能自动修复回写并接入构建、编辑器与 AI 工作流。",
+		answer: "装 Codelint 就自带 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier 以及它们的预设，不用再单独装、也不用处理版本冲突。规则与格式化配置内置不可改，输出与退出码统一，还能自动修复回写并接入构建、编辑器与 AI 工作流。",
 		question: "它和直接装 Eslint + Prettier 有什么区别？"
 	},
 	{
@@ -12,7 +12,7 @@ const FAQS = [
 		question: "规则改不了，遇到特殊情况怎么办？"
 	},
 	{
-		answer: "不会。它不读取用户目录或项目里的任何 Eslint、Stylelint、Prettier 配置，规则完全以 codelint 内置的为准。",
+		answer: "不会。它不读取用户目录或项目里的任何 Stylelint、Eslint、Prettier 配置，规则完全以 Codelint 内置的为准。",
 		question: "会读项目里原有的 .eslintrc 或 .prettierrc 吗？"
 	},
 	{

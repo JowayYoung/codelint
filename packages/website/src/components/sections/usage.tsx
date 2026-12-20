@@ -5,7 +5,7 @@ import { CodePanel, SectionHeading } from "../widgets";
 const STEPS = [
 	{
 		command: "npm i -D @codelint/cli",
-		desc: "安装即拥有七个校验器与一份默认配置，不需要再单独装 Eslint、Prettier 或任何插件。",
+		desc: "安装即拥有一个 Lint（七个校验器）与一份默认配置，不需要再单独装 Eslint、Prettier 或任何插件。",
 		step: "01",
 		title: "安装"
 	},
@@ -17,7 +17,7 @@ const STEPS = [
 	},
 	{
 		command: "npx codelint",
-		desc: "校验全部启用工具并自动修复回写；也可以只跑一个，例如 npx codelint eslint src/main.ts。",
+		desc: "跑完一个 Lint 的 Check、Fix 与 Format 并自动修复回写；也可以只跑一个，例如 npx codelint eslint src/main.ts。",
 		step: "03",
 		title: "运行"
 	}

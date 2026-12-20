@@ -19,7 +19,7 @@ function Cta(): ReactElement {
 							<br />
 							<span className="text-[#46ec9d]">也让代码留得下。</span>
 						</h2>
-						<p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-[#92a59b] sm:text-base">一个依赖，一个配置文件，一条命令。把规矩装进项目，把标准交给 AI，剩下的交给 codelint。</p>
+						<p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-[#92a59b] sm:text-base">一个依赖，一个配置文件，一条命令。把规矩装进项目，把标准交给 AI，剩下的交给 Codelint。</p>
 						<div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
 							<CopyButton className="border-white/15 bg-black/40" command={INSTALL_COMMAND} />
 							<a className="btn btn-primary" href={GITHUB_URL} rel="noreferrer" target="_blank">

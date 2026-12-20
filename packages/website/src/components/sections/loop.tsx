@@ -28,7 +28,7 @@ const LOOP_STEPS = [
 
 const SKILL_SAMPLE = `<span class="text-[#62746b]">---</span>
 <span class="text-[#b3a6ff]">name</span>: codelint
-<span class="text-[#b3a6ff]">description</span>: 写完代码后用 codelint 校验并修复
+<span class="text-[#b3a6ff]">description</span>: 写完代码后用 Codelint 校验并修复
 <span class="text-[#62746b]">---</span>
 
 <span class="text-[#46ec9d]">## 核心循环</span>
@@ -44,7 +44,7 @@ function Loop(): ReactElement {
 			<div className="shell">
 				<div className="grid gap-10 lg:grid-cols-12 lg:items-end">
 					<div className="lg:col-span-8">
-						<SectionHeading description="AI 不缺写代码的能力，缺的是一个写完之后的强制反馈。@codelint/skill 把校验写进 AI 的工作流：会话收尾跑一次，修到通过再交付。" index="02 / The Loop" title={<>把 lint 塞进 <span className="whitespace-nowrap text-[#46ec9d]">AI 的循环</span>里</>} />
+						<SectionHeading description="AI 不缺写代码的能力，缺的是一个写完之后的强制反馈。@codelint/skill 把校验写进 AI 的工作流：会话收尾跑一次，修到通过再交付。" index="02 / The Loop" title={<>把 Lint 塞进 <span className="whitespace-nowrap text-[#46ec9d]">AI 的循环</span>里</>} />
 					</div>
 					<div className="lg:col-span-4 lg:justify-self-end" data-reveal>
 						<p className="mono-label">安装 Skill</p>
@@ -71,7 +71,7 @@ function Loop(): ReactElement {
 					</ol>
 					<div className="min-w-0 lg:col-span-5" data-reveal>
 						<div className="lg:sticky lg:top-28">
-							<CodePanel code={SKILL_SAMPLE} title="SKILL.md · codelint" />
+							<CodePanel code={SKILL_SAMPLE} title="SKILL.md · Codelint" />
 							<div className="mt-4 rounded-xl border border-[#46ec9d]/20 bg-[#46ec9d]/[0.05] p-4">
 								<p className="text-sm leading-relaxed text-[#cfe6d9]">不逐文件打扰，不凭记忆猜格式。会话收尾统一校验，能自动修的当场回写，修不了的列出来让 AI 改到通过。</p>
 							</div>

@@ -3,7 +3,7 @@
 import type { ReactElement } from "react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-const STEPS = ["AI 生成", "codelint 校验", "自动修复", "复检通过"];
+const STEPS = ["AI 生成", "Codelint 校验", "自动修复", "复检通过"];
 
 const RAW_LINES = [
 	"import { helper } from './helper';",
@@ -76,7 +76,7 @@ function LoopConsole(): ReactElement {
 					<span className="size-2.5 rounded-full bg-white/10" />
 					<span className="size-2.5 rounded-full bg-[#46ec9d]/70" />
 				</span>
-				<span className="font-mono text-[11px] text-[#92a59b]">agent · codelint loop</span>
+				<span className="font-mono text-[11px] text-[#92a59b]">agent · Codelint loop</span>
 				<span className="ml-auto flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-[#46ec9d]">
 					<span className="size-1.5 animate-pulse rounded-full bg-[#46ec9d]" />
 					live
@@ -120,7 +120,7 @@ function LoopConsole(): ReactElement {
 				{current === 3 && (
 					<>
 						<p className="mt-1 text-[#46ec9d]">✔ Eslint 已自动修复 6 处</p>
-						<p className="text-[#46ec9d]">✔ Stylelint · Jsonlint · Yamllint · Htmllint 通过</p>
+						<p className="text-[#46ec9d]">✔ Htmllint · Stylelint · Jsonlint · Yamllint 通过</p>
 						<p className="mt-1 text-[#a8ffd5]">
 							校验通过，未发现问题
 							<span className="ml-2 rounded border border-[#46ec9d]/30 px-1.5 py-0.5 text-[10px] text-[#46ec9d]">exit 0</span>

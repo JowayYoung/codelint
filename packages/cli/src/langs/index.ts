@@ -40,7 +40,7 @@ const CMD_TEXT = {
 		return greenBright("codelint");
 	},
 	get desc(): string {
-		return `Description:\n${redBright("codelint")} 一个整合 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint、Prettier 的一站式前端代码校验工具\n作者 ${yellowBright("JowayYoung")}\n邮箱 ${yellowBright("young.joway@outlook.com")}\n官网 ${yellowBright("https://yangzw.vip")}\n仓库 ${yellowBright("https://github.com/JowayYoung/codelint")}`;
+		return `Description:\n${redBright("Codelint")} 是一个 Lint：将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖，一个 Lint 完成 Check、Fix 和 Format\n作者 ${yellowBright("JowayYoung")}\n邮箱 ${yellowBright("young.joway@outlook.com")}\n官网 ${yellowBright("https://yangzw.vip")}\n仓库 ${yellowBright("https://github.com/JowayYoung/codelint")}`;
 	},
 	get judgeNode(): string {
 		return yellowBright(`${warning} ${blueBright("Node")}当前版本过低，请更新到${blueBright("v26.0.0")}以上`);

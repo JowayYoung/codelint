@@ -23,7 +23,7 @@ function Hero(): ReactElement {
 						</span>
 						<span className="font-mono text-[11px] tracking-wide text-[#cfe0d6]">给 AI 时代的代码规范层</span>
 						<span className="hidden h-3 w-px bg-white/15 sm:block" />
-						<span className="hidden font-mono text-[11px] text-[#46ec9d] sm:inline">Lint · Format · Fix</span>
+						<span className="hidden font-mono text-[11px] text-[#46ec9d] sm:inline">Lint = Check → Fix → Format</span>
 					</div>
 					<h1 className="display mt-7 text-[2.6rem] text-[#f0f7f3] sm:text-[3.4rem] lg:text-[3.9rem] xl:text-[4.4rem]">
 						AI 写得越多，
@@ -36,7 +36,7 @@ function Hero(): ReactElement {
 						。
 					</h1>
 					<p className="mt-7 max-w-xl text-[15px] leading-[1.85] text-[#92a59b] sm:text-base">
-						codelint 把 Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint 和 Prettier 收进同一个依赖。规则内置、自动修复、统一输出——让 AI 写完代码后，自己跑完最后一公里。
+						Codelint 是一个 Lint：将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖。规则内置、自动修复、统一输出——让 AI 写完代码后，自己跑完最后一公里。
 					</p>
 					<div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
 						<CopyButton command={INSTALL_COMMAND} />

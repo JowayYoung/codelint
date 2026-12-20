@@ -27,14 +27,19 @@ const BUILTIN_RULES = [
 
 const LINTERS = [
 	{
-		desc: "eslint-config-love + @stylistic + typescript-eslint + React / Vue / HTML 规则集，tab 缩进、双引号、分号、对象键升序与内置排序规则",
-		files: "js · ts · jsx · tsx · cjs · mjs · cts · mts · vue · html",
-		name: "Eslint"
+		desc: "自研：按标签层级 tab 缩进、清理空行、保留 pre / textarea 内部空白、校验未闭合与非法结束标签",
+		files: "html",
+		name: "Htmllint"
 	},
 	{
 		desc: "stylelint-config-standard + standard-scss + 属性排序，rpx 等单位放行",
 		files: "css · less · scss · vue · html（内嵌样式）",
 		name: "Stylelint"
+	},
+	{
+		desc: "eslint-config-love + @stylistic + typescript-eslint + React / Vue / HTML 规则集，tab 缩进、双引号、分号、对象键升序与内置排序规则",
+		files: "js · ts · jsx · tsx · cjs · mjs · cts · mts · vue · html",
+		name: "Eslint"
 	},
 	{
 		desc: "社区默认规则集，关闭不适合代码仓库的若干规则，格式化时去掉文件末尾空行",
@@ -50,11 +55,6 @@ const LINTERS = [
 		desc: "键名升序、两空格缩进、引号规范化；保留锚点、别名、合并键与注释",
 		files: "yaml · yml",
 		name: "Yamllint"
-	},
-	{
-		desc: "自研：按标签层级 tab 缩进、清理空行、保留 pre / textarea 内部空白、校验未闭合与非法结束标签",
-		files: "html",
-		name: "Htmllint"
 	},
 	{
 		desc: "格式化其余未被接管的文件；跳过 lockfile，识别不了的只清理末尾空行；最终所有文件由 Format 阶段统一清理行尾空格与末尾空行（Markdown 保留正文两空格硬换行，文件末尾空白仍会清理）",

@@ -60,7 +60,7 @@ function Coverage(): ReactElement {
 					</div>
 				</div>
 				<div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-xl border border-white/[0.06] bg-white/[0.015] px-5 py-4 font-mono text-[11px] uppercase tracking-[0.18em] text-[#62746b]" data-reveal>
-					<span><span className="text-[#46ec9d]">Type</span> 校验</span>
+					<span><span className="text-[#46ec9d]">Check</span> 检查</span>
 					<span className="text-white/15">/</span>
 					<span><span className="text-[#46ec9d]">Format</span> 格式化</span>
 					<span className="text-white/15">/</span>

@@ -115,7 +115,17 @@ Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier
 - 附带修正：原 README 中 `pnpm run web:dev` 与实际脚本名不符，已改为 `pnpm run dev:website`。
 - 复核时按第 6.3 节命令检查 README 即可；无需再按旧清单逐行改。
 
-### 4.2 官网 `packages/website/src/`
+### 4.2 官网 `packages/website/src/`（已完成）
+
+- 2026-12-20 已按下列表格改完；除表格列出的位置外，一并统一了同属官网文案口径的残留处：
+  - `header.tsx` / `footer.tsx`：导航与页脚的品牌展示文字及 `alt` 改为 `Codelint`；页脚版权行 `© 2026 Codelint`，口号 `type · format · fix` 改为 `check · fix · format — in the loop.`
+  - `cta.tsx`：「剩下的交给 Codelint」；`why.tsx` 图注「— Codelint 的设计前提」。
+  - `coverage.tsx` 底部能力条：`Type 校验` → `Check 检查`（与新阶段名一致）。
+  - `ticker.tsx` 的 `TOOLS` 与 `features.tsx` 的 `TOOLS` 改为最终列举顺序；`features.tsx` 中「七个工具 / 每个工具 / 启用工具」统一为「校验器」。
+  - `loop.tsx`：SKILL 示例 `description` 与面板标题改 `Codelint`，标题「把 lint 塞进」→「把 Lint 塞进」。
+  - `loop-console.tsx`：步骤条 `Codelint 校验`、窗口标题 `Codelint loop`、通过行改为 `Htmllint · Stylelint · Jsonlint · Yamllint 通过`。
+  - `usage.tsx`：L8 / L20 采用下表建议写法。
+- 保留：`keywords` 搜索词、`usage.tsx` 的 `SUBCOMMANDS`（命令枚举按字母序）、命令示例、`@codelint/*` 包名、`codelint.config`、规则 id、`fix-tabs.tsx` 示例代码。
 
 `app/layout.tsx`
 
@@ -207,7 +217,9 @@ Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier
 | L70 | 「先过 stylelint / eslint，最后再由 htmllint 格式化」 | 与实际执行顺序（`html`：Eslint → Stylelint → Htmllint）不符，改为：「先过 Eslint 与 Stylelint，最后再由 Htmllint 格式化」 |
 | L25 / L38 / L49 等命令示例 | `node_modules/.bin/codelint …`、`codelint init` | 不动 |
 
-### 4.4 CLI 与输出文案
+### 4.4 CLI 与输出文案（已完成）
+
+- 2026-12-20 已改 `packages/cli/src/langs/index.ts` 的 `CMD_TEXT.desc` 为标准定义句；其余 `CMD_TEXT` / `INIT_TEXT` / `ACTION_TEXT` / `LINT_TEXT` 与核心输出文案核对后无需改动。
 
 | 位置 | 现状 | 目标 |
 | --- | --- | --- |
@@ -221,8 +233,25 @@ Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier
 ### 4.5 各包 `package.json`
 
 - `packages/*/package.json` 的 `description`（`Codelint Core`、`Codelint CLI`、`Codelint API`、`Codelint Config`、`Codelint Skill`、`Codelint Vite Plugin`、`Codelint Webpack Plugin`、`Codelint VSCode Extension`、`Codelint Website`）与根 `description: "Codelint"`：**已符合，不改**。
-- `packages/vscode/package.json` 的 `displayName: "Codelint"`、`category: "Codelint"`、`title: "Codelint: 修复当前文件"`、设置项键 `codelint.*`：**保留**（前者是品牌文案，后者是标识符）。
+- `packages/vscode/package.json` 的 `displayName: "Codelint"`、`category: "Codelint"`、`title: "修复当前文件"`（与 category 组合显示为 `Codelint: 修复当前文件`）、设置项键 `codelint.*`：**保留**（前者是品牌文案，后者是标识符）。
 - 根 `keywords` 保留（小写搜索词）。
+
+### 4.6 其余子包文案核查（已完成，2026-12-20）
+
+已逐包检查 `api` / `cli` / `config` / `core` / `vite` / `vscode` / `webpack` / `website` 全部用户可见文案（`package.json` 字段、提示日志、诊断消息、源码注释与静态资源元信息）：
+
+| 包 | 位置 | 修改 | 说明 |
+| --- | --- | --- | --- |
+| `vscode` | `src/index.ts` L13–L14 | `codelint：未发现可修复的问题` / `codelint：已禁用，请在设置中开启` → `Codelint：…` | 状态栏提示属产品文案；`FIX_ACTION_TITLE` 原本已是 `Codelint：…` |
+| `api` | `scripts/postinstall.mjs` L15/L16/L18 | `[codelint] 已生成配置文件…` / `[codelint] 已存在配置文件…` / `[codelint] 生成配置文件失败…` → `[Codelint] …` | 安装脚本用户可见日志前缀 |
+| `vscode`、`website` | `public/logo.svg`、`public/logo-dark.svg` | 注释「codelint 标识」、`aria-label`、`<title>` → `Codelint` | 四份 SVG 的元信息；不改图形、不重生成 PNG |
+| `vite` / `webpack` | `src/index.ts` | 无改动 | 报错与警告原本已是 `Codelint 发现/校验失败…` |
+| `core` | `src/langs/index.ts`、`src/base/reporter.ts`、`src/utils/*` | 无改动 | 提示里的小写 `codelint.config.ts` / `codelint init` 是文件名与命令；中文「校验」为通用动词 |
+| `config` | `src/rules/*`、`src/configs/*` | 无改动 | 规则描述与诊断消息为中文规则说明，不含品牌或流程口径；`eslint-plugin-codelint`、变量 `codelint` 为标识符 |
+| `cli` | `src/langs/index.ts`、`src/program.ts` | 仅 `CMD_TEXT.desc`（见 4.4） | 其余选项/子命令说明与输出文案无旧口径 |
+| 全部包 | `package.json` | 无改动 | `description` / `displayName` / `category` 均为 `Codelint …`；`keywords` 保持小写搜索词；`codelint.*` 设置键与 `command` ID 保持小写标识符 |
+
+- 代码命名（`LintContext` / `LintResult` / `lintFormat` / `lintXxx`、内部变量 `codelint` 等）不在本节范围，仍按第 5 节执行。
 
 ---
 
@@ -327,16 +356,16 @@ grep -rn --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next "code
 **A. 文档文案**
 
 - [x] ~~README.md 逐行改造~~ 已整篇重写为精简版（2026-12-20），沿用现行统一口径；按 6.3 复核命令检查即可
-- [ ] 官网 `layout.tsx`：TITLE / DESCRIPTION
-- [ ] 官网 `hero.tsx`：徽标流程短语、首屏正文
-- [ ] 官网 `features.tsx`：七件套句、子集句
-- [ ] 官网 `faq.tsx`：L7 / L15
-- [ ] 官网 `why.tsx`：L9
-- [ ] 官网 `usage.tsx`：L8 / L20（建议项）
-- [ ] 官网 `rules.tsx`：`LINTERS` 数组重排
-- [ ] 官网 `loop-console.tsx`：L123 列举顺序
+- [x] 官网 `layout.tsx`：TITLE / DESCRIPTION（2026-12-20 已完成，见 4.2）
+- [x] 官网 `hero.tsx`：徽标流程短语、首屏正文
+- [x] 官网 `features.tsx`：七件套句、子集句
+- [x] 官网 `faq.tsx`：L7 / L15
+- [x] 官网 `why.tsx`：L9
+- [x] 官网 `usage.tsx`：L8 / L20（建议项）
+- [x] 官网 `rules.tsx`：`LINTERS` 数组重排
+- [x] 官网 `loop-console.tsx`：L123 列举顺序
 - [x] `packages/skill/SKILL.md`：frontmatter description、L6 标题、L8 定义、L10 流程、L31 命令枚举字母序、L70 执行顺序订正（2026-12-20 已完成，见 4.3）
-- [ ] `packages/cli/src/langs/index.ts`：`CMD_TEXT.desc`
+- [x] `packages/cli/src/langs/index.ts`：`CMD_TEXT.desc`（2026-12-20 已完成，见 4.4）
 
 **B. 代码命名**
 

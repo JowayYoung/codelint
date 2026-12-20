@@ -6,7 +6,7 @@ const REASONS = [
 		title: "风格漂移，比人写时代更快"
 	},
 	{
-		body: "Prompt 会被遗忘，配置文件会各自为政。codelint 把规则与预设全部内置，不读取项目里任何 .eslintrc / .prettierrc，所有仓库、所有 AI 共用同一把尺。",
+		body: "Prompt 会被遗忘，配置文件会各自为政。Codelint 把规则与预设全部内置，不读取项目里任何 .eslintrc / .prettierrc，所有仓库、所有 AI 共用同一把尺。",
 		title: "规矩要写死在工具里，而不是提示词里"
 	},
 	{
@@ -37,7 +37,7 @@ function Why(): ReactElement {
 									<br />
 									但写成什么样，越来越重要。
 								</blockquote>
-								<figcaption className="mt-3 font-mono text-[11px] tracking-wide text-[#62746b]">— codelint 的设计前提</figcaption>
+								<figcaption className="mt-3 font-mono text-[11px] tracking-wide text-[#62746b]">— Codelint 的设计前提</figcaption>
 							</figure>
 						</div>
 					</div>

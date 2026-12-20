@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-const TOOLS = ["ESLINT", "STYLELINT", "MARKDOWNLINT", "JSONLINT", "YAMLLINT", "HTMLLINT", "PRETTIER"];
+const TOOLS = ["HTMLLINT", "STYLELINT", "ESLINT", "MARKDOWNLINT", "JSONLINT", "YAMLLINT", "PRETTIER"];
 const COVERAGE = ["TYPESCRIPT", "JAVASCRIPT", "JSX / TSX", "VUE", "CSS / SCSS / LESS", "HTML", "MARKDOWN", "JSON / JSONC", "YAML", "JSON5", "GRAPHQL", "MDX"];
 
 function Ticker(): ReactElement {

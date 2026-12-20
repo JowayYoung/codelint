@@ -19,8 +19,8 @@ function Footer(): ReactElement {
 				<div className="grid gap-10 lg:grid-cols-12">
 					<div className="lg:col-span-5">
 						<div className="flex items-center gap-2.5">
-							<img alt="codelint" className="size-7 rounded-lg ring-1 ring-white/10" height={28} src="/logo.svg" width={28} />
-							<span className="font-mono text-sm font-semibold tracking-tight text-[#eef6f1]">codelint</span>
+							<img alt="Codelint" className="size-7 rounded-lg ring-1 ring-white/10" height={28} src="/logo.svg" width={28} />
+							<span className="font-mono text-sm font-semibold tracking-tight text-[#eef6f1]">Codelint</span>
 						</div>
 						<p className="mt-4 max-w-sm text-sm leading-[1.85] text-[#92a59b]">为 AI 编码时代准备的代码规范层。一个包收齐七个校验器，让每一行代码过同一道标尺。</p>
 					</div>
@@ -69,8 +69,8 @@ function Footer(): ReactElement {
 					</div>
 				</div>
 				<div className="mt-12 flex flex-col gap-3 border-t border-white/[0.07] pt-6 text-xs text-[#62746b] sm:flex-row sm:items-center sm:justify-between">
-					<p>© 2026 codelint · MIT License · 作者 JowayYoung</p>
-					<p className="font-mono">type · format · fix — in the loop.</p>
+					<p>© 2026 Codelint · MIT License · 作者 JowayYoung</p>
+					<p className="font-mono">check · fix · format — in the loop.</p>
 				</div>
 			</div>
 		</footer>

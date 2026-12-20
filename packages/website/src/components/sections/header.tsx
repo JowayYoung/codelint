@@ -16,8 +16,8 @@ function Header(): ReactElement {
 		<header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-[#050807]/75 backdrop-blur-xl">
 			<nav className="shell flex h-16 items-center gap-4 sm:h-[72px]">
 				<a className="group flex shrink-0 items-center gap-2.5" href="#top">
-					<img alt="codelint" className="size-7 rounded-lg ring-1 ring-white/10 transition-shadow group-hover:shadow-[0_0_24px_rgba(70,236,157,0.4)]" height={28} src="/logo.svg" width={28} />
-					<span className="font-mono text-sm font-semibold tracking-tight text-[#eef6f1]">codelint</span>
+					<img alt="Codelint" className="size-7 rounded-lg ring-1 ring-white/10 transition-shadow group-hover:shadow-[0_0_24px_rgba(70,236,157,0.4)]" height={28} src="/logo.svg" width={28} />
+					<span className="font-mono text-sm font-semibold tracking-tight text-[#eef6f1]">Codelint</span>
 					<span className="hidden rounded-full border border-[#46ec9d]/25 bg-[#46ec9d]/[0.08] px-2 py-0.5 font-mono text-[10px] text-[#46ec9d] sm:inline">v1.0</span>
 				</a>
 				<div className="ml-auto hidden items-center gap-0.5 lg:flex">
