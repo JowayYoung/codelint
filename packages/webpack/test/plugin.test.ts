@@ -30,13 +30,13 @@ function createProject(files: Record<string, string>): string {
 }
 
 async function runPlugin(root: string, options: CodelintWebpackOptions = {}, overrides: CompilerOverrides = {}): Promise<Compilation> {
-	let pending: Promise<void> | undefined = undefined;
+	const pending: Array<Promise<void>> = [];
 	const compilation: Compilation = {
 		errors: [],
 		hooks: {
 			processAssets: {
 				tapPromise: (_options, handler) => {
-					pending = handler();
+					pending.push(handler());
 				}
 			}
 		},
@@ -55,7 +55,7 @@ async function runPlugin(root: string, options: CodelintWebpackOptions = {}, ove
 		watchMode: overrides.watchMode ?? false
 	};
 	new CodelintWebpackPlugin(options).apply(compiler as never);
-	await pending;
+	await Promise.all(pending);
 	return compilation;
 }
 

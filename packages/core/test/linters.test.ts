@@ -1,6 +1,6 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { runEslint, runMarkdownlint, runStylelint } from "../src/libs";
@@ -8,7 +8,9 @@ import { runEslint, runMarkdownlint, runStylelint } from "../src/libs";
 function createFixture(files: Record<string, string>): string {
 	const dir = mkdtempSync(join(tmpdir(), "codelint-"));
 	for (const [name, content] of Object.entries(files)) {
-		writeFileSync(join(dir, name), content, "utf8");
+		const path = join(dir, name);
+		mkdirSync(dirname(path), { recursive: true });
+		writeFileSync(path, content, "utf8");
 	}
 	return dir;
 }
@@ -128,6 +130,60 @@ describe("runEslint", () => {
 			files: [join(dir, "a.cjsx")]
 		});
 		expect(result.problems.some(problem => problem.message.includes("Parsing error"))).toBe(false);
+	});
+	it("子包按自己的 tsconfig 走类型感知校验", async() => {
+		const dir = createFixture({
+			"packages/pkg/src/a.ts": [
+				"async function run(): Promise<void> {",
+				"\tconst value: number = 1;",
+				"\tawait value;",
+				"}",
+				"export { run };"
+			].join("\n"),
+			"packages/pkg/tsconfig.json": JSON.stringify({
+				compilerOptions: {
+					module: "ESNext",
+					moduleResolution: "bundler",
+					noEmit: true,
+					strict: true,
+					target: "ES2022"
+				},
+				include: ["src"]
+			}),
+			"tsconfig.json": JSON.stringify({
+				compilerOptions: {
+					module: "ESNext",
+					moduleResolution: "bundler",
+					noEmit: true,
+					strict: true,
+					target: "ES2022"
+				},
+				exclude: ["packages"],
+				include: ["*.ts"]
+			})
+		});
+		const result = await runEslint({
+			cwd: dir,
+			files: [join(dir, "packages/pkg/src/a.ts")]
+		});
+		expect(result.problems.some(problem => problem.rule === "@typescript-eslint/await-thenable")).toBe(true);
+	});
+	it("没有 tsconfig 覆盖的文件不启用类型感知规则", async() => {
+		const dir = createFixture({
+			"loose/a.ts": [
+				"async function run(): Promise<void> {",
+				"\tconst value: number = 1;",
+				"\tawait value;",
+				"}",
+				"export { run };"
+			].join("\n"),
+			"tsconfig.json": TSCONFIG
+		});
+		const result = await runEslint({
+			cwd: dir,
+			files: [join(dir, "loose/a.ts")]
+		});
+		expect(result.problems.some(problem => problem.rule === "@typescript-eslint/await-thenable")).toBe(false);
 	});
 });
 

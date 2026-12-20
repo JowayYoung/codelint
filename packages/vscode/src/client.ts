@@ -9,7 +9,7 @@ interface PendingRequest {
 
 class LintClient {
 	private nextId = 1;
-	private pending = new Map<number, PendingRequest>();
+	private readonly pending = new Map<number, PendingRequest>();
 	private worker: Worker | null = null;
 	private settle(response: LintResponse): void {
 		const pending = this.pending.get(response.id);
@@ -65,7 +65,7 @@ class LintClient {
 	}
 	dispose(): void {
 		this.fail(new Error("校验线程已关闭"));
-		this.worker?.terminate();
+		void this.worker?.terminate();
 		this.worker = null;
 	}
 }

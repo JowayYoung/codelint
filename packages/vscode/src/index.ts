@@ -65,7 +65,7 @@ function activate(context: vscode.ExtensionContext): void {
 	}
 	function isClean(document: TextDocument): boolean {
 		const state = states.get(document.uri.toString());
-		return state !== undefined && state.version === document.version && state.needsFix === false;
+		return state?.version === document.version && state.needsFix === false;
 	}
 	async function lintDocument(document: TextDocument): Promise<void> {
 		if (!getSetting("enable", true) || !getSetting("lintOnChange", true) || !isSupported(document)) {
@@ -90,7 +90,7 @@ function activate(context: vscode.ExtensionContext): void {
 				text
 			});
 			const current = states.get(key);
-			if (!current || current.generation !== generation || document.isClosed) {
+			if (current?.generation !== generation || document.isClosed) {
 				return;
 			}
 			if (response.error) {
@@ -102,7 +102,7 @@ function activate(context: vscode.ExtensionContext): void {
 			current.version = document.version;
 		} catch {
 			const current = states.get(key);
-			if (current && current.generation === generation) {
+			if (current?.generation === generation) {
 				diagnostics.delete(document.uri);
 			}
 		}

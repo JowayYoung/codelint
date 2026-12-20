@@ -81,7 +81,7 @@ async function prewarm(request: LintRequest): Promise<void> {
 		return;
 	}
 	const cached = fixCache.get(request.filePath);
-	if (cached && cached.text === request.text) {
+	if (cached?.text === request.text) {
 		return;
 	}
 	const response = await lint({ ...request, fix: true }).catch(() => null);
@@ -119,7 +119,7 @@ async function respond(request: LintRequest): Promise<LintResponse> {
 			return response;
 		}
 		const cached = fixCache.get(request.filePath);
-		if (cached && cached.text === request.text) {
+		if (cached?.text === request.text) {
 			return {
 				content: cached.content,
 				fixed: cached.content !== request.text,
@@ -150,7 +150,10 @@ async function drain(): Promise<void> {
 	draining = true;
 	try {
 		while (pending.size > 0) {
-			const entry = pending.entries().next().value as [string, QueueEntry];
+			const entry = pending.entries().next().value;
+			if (entry === undefined) {
+				break;
+			}
 			pending.delete(entry[0]);
 			if (entry[1].prewarm) {
 				await prewarm(entry[1].request);

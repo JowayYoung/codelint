@@ -87,12 +87,12 @@ async function runFixChain(names: LinterName[], options: TextLintOptions, filePa
 }
 
 async function runParallel(names: LinterName[], options: TextLintOptions, filePath: string): Promise<TextLintResult> {
-	const settled = await Promise.allSettled(names.map(name => TEXT_RUNNERS[name]({ ...options, filePath, text: options.text })));
+	const settled = await Promise.allSettled(names.map(async name => await TEXT_RUNNERS[name]({ ...options, filePath, text: options.text })));
 	const problems: LintProblem[] = [];
 	let needsFix: boolean | undefined = false;
 	for (const [index, item] of settled.entries()) {
 		if (item.status === "rejected") {
-			throw item.reason;
+			throw item.reason instanceof Error ? item.reason : new Error(String(item.reason));
 		}
 		const result = item.value;
 		problems.push(...result.problems.map(problem => ({ ...problem, linter: names[index] })));

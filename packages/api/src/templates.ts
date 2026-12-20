@@ -1,6 +1,6 @@
-type ConfigFormat = "json" | "js" | "ts" | "yaml";
+import { LINTER_NAMES } from "@codelint/config/names";
 
-const LINTER_NAMES = ["eslint", "htmllint", "jsonlint", "markdownlint", "prettier", "stylelint", "yamllint"] as const;
+type ConfigFormat = "json" | "js" | "ts" | "yaml";
 
 const FILE_NAMES: Record<ConfigFormat, string> = {
 	js: "codelint.config.js",
@@ -27,7 +27,7 @@ const JSON_TEMPLATE = `{
 ${LINTER_NAMES.map(name => `\t"${name}": {\n\t\t"enable": true,\n\t\t"ignores": []\n\t}`).join(",\n")}
 }`;
 
-const YAML_TEMPLATE = `${LINTER_NAMES.map(name => `${name}:\n  enable: true\n  ignores: []`).join("\n")}`;
+const YAML_TEMPLATE = LINTER_NAMES.map(name => `${name}:\n  enable: true\n  ignores: []`).join("\n");
 
 const TEMPLATES: Record<ConfigFormat, string> = {
 	js: JS_TEMPLATE,
