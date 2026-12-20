@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { getLinterIgnores, isLinterFile, isLockFile, isPrettierFile } from "../src/base";
+import { getLinterIgnores, getLinterNamesForFile, isLinterFile, isLockFile, isPrettierFile } from "../src/base";
 import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../src/utils";
 
 describe("resolveCodelintConfig", () => {
@@ -162,5 +162,18 @@ describe("isLinterFile", () => {
 		expect(isPrettierFile("/a/README")).toBe(true);
 		expect(isPrettierFile("/a/CITATION.cff")).toBe(true);
 		expect(isPrettierFile("/a/.prettierrc")).toBe(true);
+	});
+});
+
+describe("getLinterNamesForFile", () => {
+	it("按执行顺序返回文件归属的校验器", () => {
+		expect(getLinterNamesForFile("/a/b.html")).toEqual(["eslint", "stylelint", "htmllint"]);
+		expect(getLinterNamesForFile("/a/b.vue")).toEqual(["eslint", "stylelint"]);
+		expect(getLinterNamesForFile("/a/b.ts")).toEqual(["eslint"]);
+		expect(getLinterNamesForFile("/a/b.scss")).toEqual(["stylelint"]);
+		expect(getLinterNamesForFile("/a/b.json")).toEqual(["jsonlint"]);
+		expect(getLinterNamesForFile("/a/b.md")).toEqual(["markdownlint"]);
+		expect(getLinterNamesForFile("/a/b.yml")).toEqual(["yamllint"]);
+		expect(getLinterNamesForFile("/a/b.json5")).toEqual(["prettier"]);
 	});
 });

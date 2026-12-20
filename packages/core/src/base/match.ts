@@ -48,7 +48,7 @@ function isPrettierFile(filePath: string): boolean {
 }
 
 function getLinterNamesForFile(filePath: string): LinterName[] {
-	return LINTER_NAMES.filter(name => isLinterFile(name, filePath));
+	return LINTER_ORDER.filter(name => isLinterFile(name, filePath));
 }
 
 function isFormatTarget(filePath: string): boolean {
