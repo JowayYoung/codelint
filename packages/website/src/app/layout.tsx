@@ -9,7 +9,7 @@ interface RootLayoutProps {
 }
 
 const TITLE = "Codelint — 给 AI 时代的代码立下规矩";
-const DESCRIPTION = "Codelint 是一个 Lint：将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖，一个 Lint 完成 Check、Fix 和 Format。规则内置、自动修复、统一输出，让 AI 写完代码后自己校验并修复到通过。";
+const DESCRIPTION = "Codelint 是一个 Linter。将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖，一个 Linter 完成 Check、Fix、Format 三个校验工作。规则内置、自动修复、统一输出，让 AI 写完代码后自己校验并修复到通过。";
 
 const metadata: Metadata = {
 	alternates: {

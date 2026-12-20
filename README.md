@@ -2,7 +2,7 @@
 
 > **Codelint — 给 AI 时代的代码立下规矩**
 
-**Codelint** 是一个 Lint。将 `Htmllint`、`Stylelint`、`Eslint`、`Markdownlint`、`Jsonlint`、`Yamllint` 和 `Prettier` 收进同一个依赖，**一个 Lint 完成 Check、Fix、Format 三个校验工作**。
+**Codelint** 是一个 Linter。将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖，一个 Lint 完成 Check、Fix、Format 三个校验工作。规则内置、自动修复、统一输出，让 AI 写完代码后，自己跑完最后一公里。
 
 AI 写得越多，代码越需要有规矩。Prompt 会被遗忘，配置文件会各自为政。**Codelint** 将七个校验器、内置的规则与预设收进同一个依赖、一份配置，所有仓库、所有 AI 共用同一把尺。AI 写完代码后，自己跑完最后一公里。
 
