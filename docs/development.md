@@ -16,16 +16,16 @@
 | 命令 | 作用 |
 | --- | --- |
 | `pnpm run init` | 安装依赖（`pnpm i`） |
-| `pnpm run build` | 清理 `dist` 后递归构建全部包 |
-| `pnpm run check` | 根项目 `tsc --noEmit` + 各子包 `check` |
+| `pnpm run build` | 清理 `dist` 后递归构建全部包（只构建，不做类型检查） |
+| `pnpm run check` | 类型检查唯一入口：根项目 `tsc --noEmit` + 各子包 `check` |
 | `pnpm test` | Vitest 全量测试（`vitest run`，按 `packages/*` 分项目） |
-| `pnpm run lint` | 构建后用 Codelint 校验整个仓库并自动修复，最后再跑一次 `tsc --noEmit` |
+| `pnpm run lint` | 构建 CLI 及其依赖 → 用 Codelint 校验整个仓库并自动修复 → 跑 `check` 做类型检查 |
 | `pnpm run dev:website` | 启动官网开发服务器（`@codelint/website` 的 `next dev`） |
 | `pnpm run packext` | 打包 VS Code 插件，产物为 `packages/vscode/dist/codelint-<version>.vsix` |
 | `pnpm run packext:release` | 打包并发布 VS Code 插件 |
 | `pnpm run genlogo` | 生成 VS Code 插件图标 |
 | `pnpm run commit` | `git add -A` 后用 commitizen 交互式提交 |
-| `pnpm run release` | 递归发布各包（`pnpm -r publish`） |
+| `pnpm run release` | 类型检查后递归发布各包（`pnpm run check` + `pnpm -r publish`） |
 | `pnpm run purge` | 清理各包 `dist`、缓存与 `node_modules` |
 
 ## 目录结构
@@ -125,3 +125,6 @@ VS Code 插件把依赖原样随扩展分发，因此插件里的运行时行为
 - `DEFAULT_IGNORES`：各 Linter 的默认忽略（如 `jsonlint` 排除 `*.min.json`）
 - 用户配置的 `ignores` 追加在内置规则之后：`getLinterIgnores` 按 `BUILTIN_IGNORES → LOCK_IGNORES → DEFAULT_IGNORES[linter] → 用户 ignores` 的顺序合并
 - `LINTER_NAMES` 保持字母序（配置字段与 CLI 子命令按它生成）；实际执行顺序由 `LINTER_ORDER` 决定：`eslint → stylelint → markdownlint → jsonlint → yamllint → htmllint → prettier`，最后执行 `Format` 阶段兜底
+- `getLinterNamesForFile` 按 `LINTER_ORDER` 过滤，返回该文件归属的校验器及其执行顺序（如 `.html` → `["eslint", "stylelint", "htmllint"]`），不是字母序
+- `isPrettierScope` 要求文件不被任何其他 Linter 认领，因此 Prettier 只接管 `.json5`、`.graphql` 这类无人认领的格式文件，不会重复处理 `.json`、`.md`、`.html`
+- 对外文档里只列代表性扩展名，全量名单在 `packages/core/src/base/match.ts` 的 `LINTER_EXTENSIONS`、`PRETTIER_EXTENSIONS`、`PRETTIER_FILENAMES`

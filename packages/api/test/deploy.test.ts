@@ -1,10 +1,11 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { CONFIG_NAMES } from "@codelint/config/names";
 import { describe, expect, it } from "vitest";
 
 import { deployConfig, detectFormat, findProjectRoot, resolveTypeSource } from "../src/deploy";
-import { renderTemplate } from "../src/templates";
+import { FILE_NAMES, renderTemplate } from "../src/templates";
 
 const LINTERS = ["eslint", "htmllint", "jsonlint", "markdownlint", "prettier", "stylelint", "yamllint"];
 
@@ -163,5 +164,11 @@ describe("renderTemplate", () => {
 	});
 	it("YAML 模板用两空格缩进", () => {
 		expect(renderTemplate("yaml")).toContain("eslint:\n  enable: true\n  ignores: []");
+	});
+});
+
+describe("配置文件名", () => {
+	it("生成的文件名与识别的文件名一致", () => {
+		expect([...Object.values(FILE_NAMES)].sort()).toEqual([...CONFIG_NAMES].sort());
 	});
 });

@@ -32,7 +32,7 @@ node_modules/.bin/codelint -p <改动过的文件或目录...>
 
 ### 配置文件
 
-配置文件从当前目录逐级向上查找，支持 `codelint.config.ts`、`.mts`、`.cts`、`.js`、`.mjs`、`.cjs`、`.json`、`.yaml`、`.yml` 九种格式，按上述顺序取第一个命中的。没找到时 CLI 会直接报错，此时先执行：
+配置文件从当前目录逐级向上查找，支持 `codelint.config.ts`、`.js`、`.json`、`.yaml` 四种格式，按上述顺序取第一个命中的。没找到时 CLI 会直接报错，此时先执行：
 
 ```bash
 node_modules/.bin/codelint init

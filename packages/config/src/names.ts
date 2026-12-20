@@ -4,14 +4,9 @@ type LinterName = typeof LINTER_NAMES[number];
 
 const CONFIG_NAMES = [
 	"codelint.config.ts",
-	"codelint.config.mts",
-	"codelint.config.cts",
 	"codelint.config.js",
-	"codelint.config.mjs",
-	"codelint.config.cjs",
 	"codelint.config.json",
-	"codelint.config.yaml",
-	"codelint.config.yml"
+	"codelint.config.yaml"
 ] as const;
 
 export type { LinterName };

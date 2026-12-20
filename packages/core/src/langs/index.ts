@@ -6,10 +6,13 @@ const { warning } = Figures;
 
 const CONFIG_TEXT = {
 	get judgeConfig(): string {
-		return yellowBright(`${warning} 未找到 ${blueBright("codelint.config.ts")}，请执行${blueBright("codelint init")}生成配置文件`);
+		return yellowBright(`${warning} 未找到配置文件（支持 ${blueBright("codelint.config.ts / .js / .json / .yaml")}），请执行 ${blueBright("codelint init")} 生成配置文件`);
 	},
 	get unknownKey(): string {
 		return yellowBright(`${warning} 配置项 ${blueBright("%s")} 不存在，已忽略`);
+	},
+	get unsupportedFormat(): string {
+		return yellowBright(`${warning} 不支持的配置文件格式 ${blueBright("%s")}，仅支持 ${blueBright(".ts / .js / .json / .yaml")}`);
 	}
 };
 

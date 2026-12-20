@@ -280,7 +280,7 @@ Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier
 
 **执行结果（2026-12-20）**：上表全部改名已完成，共 20 个文件。改名后按仓库自身的 import / export 排序规则重排了成员顺序（`LinterContext, LinterResult, LintProblem, …`；`clearEslintCache, runCodelint, runCodelintText, runFormat, runLinters`），并同步测试文件里的 `describe` 名称。`markdownlint.ts` 内部私有函数 `lintContents` 已改为 `runContents`；内部接口 `MarkdownLintConfig` 已改为 `MarkdownLinterConfig`（零件层一律 `Linter*`）；同文件的 `lintErrors` 是对第三方 `markdownlint` 的 `lint()` 的薄封装，按 5.2「第三方 API 名字不要动」保留原名。`pnpm run check`、`pnpm test`（24 文件 / 265 用例）与 `pnpm run lint` 全部通过，改动前后无新增 lint 告警。
 
-补充说明：`packages/core/src/libs/eslint.ts:50` 与 `text.ts:90,95` 上有 4 条类型感知告警（`prefer-optional-chain` / `await-thenable` / `promise-function-async` / `only-throw-error`），已逐行比对确认与 HEAD 字节一致，属既有问题、不在本次范围内。它们不出现在 `pnpm run lint` 里，是因为根 `tsconfig.json` 的 `exclude` 含有 `packages`，CLI 对 `packages/` 下的文件走 untyped 模式，类型感知规则不生效。
+补充说明：`packages/core/src/libs/eslint.ts:50` 与 `text.ts:90,95` 上原有的 4 条类型感知告警（`prefer-optional-chain` / `await-thenable` / `promise-function-async` / `only-throw-error`）当时之所以不报，是因为根 `tsconfig.json` 的 `exclude` 含有 `packages`，CLI 对 `packages/` 下的文件走 untyped 模式，类型感知规则不生效。该问题已于 `d11b2cc` 修复（改为按被校验文件就近解析 tsconfig），这 4 条连同其余 12 条同类问题一并修掉。
 
 ### 5.2 明确**保留不改**的名字（避免过度整改）
 
@@ -308,7 +308,8 @@ Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier
 ### 5.4 不动的实现
 
 - 流水线结构（`runCodelint` 的 `LINTER_ORDER` 顺序 + 末尾 `lintFormat` 报告）保持不变；**只改名字不改流程**。
-- `LINTER_NAMES`（字母序）、配置模板（`packages/api/src/templates.ts` 按 `LINTER_NAMES` 生成）、`codelint.config.*` 九种文件名、规则 id `codelint/*`、CLI 子命令注册逻辑均不改。
+- `LINTER_NAMES`（字母序）、配置模板（`packages/api/src/templates.ts` 按 `LINTER_NAMES` 生成）、`codelint.config.*` 文件名、规则 id `codelint/*`、CLI 子命令注册逻辑均不改。
+- 配置文件名后来收敛为四种（`codelint.config.ts` / `.js` / `.json` / `.yaml`），生成侧（`packages/api/src/templates.ts` 的 `FILE_NAMES`）与识别侧（`packages/config/src/names.ts` 的 `CONFIG_NAMES`）保持一致。
 - 不做 `check*` / `fix*` 阶段函数拆分（D7）。
 
 ---

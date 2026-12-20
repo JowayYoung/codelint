@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONFIG_NAMES } from "@codelint/config/names";
 
@@ -17,17 +17,9 @@ interface DeployResult {
 	path: string
 }
 
-const FORMAT_BY_EXTENSION: Record<string, ConfigFormat> = {
-	".cjs": "js",
-	".cts": "ts",
-	".js": "js",
-	".json": "json",
-	".mjs": "js",
-	".mts": "ts",
-	".ts": "ts",
-	".yaml": "yaml",
-	".yml": "yaml"
-};
+const FORMAT_BY_FILE_NAME: Record<string, ConfigFormat> = Object.fromEntries(
+	Object.entries(FILE_NAMES).map(([format, name]) => [name, format as ConfigFormat])
+);
 
 function findProjectRoot(): string {
 	const initCwd = process.env.INIT_CWD;
@@ -69,7 +61,7 @@ function detectFormat(root: string): ConfigFormat {
 }
 
 function detectFileFormat(filePath: string): ConfigFormat {
-	return FORMAT_BY_EXTENSION[extname(filePath).toLowerCase()] ?? "ts";
+	return FORMAT_BY_FILE_NAME[basename(filePath).toLowerCase()] ?? "ts";
 }
 
 function findExistingConfig(root: string): string | null {

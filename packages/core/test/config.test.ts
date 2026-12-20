@@ -57,6 +57,11 @@ describe("findConfigFile", () => {
 		}
 		expect(findConfigFile(root)).toBe(join(root, "codelint.config.json"));
 	});
+	it("只认四种标准文件名", () => {
+		const root = mkdtempSync(join(tmpdir(), "codelint-config-"));
+		writeFileSync(join(root, "codelint.config.mts"), "", "utf8");
+		expect(findConfigFile(root)).toBeNull();
+	});
 });
 
 describe("loadCodelintConfig", () => {
@@ -81,6 +86,12 @@ describe("loadCodelintConfig", () => {
 		writeFileSync(file, "export default { jsonlint: { enable: true } };\n", "utf8");
 		const config = await loadCodelintConfig(file);
 		expect(config.jsonlint?.enable).toBe(true);
+	});
+	it("不支持的格式直接报错", async() => {
+		const root = mkdtempSync(join(tmpdir(), "codelint-config-"));
+		const file = join(root, "codelint.config.yml");
+		writeFileSync(file, "eslint:\n  enable: true\n", "utf8");
+		await expect(loadCodelintConfig(file)).rejects.toThrow(/不支持的配置文件格式/);
 	});
 });
 

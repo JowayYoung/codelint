@@ -34,8 +34,11 @@ async function loadCodelintConfig(configPath: string): Promise<CodelintConfig> {
 	if (extension === ".json") {
 		return (JSON.parse(readConfigText(configPath)) ?? {}) as CodelintConfig;
 	}
-	if (extension === ".yaml" || extension === ".yml") {
+	if (extension === ".yaml") {
 		return (parseYaml(readConfigText(configPath)) ?? {}) as CodelintConfig;
+	}
+	if (extension !== ".js" && extension !== ".ts") {
+		throw new Error(CONFIG_TEXT.unsupportedFormat.replace("%s", extension));
 	}
 	const jiti = createJiti(pathToFileURL(configPath).href, {
 		interopDefault: true,
