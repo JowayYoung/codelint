@@ -8,6 +8,7 @@ type ExportKind = "type" | "value";
 interface ExportName {
 	exported: string
 	kind: ExportKind
+	local: string
 	text: string
 }
 
@@ -100,6 +101,7 @@ function buildName(local: string, exported: string, kind: ExportKind): ExportNam
 	return {
 		exported,
 		kind,
+		local,
 		text: local === exported && isIdentifier ? local : `${local} as ${alias}`
 	};
 }
@@ -178,6 +180,15 @@ function applyRanges(text: string, ranges: Array<[number, number]>): string {
 	return result + text.slice(cursor);
 }
 
+function applyEdits(text: string, edits: Array<[number, number, string]>): string {
+	const sorted = [...edits].sort((left, right) => right[0] - left[0] || right[1] - left[1]);
+	let result = text;
+	for (const [start, end, value] of sorted) {
+		result = result.slice(0, start) + value + result.slice(end);
+	}
+	return result;
+}
+
 function diffRange(oldText: string, newText: string): [number, number, string] {
 	const maxPrefix = Math.min(oldText.length, newText.length);
 	let prefix = 0;
@@ -228,24 +239,9 @@ function collectCandidates(text: string, program: Program): ExportCandidate[] {
 	return candidates;
 }
 
-function buildStatements(candidates: ExportCandidate[]): string[] {
-	const typeNames: ExportName[] = [];
-	const valueNames: ExportName[] = [];
-	const seen = new Set<string>();
-	for (const candidate of candidates) {
-		for (const name of candidate.names) {
-			const key = `${name.kind}:${name.exported}`;
-			if (seen.has(key)) {
-				continue;
-			}
-			seen.add(key);
-			if (name.kind === "type") {
-				typeNames.push(name);
-				continue;
-			}
-			valueNames.push(name);
-		}
-	}
+function buildStatements(names: ExportName[]): string[] {
+	const typeNames = names.filter(name => name.kind === "type");
+	const valueNames = names.filter(name => name.kind === "value");
 	const statements: string[] = [];
 	const sortedTypeNames = sortNames(typeNames);
 	const sortedValueNames = sortNames(valueNames);
@@ -256,6 +252,61 @@ function buildStatements(candidates: ExportCandidate[]): string[] {
 		statements.push(renderStatement("export", sortedValueNames.map(name => name.text)));
 	}
 	return statements;
+}
+
+function collectUniqueNames(candidates: ExportCandidate[]): ExportName[] {
+	const names = new Map<string, ExportName>();
+	for (const candidate of candidates) {
+		for (const name of candidate.names) {
+			const key = `${name.kind}:${name.exported}`;
+			if (!names.has(key)) {
+				names.set(key, name);
+			}
+		}
+	}
+	return [...names.values()];
+}
+
+function findLocalDeclaration(program: Program, name: string): DeclarationNode | null {
+	for (const node of program.body) {
+		if (node.type.includes("Export")) {
+			continue;
+		}
+		const declaration = node as unknown as DeclarationNode;
+		const names = getDeclarationNames(declaration);
+		if (names.length === 1 && names[0] === name) {
+			return declaration;
+		}
+	}
+	return null;
+}
+
+function inlineSingleExport(text: string, candidate: ExportCandidate, program: Program): string | null {
+	if (candidate.node.declaration) {
+		return null;
+	}
+	if (candidate.names.length !== 1) {
+		return null;
+	}
+	const [name] = candidate.names;
+	if (name.local !== name.exported || !IDENTIFIER_PATTERN.test(name.exported)) {
+		return null;
+	}
+	const declaration = findLocalDeclaration(program, name.local);
+	if (!declaration?.range) {
+		return null;
+	}
+	const declarationKind: ExportKind = TYPE_DECLARATION_TYPES.has(declaration.type) ? "type" : "value";
+	if (declarationKind !== name.kind) {
+		return null;
+	}
+	const edits: Array<[number, number, string]> = [
+		[declaration.range[0], declaration.range[0], "export "],
+		[candidate.range[0], candidate.range[1], ""]
+	];
+	const trailing = /\s*$/.exec(text)?.[0] ?? "";
+	return applyEdits(text, edits).replace(/^\s+/, "")
+		.replace(/\s+$/, trailing);
 }
 
 function buildAggregatedText(text: string, candidates: ExportCandidate[], statements: string[]): string {
@@ -270,11 +321,11 @@ function buildAggregatedText(text: string, candidates: ExportCandidate[], statem
 export const aggregateExportsRule: Rule.RuleModule = {
 	meta: {
 		docs: {
-			description: "统一 export 写法：单个 export 保留在声明上，多个 export 提取到文件末尾并区分类型导出"
+			description: "统一 export 写法：单个导出直接写在声明上，多个导出提取到文件末尾并区分类型导出"
 		},
 		fixable: "code",
 		messages: {
-			aggregate: "存在多个 export，应提取到文件末尾并区分 type 与普通导出"
+			aggregate: "export 应统一：单个导出直接写在声明上，多个导出提取到文件末尾并区分 type 与普通导出"
 		},
 		schema: [],
 		type: "layout"
@@ -285,10 +336,24 @@ export const aggregateExportsRule: Rule.RuleModule = {
 				const sourceCode = context.sourceCode;
 				const text = sourceCode.text;
 				const candidates = collectCandidates(text, program);
-				if (candidates.length < 2) {
+				const names = collectUniqueNames(candidates);
+				if (names.length === 0) {
 					return;
 				}
-				const statements = buildStatements(candidates);
+				if (names.length === 1) {
+					const newText = inlineSingleExport(text, candidates[0], program);
+					if (newText === null || newText === text) {
+						return;
+					}
+					const [start, end, replacement] = diffRange(text, newText);
+					context.report({
+						loc: sourceCode.getLoc(candidates[0].node),
+						messageId: "aggregate",
+						fix: fixer => fixer.replaceTextRange([start, end], replacement)
+					});
+					return;
+				}
+				const statements = buildStatements(names);
 				if (statements.length === 0) {
 					return;
 				}

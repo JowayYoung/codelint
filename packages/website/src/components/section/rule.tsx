@@ -13,7 +13,7 @@ const BUILTIN_RULES = [
 		name: "codelint/sort-exports"
 	},
 	{
-		desc: "多导出统一收口到文件末尾，类型导出与普通导出分成两条语句；单导出保留在声明上。",
+		desc: "单个导出直接写在声明上，多导出统一收口到文件末尾，类型导出与普通导出分成两条语句。",
 		name: "codelint/aggregate-exports"
 	},
 	{

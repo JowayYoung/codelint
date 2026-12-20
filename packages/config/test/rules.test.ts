@@ -179,6 +179,30 @@ describe("codelint/aggregate-exports", () => {
 		const result = await lint(source, "aggregate-exports", false);
 		expect(result.problems).toEqual([]);
 	});
+	it("单个导出回写到声明上", async() => {
+		const source = "function foo() {}\nexport { foo };";
+		const result = await lint(source, "aggregate-exports");
+		expect(result.output).toBe("export function foo() {}");
+	});
+	it("单个类型导出回写到声明上", async() => {
+		const source = "interface A {}\nexport type { A };";
+		const result = await lint(source, "aggregate-exports");
+		expect(result.output).toBe("export interface A {}");
+	});
+	it("单条声明导出多个名称时聚合", async() => {
+		const source = "export const a = 1, b = 2;";
+		const result = await lint(source, "aggregate-exports");
+		expect(result.output).toBe([
+			"const a = 1, b = 2;",
+			"",
+			"export { a, b };"
+		].join("\n"));
+	});
+	it("单个别名导出无法回写时保持原样", async() => {
+		const source = "const a = 1;\nexport { a as b };";
+		const result = await lint(source, "aggregate-exports", false);
+		expect(result.problems).toEqual([]);
+	});
 	it("已经是末尾聚合形式时不报错", async() => {
 		const source = [
 			"const a = 1;",
