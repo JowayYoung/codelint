@@ -16,16 +16,16 @@
 | 命令 | 作用 |
 | --- | --- |
 | `pnpm run init` | 安装依赖（`pnpm i`） |
-| `pnpm run build` | 清理 `dist` 后递归构建全部包（只构建，不做类型检查） |
-| `pnpm run check` | 类型检查唯一入口：根项目 `tsc --noEmit` + 各子包 `check` |
+| `pnpm run build` | 清理 `dist` 后递归构建全部包 |
+| `pnpm run check` | 根项目 `tsc --noEmit` + 各子包 `check` |
 | `pnpm test` | Vitest 全量测试（`vitest run`，按 `packages/*` 分项目） |
-| `pnpm run lint` | 构建 CLI 及其依赖 → 用 Codelint 校验整个仓库并自动修复 → 跑 `check` 做类型检查 |
+| `pnpm run lint` | 构建后用 Codelint 校验整个仓库并自动修复，最后再跑一次 `tsc --noEmit` |
 | `pnpm run dev:website` | 启动官网开发服务器（`@codelint/website` 的 `next dev`） |
 | `pnpm run packext` | 打包 VS Code 插件，产物为 `packages/vscode/dist/codelint-<version>.vsix` |
 | `pnpm run packext:release` | 打包并发布 VS Code 插件 |
 | `pnpm run genlogo` | 生成 VS Code 插件图标 |
 | `pnpm run commit` | `git add -A` 后用 commitizen 交互式提交 |
-| `pnpm run release` | 类型检查后递归发布各包（`pnpm run check` + `pnpm -r publish`） |
+| `pnpm run release` | 递归发布各包（`pnpm -r publish`） |
 | `pnpm run purge` | 清理各包 `dist`、缓存与 `node_modules` |
 
 ## 目录结构

@@ -37,14 +37,14 @@
 		"dev:website": "pnpm --filter @codelint/website run dev",
 		"genlogo": "pnpm --filter @codelint/vscode run genlogo",
 		"init": "pnpm i",
-		"lint": "pnpm --filter @codelint/cli... run build && node packages/cli/dist/index.js -p . && pnpm run check",
+		"lint": "pnpm run build && node packages/cli/dist/index.js -p . && tsc --noEmit",
 		"packext": "pnpm --filter @codelint/vscode run packext",
 		"packext:release": "pnpm --filter @codelint/vscode run packext:release",
 		"prepare": "node build/prepare.ts",
 		"purge": "pnpm run purge:dist && pnpm run purge:cache",
 		"purge:cache": "pnpm -r exec -- rimraf node_modules && rimraf node_modules pnpm-lock.yaml",
 		"purge:dist": "pnpm -r exec -- rimraf .next coverage dist && rimraf coverage dist",
-		"release": "pnpm run check && pnpm -r publish",
+		"release": "pnpm -r publish",
 		"test": "vitest run"
 	},
 	"devDependencies": {

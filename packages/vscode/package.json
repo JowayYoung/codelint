@@ -29,7 +29,7 @@
 	"type": "module",
 	"main": "./dist/extension.js",
 	"scripts": {
-		"build": "tsup",
+		"build": "pnpm run check && tsup",
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
 		"genlogo": "node build/genlogo.ts",

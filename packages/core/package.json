@@ -49,7 +49,7 @@
 		"dist"
 	],
 	"scripts": {
-		"build": "tsup",
+		"build": "pnpm run check && tsup",
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
 		"purge": "rm -rf dist node_modules"

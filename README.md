@@ -127,7 +127,7 @@ pnpm run init           # 安装依赖
 pnpm run build          # 构建子包
 pnpm run check          # 类型检查
 pnpm test               # 单元测试
-pnpm run lint           # 构建 CLI 链路、校验并自动修复、再做类型检查
+pnpm run lint           # 用 Codelint 校验并自动修复本仓库
 pnpm run dev:website    # 启动官网
 pnpm run packext        # 打包 VSCode 插件
 ```
