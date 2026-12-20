@@ -16,15 +16,15 @@ function CodePanel({ className, code, title }: CodePanelProps): ReactElement {
 			{title && (
 				<div className="flex items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-4 py-2.5 font-mono text-[11px] text-[#62746b]">
 					<span aria-hidden="true" className="flex gap-1.5">
-						<span className="size-2 rounded-full bg-white/15" />
-						<span className="size-2 rounded-full bg-white/15" />
-						<span className="size-2 rounded-full bg-[#46ec9d]/60" />
+						<span className="size-2 rounded-full bg-white/15"></span>
+						<span className="size-2 rounded-full bg-white/15"></span>
+						<span className="size-2 rounded-full bg-[#46ec9d]/60"></span>
 					</span>
 					<span className="ml-1 min-w-0 truncate">{title}</span>
 				</div>
 			)}
 			<pre className={PRE_CLASS}>
-				<code dangerouslySetInnerHTML={{ __html: code }} />
+				<code dangerouslySetInnerHTML={{ __html: code }}></code>
 			</pre>
 		</div>
 	);

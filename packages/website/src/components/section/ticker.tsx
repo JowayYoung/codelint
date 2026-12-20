@@ -27,7 +27,7 @@ function Ticker(): ReactElement {
 							{COVERAGE.map(item => (
 								<span key={`${copy}-${item}`} className="flex items-center">
 									<span className="px-5 font-mono text-[11px] tracking-[0.18em] text-[#62746b]">{item}</span>
-									<span aria-hidden="true" className="size-1 rotate-45 bg-[#46ec9d]/25" />
+									<span aria-hidden="true" className="size-1 rotate-45 bg-[#46ec9d]/25"></span>
 								</span>
 							))}
 						</div>

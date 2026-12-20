@@ -157,7 +157,7 @@ function FixTabs(): ReactElement {
 							<span className="ml-auto text-[#62746b]">raw</span>
 						</div>
 						<pre className={PANEL_PRE_CLASS}>
-							<code dangerouslySetInnerHTML={{ __html: sample.before }} />
+							<code dangerouslySetInnerHTML={{ __html: sample.before }}></code>
 						</pre>
 					</div>
 					<div className="overflow-hidden rounded-xl border border-[#46ec9d]/20 bg-[#07120e]/80">
@@ -167,7 +167,7 @@ function FixTabs(): ReactElement {
 							<span className="ml-auto text-[#62746b]">written back</span>
 						</div>
 						<pre className={PANEL_PRE_CLASS}>
-							<code dangerouslySetInnerHTML={{ __html: sample.after }} />
+							<code dangerouslySetInnerHTML={{ __html: sample.after }}></code>
 						</pre>
 					</div>
 				</motion.div>

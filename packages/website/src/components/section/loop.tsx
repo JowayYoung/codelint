@@ -57,7 +57,7 @@ function Loop(): ReactElement {
 							<Reveal key={step.title} as="li" className="relative grid grid-cols-[auto_1fr] gap-5 pb-6 last:pb-0" delay={index * 0.08}>
 								<div className="relative flex flex-col items-center">
 									<span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#46ec9d]/30 bg-[#46ec9d]/[0.08] font-mono text-xs text-[#46ec9d]">{index + 1}</span>
-									{index < LOOP_STEPS.length - 1 && <span aria-hidden="true" className="mt-2 w-px flex-1 bg-gradient-to-b from-[#46ec9d]/30 to-white/[0.06]" />}
+									{index < LOOP_STEPS.length - 1 && <span aria-hidden="true" className="mt-2 w-px flex-1 bg-gradient-to-b from-[#46ec9d]/30 to-white/[0.06]"></span>}
 								</div>
 								<div className="card card-hover p-5 sm:p-6">
 									<div className="flex flex-wrap items-center gap-2.5">

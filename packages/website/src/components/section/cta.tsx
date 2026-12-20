@@ -9,7 +9,7 @@ function Cta(): ReactElement {
 		<section className="relative py-24 sm:py-32">
 			<div className="shell">
 				<Reveal className="relative overflow-hidden rounded-[2rem] border border-[#46ec9d]/20 bg-[radial-gradient(120%_140%_at_50%_0%,rgba(70,236,157,0.16),rgba(10,17,14,0.6)_45%,rgba(5,8,7,0.9))] px-6 py-16 text-center sm:px-12 sm:py-24">
-					<div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(80%_80%_at_50%_50%,#000,transparent)]" />
+					<div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(80%_80%_at_50%_50%,#000,transparent)]"></div>
 					<div className="relative">
 						<div className="inline-flex items-center gap-2 rounded-full border border-[#46ec9d]/25 bg-[#46ec9d]/[0.08] px-3 py-1 font-mono text-[11px] text-[#46ec9d]">
 							<Sparkles aria-hidden="true" className="size-3.5" />

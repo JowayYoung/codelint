@@ -67,8 +67,8 @@ function Footer(): ReactElement {
 						<p className="mono-label">状态</p>
 						<div className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
 							<div className="flex items-center gap-2 text-sm text-[#eef6f1]">
-								<span className="pulse-dot size-1.5 rounded-full bg-[#46ec9d]" />
-								v1.0 · 已发布
+								<span className="pulse-dot size-1.5 rounded-full bg-[#46ec9d]"></span>
+								v1.0.0 · 已发布
 							</div>
 							<p className="mt-2 font-mono text-[11px] leading-relaxed text-[#62746b]">
 								CLI · API · Vite · webpack

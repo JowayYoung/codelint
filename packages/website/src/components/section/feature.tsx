@@ -96,7 +96,7 @@ function Feature(): ReactElement {
 							<div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
 								{TOOLS.map(tool => (
 									<span key={tool} className="flex items-center gap-2 text-[#cfe0d6]">
-										<span className="size-1 rounded-full bg-[#46ec9d]" />
+										<span className="size-1 rounded-full bg-[#46ec9d]"></span>
 										{tool}
 									</span>
 								))}
@@ -107,7 +107,7 @@ function Feature(): ReactElement {
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">一个配置文件，只有开关和忽略</h3>
 						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">每个校验器只有 enable 与 ignores 两个参数。段落缺失就不运行，写 enable: false 才关闭。</p>
 						<pre className={cn(PRE_CLASS, "sm:text-xs")}>
-							<code dangerouslySetInnerHTML={{ __html: CONFIG_SAMPLE }} />
+							<code dangerouslySetInnerHTML={{ __html: CONFIG_SAMPLE }}></code>
 						</pre>
 					</Reveal>
 					<Reveal as="article" className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" delay={0.04}>
@@ -136,14 +136,14 @@ function Feature(): ReactElement {
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">统一输出，退出码能接 CI</h3>
 						<p className="mt-2 max-w-lg text-sm leading-[1.8] text-[#92a59b]">七个校验器输出风格一致，没有 error 退出码为 0，否则为 1。接进流水线或 pre-commit，不用再为不同工具各写一套解析。</p>
 						<pre className={cn(PRE_CLASS, "sm:text-xs")}>
-							<code dangerouslySetInnerHTML={{ __html: CI_SAMPLE }} />
+							<code dangerouslySetInnerHTML={{ __html: CI_SAMPLE }}></code>
 						</pre>
 					</Reveal>
 					<Reveal as="article" className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" delay={0.08}>
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">文本级 API，编辑器同款能力</h3>
 						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">传入一段文本，返回修复后的内容与剩余问题。VS Code 扩展就构建在这层接口上。</p>
 						<pre className={PRE_CLASS}>
-							<code dangerouslySetInnerHTML={{ __html: API_SAMPLE }} />
+							<code dangerouslySetInnerHTML={{ __html: API_SAMPLE }}></code>
 						</pre>
 					</Reveal>
 				</div>

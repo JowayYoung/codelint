@@ -85,16 +85,16 @@ function LoopConsole(): ReactElement {
 		<div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#070d0a]/90 shadow-[0_30px_120px_-30px_rgba(70,236,157,0.35)] backdrop-blur">
 			<div className="flex items-center gap-3 border-b border-white/[0.07] bg-white/[0.02] px-4 py-3">
 				<span aria-hidden="true" className="flex gap-1.5">
-					<span className="size-2.5 rounded-full bg-white/10" />
-					<span className="size-2.5 rounded-full bg-white/10" />
-					<span className="size-2.5 rounded-full bg-[#46ec9d]/70" />
+					<span className="size-2.5 rounded-full bg-white/10"></span>
+					<span className="size-2.5 rounded-full bg-white/10"></span>
+					<span className="size-2.5 rounded-full bg-[#46ec9d]/70"></span>
 				</span>
 				<span className="flex items-center gap-1.5 font-mono text-[11px] text-[#92a59b]">
 					<Terminal aria-hidden="true" className="size-3.5 text-[#46ec9d]/80" />
 					agent · Codelint loop
 				</span>
 				<span className="ml-auto flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-[#46ec9d]">
-					<span className="size-1.5 animate-pulse rounded-full bg-[#46ec9d]" />
+					<span className="size-1.5 animate-pulse rounded-full bg-[#46ec9d]"></span>
 					live
 				</span>
 			</div>
@@ -130,7 +130,7 @@ function LoopConsole(): ReactElement {
 					<code>
 						{lines.map((line, index) => <span key={index} className="block whitespace-pre">{line || " "}</span>)}
 					</code>
-					{current === 1 && <span aria-hidden="true" className="scan-line pointer-events-none absolute left-0 h-px w-full bg-[#46ec9d] shadow-[0_0_14px_2px_rgba(70,236,157,0.6)]" />}
+					{current === 1 && <span aria-hidden="true" className="scan-line pointer-events-none absolute left-0 h-px w-full bg-[#46ec9d] shadow-[0_0_14px_2px_rgba(70,236,157,0.6)]"></span>}
 				</motion.pre>
 			</AnimatePresence>
 			<div className="border-t border-white/[0.07] bg-black/30 px-4 py-3 font-mono text-[11px] leading-[1.9] sm:text-xs">
