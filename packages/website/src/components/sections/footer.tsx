@@ -6,10 +6,10 @@ import { GITHUB_URL, MAIL_ADDRESS, NPM_URL } from "../../lib";
 const PRODUCT_LINKS = [
 	{ href: "#why", label: "为什么是现在" },
 	{ href: "#loop", label: "AI 自检闭环" },
-	{ href: "#features", label: "核心能力" },
+	{ href: "#feature", label: "核心能力" },
 	{ href: "#autofix", label: "自动修复" },
 	{ href: "#usage", label: "三步接入" },
-	{ href: "#rules", label: "内置规则" },
+	{ href: "#rule", label: "内置规则" },
 	{ href: "#roadmap", label: "语言路线" }
 ];
 

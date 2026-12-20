@@ -1,12 +1,12 @@
 export { Coverage } from "./coverage";
 export { Cta } from "./cta";
 export { Faq } from "./faq";
-export { Features } from "./features";
+export { Feature } from "./feature";
 export { Footer } from "./footer";
 export { Header } from "./header";
 export { Hero } from "./hero";
 export { Loop } from "./loop";
-export { Rules } from "./rules";
+export { Rule } from "./rule";
 export { Showcase } from "./showcase";
 export { Ticker } from "./ticker";
 export { Usage } from "./usage";

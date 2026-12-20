@@ -64,9 +64,9 @@ const LINTERS = [
 	}
 ];
 
-function Rules(): ReactElement {
+function Rule(): ReactElement {
 	return (
-		<section className="border-y border-white/[0.06] bg-white/[0.015] py-24 sm:py-32" id="rules">
+		<section className="border-y border-white/[0.06] bg-white/[0.015] py-24 sm:py-32" id="rule">
 			<div className="shell">
 				<SectionHeading description="社区规则集 + 五条自研 Eslint 规则全部内置，可自动修复；不开放逐条开关，所有项目共享同一套标准。" index="06 / Built-in Rules" title={<>规则不是建议，<span className="whitespace-nowrap text-[#46ec9d]">是底线。</span></>} />
 				<div className="mt-12 grid gap-3">
@@ -116,4 +116,4 @@ function Rules(): ReactElement {
 	);
 }
 
-export { Rules };
+export { Rule };

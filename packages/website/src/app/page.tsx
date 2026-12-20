@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Fragment } from "react";
 
-import { Coverage, Cta, Faq, Features, Footer, Header, Hero, Loop, Rules, Showcase, Ticker, Usage, Why } from "../components";
+import { Coverage, Cta, Faq, Feature, Footer, Header, Hero, Loop, Rule, Showcase, Ticker, Usage, Why } from "../components";
 
 function Home(): ReactElement {
 	return (
@@ -15,10 +15,10 @@ function Home(): ReactElement {
 				<Ticker />
 				<Why />
 				<Loop />
-				<Features />
+				<Feature />
 				<Showcase />
 				<Usage />
-				<Rules />
+				<Rule />
 				<Coverage />
 				<Faq />
 				<Cta />

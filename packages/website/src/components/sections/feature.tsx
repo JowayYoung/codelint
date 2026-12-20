@@ -79,9 +79,9 @@ const ADOPTIONS = [
 
 const PRE_CLASS = "mt-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6]";
 
-function Features(): ReactElement {
+function Feature(): ReactElement {
 	return (
-		<section className="relative py-24 sm:py-32" id="features">
+		<section className="relative py-24 sm:py-32" id="feature">
 			<div className="shell">
 				<SectionHeading description="分开装意味着七个配置文件、七套版本、七个升级节奏，还要在 CI 上适配七种输出。Codelint 把它们合成一个依赖、一个配置文件、一条命令。" index="03 / Capabilities" title={<>七个校验器，一个依赖，<span className="whitespace-nowrap text-[#46ec9d]">一套规矩</span></>} />
 				<div className="mt-14 grid gap-4 lg:grid-cols-12">
@@ -179,4 +179,4 @@ function Features(): ReactElement {
 	);
 }
 
-export { Features };
+export { Feature };

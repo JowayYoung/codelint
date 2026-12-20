@@ -9,10 +9,10 @@ const SKILL_INSTALL_COMMAND = "npm i -D @codelint/skill";
 const NAV_LINKS = [
 	{ href: "#why", label: "为什么" },
 	{ href: "#loop", label: "AI 闭环" },
-	{ href: "#features", label: "能力" },
+	{ href: "#feature", label: "能力" },
 	{ href: "#autofix", label: "自动修复" },
 	{ href: "#usage", label: "接入" },
-	{ href: "#rules", label: "规则" },
+	{ href: "#rule", label: "规则" },
 	{ href: "#faq", label: "FAQ" }
 ];
 
