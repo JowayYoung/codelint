@@ -7,7 +7,7 @@ interface PendingRequest {
 	resolve: (response: LintResponse) => void
 }
 
-class LintClient {
+export class LintClient {
 	private nextId = 1;
 	private readonly pending = new Map<number, PendingRequest>();
 	private worker: Worker | null = null;
@@ -69,5 +69,3 @@ class LintClient {
 		this.worker = null;
 	}
 }
-
-export { LintClient };

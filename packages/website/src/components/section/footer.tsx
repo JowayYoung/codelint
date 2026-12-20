@@ -13,7 +13,7 @@ const PRODUCT_LINKS = [
 	{ href: "#roadmap", label: "语言路线" }
 ];
 
-function Footer(): ReactElement {
+export function Footer(): ReactElement {
 	return (
 		<footer className="border-t border-white/[0.07]">
 			<div className="shell py-12">
@@ -86,5 +86,3 @@ function Footer(): ReactElement {
 		</footer>
 	);
 }
-
-export { Footer };

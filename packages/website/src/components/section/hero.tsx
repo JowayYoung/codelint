@@ -11,7 +11,7 @@ const STATS = [
 	{ label: "种接入形态", value: "6" }
 ];
 
-function Hero(): ReactElement {
+export function Hero(): ReactElement {
 	return (
 		<section className="relative overflow-hidden pb-16 pt-28 sm:pt-32 lg:pb-24 lg:pt-40" id="top">
 			<div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-[560px] w-[1100px] -translate-x-1/2 rounded-full bg-[#46ec9d]/[0.09] blur-[120px]"></div>
@@ -41,7 +41,7 @@ function Hero(): ReactElement {
 					<Reveal className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" delay={0.18}>
 						<CopyButton command={INSTALL_COMMAND} />
 						<a className="btn btn-ghost group" href="#loop">
-							看 AI 怎么用
+							看 AI 怎么使用
 							<ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
 						</a>
 					</Reveal>
@@ -72,5 +72,3 @@ function Hero(): ReactElement {
 		</section>
 	);
 }
-
-export { Hero };

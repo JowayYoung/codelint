@@ -45,7 +45,7 @@ const TERMINAL_SAMPLE = `<span class="text-[#92a59b]">$</span> <span class="text
 <span class="text-[#46ec9d]">✔ 已自动修复 5 个文件</span>
 <span class="text-[#ff8080]">✖ 发现 2 个问题（2 个错误，0 个警告）</span>`;
 
-function Usage(): ReactElement {
+export function Usage(): ReactElement {
 	return (
 		<section className="relative py-24 sm:py-32" id="usage">
 			<div className="shell">
@@ -98,5 +98,3 @@ function Usage(): ReactElement {
 		</section>
 	);
 }
-
-export { Usage };

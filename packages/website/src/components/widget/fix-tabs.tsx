@@ -113,7 +113,7 @@ const FIX_SAMPLES: FixSample[] = [
 const PANEL_PRE_CLASS = "overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.8] text-[#d7e5dd] sm:text-[13px]";
 const PANEL_HEAD_CLASS = "flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5 font-mono text-[11px]";
 
-function FixTabs(): ReactElement {
+export function FixTabs(): ReactElement {
 	const [active, setActive] = useState("ts");
 	const reduced = useReducedMotion();
 	const sample = FIX_SAMPLES.find(item => item.id === active) ?? FIX_SAMPLES[0];
@@ -182,5 +182,3 @@ function FixTabs(): ReactElement {
 		</div>
 	);
 }
-
-export { FixTabs };

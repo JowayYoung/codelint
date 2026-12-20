@@ -25,7 +25,7 @@ const STATUS_ICON = {
 	idle: Copy
 } as const;
 
-function CopyButton({ className, command }: CopyButtonProps): ReactElement {
+export function CopyButton({ className, command }: CopyButtonProps): ReactElement {
 	const [status, setStatus] = useState<CopyStatus>("idle");
 	const reduced = useReducedMotion();
 	useEffect(() => {
@@ -79,5 +79,3 @@ function CopyButton({ className, command }: CopyButtonProps): ReactElement {
 		</motion.button>
 	);
 }
-
-export { CopyButton };

@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { FixTabs, Reveal, SectionHeading } from "../widget";
 
-function Showcase(): ReactElement {
+export function Showcase(): ReactElement {
 	return (
 		<section className="border-y border-white/[0.06] bg-white/[0.015] py-24 sm:py-32" id="autofix">
 			<div className="shell">
@@ -14,5 +14,3 @@ function Showcase(): ReactElement {
 		</section>
 	);
 }
-
-export { Showcase };

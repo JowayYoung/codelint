@@ -1,7 +1,7 @@
 import type { LintProblem } from "@codelint/api/light";
 import { Diagnostic, DiagnosticSeverity, Position, Range } from "vscode";
 
-function toDiagnostic(problem: LintProblem): Diagnostic {
+export function toDiagnostic(problem: LintProblem): Diagnostic {
 	const startLine = Math.max(problem.line - 1, 0);
 	const startColumn = Math.max(problem.column - 1, 0);
 	const endLine = Math.max((problem.endLine ?? problem.line) - 1, startLine);
@@ -15,5 +15,3 @@ function toDiagnostic(problem: LintProblem): Diagnostic {
 	diagnostic.code = problem.rule;
 	return diagnostic;
 }
-
-export { toDiagnostic };

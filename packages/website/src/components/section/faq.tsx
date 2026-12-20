@@ -39,7 +39,7 @@ const FAQS = [
 	}
 ];
 
-function Faq(): ReactElement {
+export function Faq(): ReactElement {
 	const [open, setOpen] = useState<number | null>(null);
 	const reduced = useReducedMotion();
 	return (
@@ -102,5 +102,3 @@ function Faq(): ReactElement {
 		</section>
 	);
 }
-
-export { Faq };

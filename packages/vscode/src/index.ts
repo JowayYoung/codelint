@@ -42,7 +42,7 @@ function isOwnDiagnostic(diagnostic: vscode.Diagnostic): boolean {
 	return source === "codelint" || LINTER_NAMES.includes(source as LinterName);
 }
 
-function activate(context: vscode.ExtensionContext): void {
+export function activate(context: vscode.ExtensionContext): void {
 	const client = new LintClient();
 	const diagnostics = vscode.languages.createDiagnosticCollection("codelint");
 	const states = new Map<string, DocumentState>();
@@ -277,5 +277,3 @@ function activate(context: vscode.ExtensionContext): void {
 		client.warmup();
 	}
 }
-
-export { activate };

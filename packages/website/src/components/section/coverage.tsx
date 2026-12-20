@@ -17,7 +17,7 @@ const ROADMAP = [
 	{ desc: "rustfmt 与 clippy 规则统一收口。", name: "Rust", status: "PLANNED" }
 ];
 
-function Coverage(): ReactElement {
+export function Coverage(): ReactElement {
 	return (
 		<section className="relative py-24 sm:py-32" id="roadmap">
 			<div className="shell">
@@ -77,5 +77,3 @@ function Coverage(): ReactElement {
 		</section>
 	);
 }
-
-export { Coverage };

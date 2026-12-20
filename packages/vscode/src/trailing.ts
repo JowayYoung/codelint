@@ -21,7 +21,7 @@ function toSignature(regions: TrailingRegion[]): string {
 	return regions.map(region => `${region.start}:${region.end}`).join(",");
 }
 
-class TrailingSpaces {
+export class TrailingSpaces {
 	private readonly applied = new WeakMap<vscode.TextEditor, string>();
 	private readonly decoration: vscode.TextEditorDecorationType;
 	private timer: ReturnType<typeof setTimeout> | null = null;
@@ -81,5 +81,3 @@ class TrailingSpaces {
 		}
 	}
 }
-
-export { TrailingSpaces };

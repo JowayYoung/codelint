@@ -79,7 +79,7 @@ const ADOPTIONS = [
 
 const PRE_CLASS = "mt-6 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6]";
 
-function Feature(): ReactElement {
+export function Feature(): ReactElement {
 	return (
 		<section className="relative py-24 sm:py-32" id="feature">
 			<div className="shell">
@@ -178,5 +178,3 @@ function Feature(): ReactElement {
 		</section>
 	);
 }
-
-export { Feature };

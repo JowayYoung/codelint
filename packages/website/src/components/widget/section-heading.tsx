@@ -8,7 +8,7 @@ interface SectionHeadingProps {
 	title: ReactNode
 }
 
-function SectionHeading({ description, index, title }: SectionHeadingProps): ReactElement {
+export function SectionHeading({ description, index, title }: SectionHeadingProps): ReactElement {
 	return (
 		<Reveal className="max-w-3xl">
 			<p className="eyebrow">{index}</p>
@@ -17,5 +17,3 @@ function SectionHeading({ description, index, title }: SectionHeadingProps): Rea
 		</Reveal>
 	);
 }
-
-export { SectionHeading };

@@ -8,7 +8,7 @@ interface ConfigSnapshot {
 	resolved: ResolvedCodelintConfig
 }
 
-class ConfigService {
+export class ConfigService {
 	private snapshot: ConfigSnapshot | null = null;
 	constructor(private readonly root: string) {}
 	async getConfig(): Promise<ResolvedCodelintConfig> {
@@ -26,5 +26,3 @@ class ConfigService {
 		return resolved;
 	}
 }
-
-export { ConfigService };

@@ -43,4 +43,5 @@ const DEFAULT_IGNORES: Record<LinterName, string[]> = {
 	stylelint: [],
 	yamllint: []
 };
+
 export { BUILTIN_IGNORES, DEFAULT_IGNORES, LOCK_IGNORES };

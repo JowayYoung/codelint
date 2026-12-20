@@ -38,7 +38,7 @@ const SKILL_SAMPLE = `<span class="text-[#62746b]">---</span>
 3. 逐条修复剩余问题并复检
 4. 退出码为 0 才算完成`;
 
-function Loop(): ReactElement {
+export function Loop(): ReactElement {
 	return (
 		<section className="border-y border-white/[0.06] bg-white/[0.015] py-24 sm:py-32" id="loop">
 			<div className="shell">
@@ -82,5 +82,3 @@ function Loop(): ReactElement {
 		</section>
 	);
 }
-
-export { Loop };

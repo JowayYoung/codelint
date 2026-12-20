@@ -90,4 +90,10 @@ async function loadProjectConfig(cwd: string): Promise<ResolvedCodelintConfig> {
 	return resolveCodelintConfig(await loadCodelintConfig(configPath));
 }
 
-export { defaultCodelintConfig, findConfigFile, loadCodelintConfig, loadProjectConfig, resolveCodelintConfig };
+export {
+	defaultCodelintConfig,
+	findConfigFile,
+	loadCodelintConfig,
+	loadProjectConfig,
+	resolveCodelintConfig
+};

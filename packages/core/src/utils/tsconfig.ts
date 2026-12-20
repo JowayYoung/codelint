@@ -79,4 +79,10 @@ function clearTsConfigCache(): void {
 	tsConfigPathCache.clear();
 }
 
-export { clearTsConfigCache, collectTsConfigFiles, findTsConfig, getTsConfigFiles, getTsConfigMtime };
+export {
+	clearTsConfigCache,
+	collectTsConfigFiles,
+	findTsConfig,
+	getTsConfigFiles,
+	getTsConfigMtime
+};

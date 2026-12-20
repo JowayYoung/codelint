@@ -4,7 +4,7 @@ import { ArrowUpRight, Sparkles } from "lucide-react";
 import { GITHUB_URL, INSTALL_COMMAND } from "../../lib";
 import { CopyButton, Reveal } from "../widget";
 
-function Cta(): ReactElement {
+export function Cta(): ReactElement {
 	return (
 		<section className="relative py-24 sm:py-32">
 			<div className="shell">
@@ -35,5 +35,3 @@ function Cta(): ReactElement {
 		</section>
 	);
 }
-
-export { Cta };

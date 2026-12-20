@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 const TOOLS = ["HTMLLINT", "STYLELINT", "ESLINT", "MARKDOWNLINT", "JSONLINT", "YAMLLINT", "PRETTIER"];
 const COVERAGE = ["TYPESCRIPT", "JAVASCRIPT", "JSX / TSX", "VUE", "CSS / SCSS / LESS", "HTML", "MARKDOWN", "JSON / JSONC", "YAML", "JSON5", "GRAPHQL", "MDX"];
 
-function Ticker(): ReactElement {
+export function Ticker(): ReactElement {
 	return (
 		<section aria-label="支持的工具与文件类型" className="relative border-y border-white/[0.07] bg-white/[0.015] py-7">
 			<div className="marquee-mask">
@@ -37,5 +37,3 @@ function Ticker(): ReactElement {
 		</section>
 	);
 }
-
-export { Ticker };

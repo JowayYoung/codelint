@@ -17,7 +17,7 @@ function GitHubMark(): ReactElement {
 	);
 }
 
-function Header(): ReactElement {
+export function Header(): ReactElement {
 	const [scrolled, setScrolled] = useState(false);
 	const reduced = useReducedMotion();
 	const { scrollY } = useScroll();
@@ -68,5 +68,3 @@ function Header(): ReactElement {
 		</motion.header>
 	);
 }
-
-export { Header };

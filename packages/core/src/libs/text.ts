@@ -106,7 +106,7 @@ async function runParallel(names: LinterName[], options: TextLintOptions, filePa
 	};
 }
 
-async function runCodelintText(options: TextLintOptions): Promise<TextLintResult> {
+export async function runCodelintText(options: TextLintOptions): Promise<TextLintResult> {
 	const config = options.config ?? defaultCodelintConfig();
 	const fix = options.fix ?? true;
 	const names = options.linters ?? LINTER_ORDER;
@@ -155,5 +155,3 @@ async function runCodelintText(options: TextLintOptions): Promise<TextLintResult
 		problems: result.problems
 	};
 }
-
-export { runCodelintText };

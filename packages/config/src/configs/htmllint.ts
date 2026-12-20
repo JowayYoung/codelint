@@ -97,10 +97,4 @@ const optionalEndTags = [
 	"tr"
 ];
 
-export {
-	closesParagraph,
-	impliedClose,
-	optionalEndTags,
-	rawTextElements,
-	voidElements
-};
+export { closesParagraph, impliedClose, optionalEndTags, rawTextElements, voidElements };

@@ -8,7 +8,7 @@ import { useState } from "react";
 
 import { GITHUB_URL, NAV_LINKS } from "../../lib";
 
-function MobileNav(): ReactElement {
+export function MobileNav(): ReactElement {
 	const [open, setOpen] = useState(false);
 	const reduced = useReducedMotion();
 	function handleClose(): void {
@@ -68,5 +68,3 @@ function MobileNav(): ReactElement {
 		</div>
 	);
 }
-
-export { MobileNav };

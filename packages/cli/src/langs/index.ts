@@ -59,9 +59,4 @@ const LINT_TEXT = {
 	}
 };
 
-export {
-	ACTION_TEXT,
-	CMD_TEXT,
-	INIT_TEXT,
-	LINT_TEXT
-};
+export { ACTION_TEXT, CMD_TEXT, INIT_TEXT, LINT_TEXT };

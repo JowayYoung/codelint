@@ -27,7 +27,4 @@ const LINTER_TEXT = {
 	yamllint: "Yamllint"
 };
 
-export {
-	CONFIG_TEXT,
-	LINTER_TEXT
-};
+export { CONFIG_TEXT, LINTER_TEXT };

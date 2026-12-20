@@ -63,7 +63,7 @@ function SuccessLine({ children }: { children: ReactNode }): ReactElement {
 	);
 }
 
-function LoopConsole(): ReactElement {
+export function LoopConsole(): ReactElement {
 	const [phase, setPhase] = useState(0);
 	const reducedMedia = useSyncExternalStore(subscribeMotion, getMotionSnapshot, getServerMotionSnapshot);
 	const reduced = Boolean(useReducedMotion()) || reducedMedia;
@@ -91,7 +91,7 @@ function LoopConsole(): ReactElement {
 				</span>
 				<span className="flex items-center gap-1.5 font-mono text-[11px] text-[#92a59b]">
 					<Terminal aria-hidden="true" className="size-3.5 text-[#46ec9d]/80" />
-					agent · Codelint loop
+					Agent · Codelint Loop
 				</span>
 				<span className="ml-auto flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-[#46ec9d]">
 					<span className="size-1.5 animate-pulse rounded-full bg-[#46ec9d]"></span>
@@ -187,5 +187,3 @@ function LoopConsole(): ReactElement {
 		</div>
 	);
 }
-
-export { LoopConsole };

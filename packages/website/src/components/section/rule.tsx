@@ -64,7 +64,7 @@ const LINTERS = [
 	}
 ];
 
-function Rule(): ReactElement {
+export function Rule(): ReactElement {
 	return (
 		<section className="border-y border-white/[0.06] bg-white/[0.015] py-24 sm:py-32" id="rule">
 			<div className="shell">
@@ -115,5 +115,3 @@ function Rule(): ReactElement {
 		</section>
 	);
 }
-
-export { Rule };
