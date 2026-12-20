@@ -1,7 +1,7 @@
 import type { Rule } from "eslint";
 import type { ImportDeclaration, ImportSpecifier } from "estree";
 
-import { compareKeys } from "./shared";
+import { compareKeys, compareNames } from "./shared";
 
 type GroupName = "external-type-builtin"
 	| "external-type-scoped"
@@ -80,11 +80,13 @@ function memberName(specifier: SpecifierNode): string {
 }
 
 function compareSpecifiers(left: SpecifierNode, right: SpecifierNode): number {
-	const byImported = compareKeys(getIdentifierName(left.imported).toLowerCase(), getIdentifierName(right.imported).toLowerCase());
-	if (byImported === 0) {
-		return compareKeys(left.local.name.toLowerCase(), right.local.name.toLowerCase());
+	const byLocal = compareNames(left.local.name, right.local.name);
+	if (byLocal !== 0) {
+		return byLocal;
 	}
-	return byImported;
+	const leftImported = getIdentifierName(left.imported);
+	const rightImported = getIdentifierName(right.imported);
+	return compareKeys(leftImported.toLowerCase(), rightImported.toLowerCase()) || compareKeys(leftImported, rightImported);
 }
 
 function sortSpecifiers(specifiers: SpecifierNode[]): SpecifierNode[] {
@@ -191,7 +193,7 @@ function renderBlock(statements: ImportStatement[]): string {
 export const sortImportsRule: Rule.RuleModule = {
 	meta: {
 		docs: {
-			description: "按照约定对 import 语句分组并排序，同时拆分混合的 type 成员"
+			description: "按照约定对 import 语句分组并排序，命名成员按绑定名分区排序，同时拆分混合的 type 成员"
 		},
 		fixable: "code",
 		messages: {

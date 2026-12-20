@@ -5,11 +5,11 @@ import { Reveal, SectionHeading } from "../widget";
 
 const BUILTIN_RULES = [
 	{
-		desc: "import 分组排序：node: 内置 → 第三方 → 自有模块，type 导入在前，命名成员按字母升序。",
+		desc: "import 分组排序：node: 内置 → 第三方 → 自有模块，type 导入在前；命名成员按绑定名分 PascalCase → camelCase → UPPER_SNAKE 并按字母升序，内联 type 成员拆成独立语句。",
 		name: "codelint/sort-imports"
 	},
 	{
-		desc: "相邻 export 块整体排序：export type 在 export 之前，块内按 PascalCase → camelCase → UPPER_SNAKE。",
+		desc: "相邻 export 块整体排序：export type 在 export 之前；内联 type 成员拆成独立语句，成员按导出名（a as b 取 b）分 PascalCase → camelCase → UPPER_SNAKE 并按字母升序。",
 		name: "codelint/sort-exports"
 	},
 	{

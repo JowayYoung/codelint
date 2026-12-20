@@ -1,5 +1,5 @@
 import type { Node, ParseError } from "jsonc-parser";
-import { applyEdits, createScanner, format as formatJsonc, parseTree, printParseErrorCode, stripComments, SyntaxKind } from "jsonc-parser";
+import { SyntaxKind, applyEdits, createScanner, format as formatJsonc, parseTree, printParseErrorCode, stripComments } from "jsonc-parser";
 
 interface JsonPosition {
 	column: number

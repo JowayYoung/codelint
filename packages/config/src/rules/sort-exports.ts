@@ -1,15 +1,19 @@
 import type { Rule } from "eslint";
 
 import type { DeclarationKind } from "./shared";
-import { compareKeys, compareKinds, shapeRank } from "./shared";
+import { compareKeys, compareKinds, compareNames } from "./shared";
+
+interface ExportPart {
+	key: string
+	kind: DeclarationKind
+	lines: string[]
+}
 
 interface ExportStatement {
 	end: number
 	endLine: number
-	key: string
-	kind: DeclarationKind
 	lines: string[]
-	rebuilt: string[]
+	parts: ExportPart[]
 	sortable: boolean
 	start: number
 	startLine: number
@@ -21,10 +25,19 @@ interface ExportParts {
 	suffix: string
 }
 
+interface PartOptions {
+	kind: DeclarationKind
+	multiline: boolean
+	prefix: string
+	sourceKey: string
+	suffix: string
+}
+
 const SORTABLE_PATTERN = /^export\s+(?:type\s+)?(?:\*|\{)/;
 const TYPE_PATTERN = /^export\s+type\b/;
 const FROM_PATTERN = /from\s+["']([^"']+)["']/;
 const ALIAS_PATTERN = /^(\S+)\s+as\s+(\S+)$/;
+const INLINE_TYPE_PATTERN = /^type\s+(?!as\b)/;
 const EXPORT_NODE_TYPES = new Set([
 	"ExportAllDeclaration",
 	"ExportDefaultDeclaration",
@@ -69,8 +82,16 @@ function splitSpecifiers(content: string): string[] {
 	return items.map(item => item.trim()).filter(item => item !== "");
 }
 
+function isInlineType(item: string): boolean {
+	return INLINE_TYPE_PATTERN.test(item);
+}
+
+function stripInlineType(item: string): string {
+	return isInlineType(item) ? item.slice(5).trim() : item;
+}
+
 function specifierName(item: string): string {
-	const text = item.startsWith("type ") ? item.slice(5).trim() : item;
+	const text = stripInlineType(item);
 	const alias = ALIAS_PATTERN.exec(text);
 	return alias ? alias[2] : text;
 }
@@ -80,19 +101,7 @@ function specifierKey(item: string): string {
 }
 
 function sortSpecifiers(items: string[]): string[] {
-	return [...items].sort((left, right) => {
-		const leftType = left.startsWith("type ") ? 0 : 1;
-		const rightType = right.startsWith("type ") ? 0 : 1;
-		if (leftType !== rightType) {
-			return leftType - rightType;
-		}
-		const leftShape = shapeRank(specifierName(left));
-		const rightShape = shapeRank(specifierName(right));
-		if (leftShape !== rightShape) {
-			return leftShape - rightShape;
-		}
-		return compareKeys(specifierKey(left), specifierKey(right));
-	});
+	return [...items].sort((left, right) => compareNames(specifierName(left), specifierName(right)));
 }
 
 function parseExport(text: string): ExportParts | null {
@@ -121,51 +130,91 @@ function parseExport(text: string): ExportParts | null {
 	};
 }
 
-function rebuildExport(lines: string[], parts: ExportParts): string[] {
-	if (parts.items.length === 0) {
-		return lines;
-	}
-	const items = sortSpecifiers(parts.items);
-	const separator = parts.suffix === "" || parts.suffix.startsWith(";") ? "" : " ";
-	const suffix = `${separator}${parts.suffix}`;
-	if (lines.length === 1) {
-		return [`${parts.prefix} { ${items.join(", ")} }${suffix}`];
+function renderLines(prefix: string, items: string[], suffix: string, multiline: boolean): string[] {
+	if (!multiline) {
+		return [`${prefix} { ${items.join(", ")} }${suffix}`];
 	}
 	return [
-		`${parts.prefix} {`,
+		`${prefix} {`,
 		...items.map((item, index) => index === items.length - 1 ? `\t${item}` : `\t${item},`),
 		`}${suffix}`
 	];
 }
 
+function buildPart(items: string[], options: PartOptions): ExportPart {
+	const sorted = sortSpecifiers(items);
+	return {
+		key: options.sourceKey === "" ? specifierKey(sorted[0]) : options.sourceKey,
+		kind: options.kind,
+		lines: renderLines(options.prefix, sorted, options.suffix, options.multiline)
+	};
+}
+
 function buildStatement(text: string, startLine: number, endLine: number): ExportStatement {
 	const lines = text.split("\n");
 	const sortable = SORTABLE_PATTERN.test(text.trim());
-	const parts = parseExport(text);
-	const kind: DeclarationKind = TYPE_PATTERN.test(text.trim()) ? "type" : "value";
-	const from = FROM_PATTERN.exec(text);
-	const key = from
-		? from[1].toLowerCase()
-		: parts && parts.items.length > 0
-			? specifierKey(sortSpecifiers(parts.items)[0])
-			: "";
-	return {
+	const statement: ExportStatement = {
 		end: 0,
 		endLine,
-		key,
-		kind,
 		lines,
-		rebuilt: parts ? rebuildExport(lines, parts) : lines,
+		parts: [{ key: "", kind: "value", lines }],
 		sortable,
 		start: 0,
 		startLine
 	};
+	const parsed = parseExport(text);
+	if (!sortable || parsed === null) {
+		return statement;
+	}
+	const trimmed = text.trim();
+	const from = FROM_PATTERN.exec(text);
+	const sourceKey = from ? from[1].toLowerCase() : "";
+	const suffix = `${parsed.suffix === "" || parsed.suffix.startsWith(";") ? "" : " "}${parsed.suffix}`;
+	if (parsed.items.length === 0) {
+		const kind: DeclarationKind = TYPE_PATTERN.test(trimmed) ? "type" : "value";
+		statement.parts = [{ key: sourceKey, kind, lines }];
+		return statement;
+	}
+	const multiline = lines.length > 1;
+	if (TYPE_PATTERN.test(trimmed)) {
+		statement.parts = [buildPart(parsed.items, {
+			kind: "type",
+			multiline,
+			prefix: parsed.prefix,
+			sourceKey,
+			suffix
+		})];
+		return statement;
+	}
+	const typeItems = parsed.items.filter(isInlineType).map(stripInlineType);
+	const valueItems = parsed.items.filter(item => !isInlineType(item));
+	const parts: ExportPart[] = [];
+	if (typeItems.length > 0) {
+		parts.push(buildPart(typeItems, {
+			kind: "type",
+			multiline,
+			prefix: "export type",
+			sourceKey,
+			suffix
+		}));
+	}
+	if (valueItems.length > 0) {
+		parts.push(buildPart(valueItems, {
+			kind: "value",
+			multiline,
+			prefix: parsed.prefix,
+			sourceKey,
+			suffix
+		}));
+	}
+	statement.parts = parts;
+	return statement;
 }
 
 export const sortExportsRule: Rule.RuleModule = {
 	meta: {
 		docs: {
-			description: "按照约定对 export 语句及其成员排序"
+			description: "按照约定对 export 语句及其成员排序，并拆分混合的 type 成员"
 		},
 		fixable: "code",
 		messages: {
@@ -216,12 +265,17 @@ export const sortExportsRule: Rule.RuleModule = {
 						continue;
 					}
 					const sortable = group.every(statement => statement.sortable);
-					const ordered = sortable
-						? [...group].sort((left, right) => compareKinds(left.kind, right.kind) || compareKeys(left.key, right.key))
-						: group;
 					const output: string[] = [];
-					for (const statement of ordered) {
-						output.push(...sortable ? statement.rebuilt : statement.lines);
+					if (sortable) {
+						const parts = group.flatMap(statement => statement.parts)
+							.sort((left, right) => compareKinds(left.kind, right.kind) || compareKeys(left.key, right.key));
+						for (const part of parts) {
+							output.push(...part.lines);
+						}
+					} else {
+						for (const statement of group) {
+							output.push(...statement.lines);
+						}
 					}
 					const updated = output.join("\n");
 					const original = sourceCode.text.slice(groupStart, groupEnd);

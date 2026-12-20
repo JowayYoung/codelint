@@ -27,5 +27,17 @@ function shapeRank(name: string): number {
 	return 1;
 }
 
+function compareNames(left: string, right: string): number {
+	const rank = shapeRank(left) - shapeRank(right);
+	if (rank !== 0) {
+		return rank;
+	}
+	const folded = compareKeys(left.toLowerCase(), right.toLowerCase());
+	if (folded !== 0) {
+		return folded;
+	}
+	return compareKeys(left, right);
+}
+
 export type { DeclarationKind };
-export { compareKeys, compareKinds, shapeRank };
+export { compareKeys, compareKinds, compareNames, shapeRank };

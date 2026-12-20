@@ -1,7 +1,7 @@
 import type { Rule } from "eslint";
 import type { ExportNamedDeclaration, Pattern, Program } from "estree";
 
-import { compareKeys, shapeRank } from "./shared";
+import { compareNames } from "./shared";
 
 type ExportKind = "type" | "value";
 
@@ -133,13 +133,7 @@ function renderStatement(prefix: string, names: string[]): string {
 }
 
 function sortNames(names: ExportName[]): ExportName[] {
-	return [...names].sort((left, right) => {
-		const rank = shapeRank(left.exported) - shapeRank(right.exported);
-		if (rank !== 0) {
-			return rank;
-		}
-		return compareKeys(left.exported.toLowerCase(), right.exported.toLowerCase());
-	});
+	return [...names].sort((left, right) => compareNames(left.exported, right.exported));
 }
 
 function mergeRanges(ranges: Array<[number, number]>): Array<[number, number]> {

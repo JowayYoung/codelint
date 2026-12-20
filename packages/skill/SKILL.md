@@ -61,8 +61,8 @@ node_modules/.bin/codelint init
 
 - 缩进用 tab，字符串用双引号，语句结尾带分号，对象和数组不写尾逗号
 - 对象键按字母升序
-- import 分组排序，命名成员按字母升序；类型导入用 `import type`；副作用导入放最后
-- 一个文件有多个导出时，统一把 `export` 放到文件末尾：先 `export type { ... }` 再 `export { ... }`，成员按 PascalCase → camelCase → UPPER_SNAKE 分段并按字母升序
+- import 分组排序，命名成员按绑定名（`a as b` 取 `b`）分 PascalCase → camelCase → UPPER_SNAKE 分段并按字母升序；类型导入用 `import type`，混合的 `type` 成员拆成独立语句；副作用导入放最后
+- 一个文件有多个导出时，统一把 `export` 放到文件末尾：先 `export type { ... }` 再 `export { ... }`，内联 `type` 成员拆到 `export type`；成员按导出名（`a as b` 取 `b`）分 PascalCase → camelCase → UPPER_SNAKE 分段并按字母升序
 - 函数、箭头函数、方法体内不写空行
 - **代码里不写行注释和块注释**（只有 `///` 三斜线指令会保留），写了会被直接删掉。需要解释的东西写在最终回复里，不要写成代码注释
 - CSS / SCSS 遵循 stylelint 标准与属性排序；`rpx` 单位可用

@@ -79,6 +79,11 @@ describe("codelint/sort-imports", () => {
 			"import def, { c } from \"./x\" with { type: \"json\" };"
 		].join("\n"));
 	});
+	it("命名导入按绑定名分区排序", async() => {
+		const source = "import { helper, Button, MAX_SIZE, api, beta as gamma, zeta as Alpha } from \"./x\";";
+		const result = await lint(source, "sort-imports");
+		expect(result.output).toBe("import { zeta as Alpha, Button, api, beta as gamma, helper, MAX_SIZE } from \"./x\";");
+	});
 	it("副作用 js 导入按内部相对路径排序而不是样式组", async() => {
 		const source = [
 			"import \"pkg\";",
@@ -107,10 +112,24 @@ describe("codelint/sort-exports", () => {
 		const result = await lint(source, "sort-exports");
 		const expected = [
 			"export type { A, Z } from \"./types\";",
+			"export type { Beta };",
 			"export { a, b };",
-			"export { type Beta, alpha, UPPER_CASE };"
+			"export { alpha, UPPER_CASE };"
 		].join("\n");
 		expect(result.output).toBe(expected);
+	});
+	it("export 成员按导出名分区排序", async() => {
+		const source = "export { helper, Button, MAX_SIZE, zeta as Alpha };";
+		const result = await lint(source, "sort-exports");
+		expect(result.output).toBe("export { zeta as Alpha, Button, helper, MAX_SIZE };");
+	});
+	it("本地内联 type 成员拆成独立类型导出", async() => {
+		const source = "export { type T, b };";
+		const result = await lint(source, "sort-exports");
+		expect(result.output).toBe([
+			"export type { T };",
+			"export { b };"
+		].join("\n"));
 	});
 	it("多行 export 块重排成员", async() => {
 		const source = [
@@ -269,6 +288,17 @@ describe("codelint/aggregate-exports", () => {
 		const twice = await lint(once.output, "aggregate-exports");
 		expect(twice.output).toBe(once.output);
 		expect(twice.problems).toEqual([]);
+	});
+	it("聚合导出成员按导出名分区排序", async() => {
+		const source = [
+			"export const helper = 1;",
+			"export const Button = 2;",
+			"export const MAX_SIZE = 3;",
+			"const zeta = 4;",
+			"export { zeta as Alpha };"
+		].join("\n");
+		const result = await lint(source, "aggregate-exports");
+		expect(result.output).toContain("export { zeta as Alpha, Button, helper, MAX_SIZE };");
 	});
 });
 

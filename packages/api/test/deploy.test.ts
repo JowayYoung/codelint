@@ -5,7 +5,7 @@ import { CONFIG_NAMES } from "@codelint/config/names";
 import { describe, expect, it } from "vitest";
 
 import { deployConfig, detectFormat, findProjectRoot, resolveTypeSource } from "../src/deploy";
-import { FILE_NAMES, renderTemplate } from "../src/templates";
+import { renderTemplate, FILE_NAMES } from "../src/templates";
 
 const LINTERS = ["eslint", "htmllint", "jsonlint", "markdownlint", "prettier", "stylelint", "yamllint"];
 

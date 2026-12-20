@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { CONFIG_NAMES } from "@codelint/config/names";
 
 import type { ConfigFormat } from "./templates";
-import { FILE_NAMES, renderTemplate, TYPE_SOURCES } from "./templates";
+import { renderTemplate, FILE_NAMES, TYPE_SOURCES } from "./templates";
 
 interface DeployOptions {
 	force?: boolean
