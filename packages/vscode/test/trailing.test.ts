@@ -52,11 +52,6 @@ describe("TrailingSpaces", () => {
 		const document = createDocument("const a = 1;\nconst b = 2;\n");
 		expect(spaces.getRegions(document)).toHaveLength(0);
 	});
-	it("清理后不留行尾空格", () => {
-		const spaces = new TrailingSpaces();
-		const document = createDocument("const a = 1;   \nconst b = 2;\n");
-		expect(spaces.trimDocument(document)).toBe("const a = 1;\nconst b = 2;\n");
-	});
 	it("跳过 markdown 与 mdx", () => {
 		const spaces = new TrailingSpaces();
 		expect(spaces.getRegions(createDocument("const a = 1;   \n", { languageId: "markdown" }))).toHaveLength(0);
@@ -67,16 +62,6 @@ describe("TrailingSpaces", () => {
 		setSetting("codelint.enable", false);
 		const spaces = new TrailingSpaces();
 		expect(spaces.getRegions(createDocument("const a = 1;   \n"))).toHaveLength(0);
-	});
-	it("保存时才清理的判断跟着语言走", () => {
-		const spaces = new TrailingSpaces();
-		expect(spaces.shouldTrimOnSave(createDocument("x"))).toBe(true);
-		expect(spaces.shouldTrimOnSave(createDocument("x", { languageId: "markdown" }))).toBe(false);
-	});
-	it("整体关闭后不清理", () => {
-		setSetting("codelint.enable", false);
-		const spaces = new TrailingSpaces();
-		expect(spaces.shouldTrimOnSave(createDocument("x"))).toBe(false);
 	});
 	it("高亮区域没变时不会重复设置装饰", () => {
 		const spaces = new TrailingSpaces();

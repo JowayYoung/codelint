@@ -2,7 +2,7 @@ export type { LinterName, LintProblem, LintSeverity, TrailingOptions, TrailingRe
 export {
 	findTrailingRegions,
 	getLinterNamesForFile,
-	getModifiedLineIndexes,
+	isFormatTarget,
 	isLinterFile,
 	isPrettierFile,
 	isPrettierScope,

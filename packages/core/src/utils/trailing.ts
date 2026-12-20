@@ -61,24 +61,5 @@ function trimTrailingSpaces(text: string, options: TrailingOptions = {}): { cont
 	return { content: trimRegions(text, regions), count: regions.length };
 }
 
-function getModifiedLineIndexes(before: string, after: string): Set<number> {
-	const beforeLines = before.split("\n");
-	const afterLines = after.split("\n");
-	const max = Math.min(beforeLines.length, afterLines.length);
-	let prefix = 0;
-	while (prefix < max && beforeLines[prefix] === afterLines[prefix]) {
-		prefix++;
-	}
-	let suffix = 0;
-	while (suffix < max - prefix && beforeLines[beforeLines.length - 1 - suffix] === afterLines[afterLines.length - 1 - suffix]) {
-		suffix++;
-	}
-	const modified = new Set<number>();
-	for (let index = prefix; index < afterLines.length - suffix; index++) {
-		modified.add(index);
-	}
-	return modified;
-}
-
 export type { TrailingOptions, TrailingRegion };
-export { findTrailingRegions, getModifiedLineIndexes, trimRegions, trimTrailingSpaces };
+export { findTrailingRegions, trimRegions, trimTrailingSpaces };

@@ -1,9 +1,15 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import type { CodelintWebpackOptions } from "../src/index";
 import { CodelintWebpackPlugin } from "../src/index";
+
+interface CompilerOverrides {
+	modifiedFiles?: Set<string>
+	watchMode?: boolean
+}
 
 interface Compilation {
 	errors: Error[]
@@ -23,7 +29,7 @@ function createProject(files: Record<string, string>): string {
 	return root;
 }
 
-async function runPlugin(root: string): Promise<Compilation> {
+async function runPlugin(root: string, options: CodelintWebpackOptions = {}, overrides: CompilerOverrides = {}): Promise<Compilation> {
 	let pending: Promise<void> | undefined = undefined;
 	const compilation: Compilation = {
 		errors: [],
@@ -44,9 +50,11 @@ async function runPlugin(root: string): Promise<Compilation> {
 					handler(compilation);
 				}
 			}
-		}
+		},
+		modifiedFiles: overrides.modifiedFiles,
+		watchMode: overrides.watchMode ?? false
 	};
-	new CodelintWebpackPlugin().apply(compiler as never);
+	new CodelintWebpackPlugin(options).apply(compiler as never);
 	await pending;
 	return compilation;
 }
@@ -76,5 +84,73 @@ describe("CodelintWebpackPlugin", () => {
 		const compilation = await runPlugin(root);
 		expect(compilation.errors.length).toBe(0);
 		expect(compilation.warnings.length).toBe(1);
+	});
+	it("关掉构建期校验后不再检查", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const compilation = await runPlugin(root, { lintOnBuild: false });
+		expect(compilation.errors.length).toBe(0);
+	});
+});
+
+describe("CodelintWebpackPlugin dev 模式", () => {
+	it("首次 watch 编译仍按构建模式校验", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const compilation = await runPlugin(root, {}, { watchMode: true });
+		expect(compilation.errors.length).toBe(1);
+		expect(compilation.errors[0].message).toContain("no-unused-vars");
+	});
+	it("变更文件时校验但不修改文件内容", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const file = join(root, "a.ts");
+		const compilation = await runPlugin(root, {}, {
+			modifiedFiles: new Set([file]),
+			watchMode: true
+		});
+		expect(compilation.errors.length).toBe(0);
+		expect(compilation.warnings.length).toBe(1);
+		expect(compilation.warnings[0].message).toContain("no-unused-vars");
+		expect(readFileSync(file, "utf8")).toBe("const unused = 1;\n");
+	});
+	it("没有问题时不产生警告", async() => {
+		const root = createProject({
+			"a.ts": "export const value = 1;",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const compilation = await runPlugin(root, {}, {
+			modifiedFiles: new Set([join(root, "a.ts")]),
+			watchMode: true
+		});
+		expect(compilation.warnings.length).toBe(0);
+	});
+	it("关掉 dev 校验后不再检查", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const compilation = await runPlugin(root, { lintOnDev: false }, {
+			modifiedFiles: new Set([join(root, "a.ts")]),
+			watchMode: true
+		});
+		expect(compilation.warnings.length).toBe(0);
+	});
+	it("工作区外的文件不参与校验", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const compilation = await runPlugin(root, {}, {
+			modifiedFiles: new Set([join(tmpdir(), "outside.ts")]),
+			watchMode: true
+		});
+		expect(compilation.warnings.length).toBe(0);
 	});
 });

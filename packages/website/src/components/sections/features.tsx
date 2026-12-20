@@ -62,7 +62,7 @@ const ADOPTIONS = [
 		title: "Vite 插件"
 	},
 	{
-		desc: "产物生成前校验，error 写入 compilation.errors 并让构建失败，warning 写入 warnings。",
+		desc: "构建前全量校验，error 写入 compilation.errors 并让构建失败；dev/watch 阶段变更文件实时校验并写入 warnings。",
 		meta: "@codelint/webpack",
 		tag: "webpack",
 		title: "webpack 插件"

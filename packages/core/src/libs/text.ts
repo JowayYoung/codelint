@@ -2,8 +2,8 @@ import { relative, resolve, sep } from "node:path";
 import Ignore from "ignore";
 
 import type { LinterName, LintProblem, ResolvedCodelintConfig, TextLintOptions, TextLintResult } from "../base";
-import { getLinterIgnores, getPrettierIgnores, isLinterFile, isOutsidePath, isPrettierScope, LINTER_ORDER } from "../base";
-import { defaultCodelintConfig } from "../utils";
+import { getLinterIgnores, getPrettierIgnores, isFormatTarget, isLinterFile, isOutsidePath, isPrettierScope, LINTER_ORDER } from "../base";
+import { defaultCodelintConfig, formatText } from "../utils";
 import { lintEslintText } from "./eslint";
 import { lintHtmlText } from "./htmllint";
 import { lintJsonlintText } from "./jsonlint";
@@ -115,6 +115,17 @@ async function runCodelintText(options: TextLintOptions): Promise<TextLintResult
 		&& supportsFile(name, filePath)
 		&& !isIgnored(filePath, getIgnores(name, config), options.cwd));
 	if (targets.length === 0) {
+		if (options.linters === undefined && isFormatTarget(filePath) && !isIgnored(filePath, getPrettierIgnores(config), options.cwd)) {
+			const content = formatText(options.text);
+			const changed = content !== options.text;
+			const fixed = changed && fix;
+			return {
+				content: fixed ? content : options.text,
+				fixed,
+				needsFix: changed,
+				problems: []
+			};
+		}
 		return {
 			content: options.text,
 			fixed: false,

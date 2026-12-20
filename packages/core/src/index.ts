@@ -16,7 +16,7 @@ export type {
 } from "./base";
 export type { TrailingOptions, TrailingRegion } from "./utils";
 export { formatProblems, reportLinter, reportSummary } from "./base";
-export { getLinterNamesForFile, isLinterFile, isPrettierFile, isPrettierScope } from "./base";
-export { clearEslintCache, runCodelint, runCodelintText, runLinters } from "./libs";
-export { defaultCodelintConfig, findConfigFile, loadCodelintConfig, loadProjectConfig, resolveCodelintConfig } from "./utils";
-export { findTrailingRegions, getModifiedLineIndexes, trimRegions, trimTrailingSpaces } from "./utils";
+export { getLinterNamesForFile, isFormatTarget, isLinterFile, isPrettierFile, isPrettierScope } from "./base";
+export { clearEslintCache, lintFormat, runCodelint, runCodelintText, runLinters } from "./libs";
+export { defaultCodelintConfig, findConfigFile, formatText, loadCodelintConfig, loadProjectConfig, resolveCodelintConfig } from "./utils";
+export { findTrailingRegions, trimRegions, trimTrailingSpaces } from "./utils";

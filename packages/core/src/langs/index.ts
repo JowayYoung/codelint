@@ -15,6 +15,7 @@ const CONFIG_TEXT = {
 
 const LINTER_TEXT = {
 	eslint: "Eslint",
+	format: "Format",
 	htmllint: "Htmllint",
 	jsonlint: "Jsonlint",
 	markdownlint: "Markdownlint",

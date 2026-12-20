@@ -1,4 +1,5 @@
 export * from "./config";
+export * from "./format";
 export * from "./fs";
 export * from "./html";
 export * from "./json";

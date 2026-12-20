@@ -1,7 +1,7 @@
 import type { LinterName } from "@codelint/api/light";
 import type { TextDocument } from "vscode";
 import { dirname, extname } from "node:path";
-import { getLinterNamesForFile, isPrettierScope, LINTER_NAMES } from "@codelint/api/light";
+import { getLinterNamesForFile, isFormatTarget, isPrettierScope, LINTER_NAMES } from "@codelint/api/light";
 import * as vscode from "vscode";
 
 import { LintClient } from "./client";
@@ -30,7 +30,7 @@ function isSupported(document: TextDocument): boolean {
 		return false;
 	}
 	const filePath = document.uri.fsPath;
-	if (getLinterNamesForFile(filePath).length > 0) {
+	if (getLinterNamesForFile(filePath).length > 0 || isFormatTarget(filePath)) {
 		return true;
 	}
 	return extname(filePath) !== "" && isPrettierScope(filePath);
@@ -133,14 +133,13 @@ function activate(context: vscode.ExtensionContext): void {
 			return null;
 		}
 	}
-	async function buildSaveEdit(document: TextDocument, fixOnSave: boolean): Promise<vscode.TextEdit[]> {
+	async function buildSaveEdit(document: TextDocument): Promise<vscode.TextEdit[]> {
 		const text = document.getText();
-		const trimmed = trailing.shouldTrimOnSave(document) ? trailing.trimDocument(document) : text;
-		if (fixOnSave && trimmed === text && isClean(document)) {
+		if (isClean(document)) {
 			return [];
 		}
-		const content = fixOnSave ? await requestFix(document, trimmed) ?? trimmed : trimmed;
-		if (content === text) {
+		const content = await requestFix(document, text);
+		if (content === null || content === text) {
 			return [];
 		}
 		return [vscode.TextEdit.replace(fullRange(document), content)];
@@ -227,12 +226,10 @@ function activate(context: vscode.ExtensionContext): void {
 		if (!getSetting("enable", true)) {
 			return;
 		}
-		const fixOnSave = getSetting("fixOnSave", true) && isSupported(event.document);
-		const trimOnSave = trailing.shouldTrimOnSave(event.document);
-		if (!fixOnSave && !trimOnSave) {
+		if (!getSetting("fixOnSave", true) || !isSupported(event.document)) {
 			return;
 		}
-		event.waitUntil(buildSaveEdit(event.document, fixOnSave));
+		event.waitUntil(buildSaveEdit(event.document));
 	}));
 	context.subscriptions.push(vscode.commands.registerCommand("codelint.fixFile", async() => {
 		const editor = vscode.window.activeTextEditor;

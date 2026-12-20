@@ -1,10 +1,11 @@
 import { resolve } from "node:path";
 
 import type { CodelintResult, LintContext, LinterName, LinterReport, LintResult, RunCodelintOptions } from "../base";
-import { discoverFiles, filterByIgnores, getLinterIgnores, getPrettierIgnores, isLinterFile, isPrettierScope, LINTER_ORDER } from "../base";
+import { discoverFiles, filterByIgnores, getLinterIgnores, getPrettierIgnores, isFormatTarget, isLinterFile, isPrettierScope, LINTER_ORDER } from "../base";
 import { CONFIG_TEXT } from "../langs";
 import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../utils";
 import { lintEslint } from "./eslint";
+import { lintFormat } from "./format";
 import { lintHtml } from "./htmllint";
 import { lintJsonlint } from "./jsonlint";
 import { lintMarkdownlint } from "./markdownlint";
@@ -55,6 +56,12 @@ async function runLinters(options: RunCodelintOptions = {}): Promise<LinterRepor
 			files
 		});
 		reports.push({ name, result });
+	}
+	if (options.linters === undefined) {
+		const files = filterByIgnores(cwd, discovered, getPrettierIgnores(config))
+			.filter(file => isFormatTarget(file));
+		const result = files.length > 0 ? lintFormat({ cwd, files }) : emptyResult();
+		reports.push({ name: "format", result });
 	}
 	return reports;
 }

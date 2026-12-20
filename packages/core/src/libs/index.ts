@@ -1,4 +1,5 @@
 export * from "./eslint";
+export * from "./format";
 export * from "./htmllint";
 export * from "./jsonlint";
 export * from "./markdownlint";

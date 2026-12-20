@@ -57,7 +57,7 @@ const LINTERS = [
 		name: "Htmllint"
 	},
 	{
-		desc: "格式化其余未被接管的文件并去掉末尾空行；跳过 lockfile，识别不了的只清理末尾空行",
+		desc: "格式化其余未被接管的文件并去掉末尾空行；跳过 lockfile，识别不了的只清理末尾空行；纯文本由 Format 阶段清理行尾空格与末尾空行",
 		files: "json5 · graphql · handlebars · mdx 等",
 		name: "Prettier"
 	}

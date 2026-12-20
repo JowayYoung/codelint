@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findTrailingRegions, getModifiedLineIndexes, trimTrailingSpaces } from "../src/utils";
+import { findTrailingRegions, trimTrailingSpaces } from "../src/utils";
 
 describe("findTrailingRegions", () => {
 	it("找出每行末尾的空格与制表符", () => {
@@ -54,20 +54,5 @@ describe("trimTrailingSpaces", () => {
 		const result = trimTrailingSpaces("a\nb\n");
 		expect(result.content).toBe("a\nb\n");
 		expect(result.count).toBe(0);
-	});
-});
-
-describe("getModifiedLineIndexes", () => {
-	it("定位被修改的行", () => {
-		expect([...getModifiedLineIndexes("a\nb\nc", "a\nB\nc")]).toEqual([1]);
-	});
-	it("定位新增的行", () => {
-		expect([...getModifiedLineIndexes("a\nc", "a\nb\nc")]).toEqual([1]);
-	});
-	it("内容一致时没有修改行", () => {
-		expect([...getModifiedLineIndexes("a\nb", "a\nb")]).toEqual([]);
-	});
-	it("末尾新增的行也算修改", () => {
-		expect([...getModifiedLineIndexes("a\nb", "a\nb\nc")]).toEqual([2]);
 	});
 });
