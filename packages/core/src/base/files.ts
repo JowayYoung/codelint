@@ -1,29 +1,11 @@
 import { existsSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { BUILTIN_IGNORES, DEFAULT_IGNORES, LOCK_IGNORES } from "@codelint/config/ignores";
 import Ignore from "ignore";
 import { glob } from "tinyglobby";
 
 import type { LinterName, ResolvedCodelintConfig } from "./types";
 import { LINTER_NAMES } from "./match";
-
-const BUILTIN_IGNORES = [
-	".git",
-	".next",
-	"coverage",
-	"dist",
-	"dist-vscode",
-	"node_modules"
-];
-
-const DEFAULT_IGNORES: Record<LinterName, string[]> = {
-	eslint: [],
-	htmllint: [],
-	jsonlint: ["*.min.json", "composer.lock", "package-lock.json"],
-	markdownlint: [],
-	prettier: ["*.lock", "*.lockb", "go.sum", "npm-shrinkwrap.json"],
-	stylelint: [],
-	yamllint: ["bun.lock", "pnpm-lock.yaml"]
-};
 
 interface FindFilesOptions {
 	cwd: string
@@ -94,7 +76,7 @@ async function findFiles(options: FindFilesOptions): Promise<string[]> {
 }
 
 function getLinterIgnores(linter: LinterName, userIgnores: string[] = []): string[] {
-	return [...BUILTIN_IGNORES, ...DEFAULT_IGNORES[linter], ...userIgnores];
+	return [...BUILTIN_IGNORES, ...LOCK_IGNORES, ...DEFAULT_IGNORES[linter], ...userIgnores];
 }
 
 function getPrettierIgnores(config: ResolvedCodelintConfig): string[] {

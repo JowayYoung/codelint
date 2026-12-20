@@ -47,7 +47,7 @@ node_modules/.bin/codelint init
 ## 核心循环
 
 1. 运行 `node_modules/.bin/codelint -p <改动文件>`。
-2. 运行时会把**可自动修复的问题就地改好并写回磁盘**：import / export 排序与聚合、缩进引号分号等格式、函数体内空行、注释移除、CSS 属性排序、JSON 与 YAML 键排序和缩进、HTML 缩进与未闭合标签校验、Markdown 末尾空行、其他文件交给 Prettier 格式化或仅去掉末尾空行；纯文本文件（txt / text / log）由 Format 阶段清理行尾空格与末尾空行。命令输出的 `problems` 是自动修复**之后**仍然剩余的，`已自动修复 N 处` 表示产生了多少次文件修复。带注释的 JSON / YAML 只做格式化，不会重排字段。
+2. 运行时会把**可自动修复的问题就地改好并写回磁盘**：import / export 排序与聚合、缩进引号分号等格式、函数体内空行、注释移除、CSS 属性排序、JSON 与 YAML 键排序和缩进、HTML 缩进与未闭合标签校验、Markdown 末尾空行、其他文件交给 Prettier 格式化或仅去掉末尾空行；最后 Format 阶段兜底清理所有文件的行尾空格与末尾空行（Markdown 保留正文行尾两空格的硬换行，文件末尾空白仍会清理）。命令输出的 `problems` 是自动修复**之后**仍然剩余的，`已自动修复 N 处` 表示产生了多少次文件修复。带注释的 JSON / YAML 只做格式化，不会重排字段。
 3. 逐条修复剩余问题：error 必须清零，warning 也尽量处理干净。改完重新运行上一步命令。
 4. 直到命令输出 `校验通过，未发现问题` 且退出码为 `0`。
 
@@ -69,7 +69,7 @@ node_modules/.bin/codelint init
 - Markdown：遵循 markdownlint 默认规则，文件末尾不留空行
 - HTML：tab 缩进、按标签层级展开、清理空行、内联元素保持同一行、标签必须闭合且不能有多余结束标签；先过 stylelint / eslint，最后再由 htmllint 格式化
 - 其余文件（如 json5、graphql、handlebars、mdx 等）：交给 Prettier 格式化并去掉末尾空行；Prettier 不支持的文件只去掉末尾空行
-- 纯文本文件（txt / text / log）：由 Format 阶段清理行尾空格与末尾空行
+- 所有文件末尾都不保留行尾空格与末尾空行（Format 阶段统一兜底，含 txt / text / log；Markdown 保留行尾两空格的硬换行）
 
 ## 解读输出
 
@@ -100,6 +100,6 @@ import { runCodelint, runCodelintText } from "@codelint/api";
 ## 常见坑
 
 - 配置是逐级向上查找到的，在子目录运行也会命中上层配置；需要固定根目录时用 `-r`。
-- 各类 lockfile 默认被 jsonlint、yamllint 与 prettier 排除；`package.json` 会参与校验与格式化，但字段不重排，保持原有顺序；`node_modules`、`dist`、`dist-vscode`、`coverage`、`.git`、`.next` 永远不校验；各校验器 `ignores` 命中的文件也不会被 Prettier 与 Format 阶段触碰。
+- 各类 lockfile 由 `@codelint/config` 的全局锁文件规则统一排除，不参与任何校验与格式化；`package.json` 会参与校验与格式化，但字段不重排，保持原有顺序；`node_modules`、`dist`、`dist-vscode`、`coverage`、`.git`、`.next` 永远不校验；各校验器 `ignores` 命中的文件不会参与对应校验器，但仍会被 Format 阶段兜底清理（Markdown 保留正文行硬换行，文件末尾空白仍会清理）。
 - 项目存在 `tsconfig.json` 且文件被其收录时才会开启类型感知规则，否则自动降级不会报解析错误。如果出现意料之外的类型报错，先确认目标文件是否被 `tsconfig.json` 收录。
 - 校验只覆盖格式与静态可检问题，不能替代类型检查、测试和逻辑审查。

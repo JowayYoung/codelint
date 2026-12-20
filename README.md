@@ -9,7 +9,7 @@
 - **只装一个包**：Eslint、Stylelint、Markdownlint、Jsonlint、Yamllint、Htmllint、Prettier 及其全部插件预设都是 `codelint` 的依赖，用户不需要再单独安装
 - **一个配置文件**：根目录放一个 `codelint.config.ts`，每个工具只有 `enable` 与 `ignores` 两个参数
 - **规则强制内置**：Eslint、Stylelint、Htmllint、Prettier 的规则与格式化配置都写死在包里，用户改不了，也不读取用户目录下的任何 Eslint / Stylelint / Prettier 配置
-- **自带格式化**：JSON、YAML 与 HTML 既是检查器也是格式化器；其余不属于上述校验器的文件交给 Prettier 格式化；纯文本文件由 Format 阶段清理行尾空格与末尾空行；统一按 lint → format → fix 流程自动修复可修复的问题并回写
+- **自带格式化**：JSON、YAML 与 HTML 既是检查器也是格式化器；其余不属于上述校验器的文件交给 Prettier 格式化；最终由 Format 阶段兜底清理所有文件的行尾空格与末尾空行（Markdown 保留正文行尾两空格的硬换行，文件末尾空白仍会清理）；统一按 lint → format → fix 流程自动修复可修复的问题并回写
 - **统一输出**：七个工具的输出风格一致，退出码统一，方便接入 CI
 - **多种形态**：同一个工具提供 CLI 命令、Node API、Vite 插件、webpack 插件与 VS Code 插件，另外提供 AI Skill，让 AI 写完代码后自己校验并修复到通过
 
@@ -212,7 +212,7 @@ pnpm run packext
 - **修复当前文件**：命令面板执行 `Codelint: 修复当前文件`
 - **快速修复**：光标停在波浪线处，点灯泡或按 `Ctrl+.` 执行 `Codelint：修复所有可自动修复的问题`，效果与保存修复一致
 - **行尾空格高亮**：打开或修改文件时实时匹配行尾空格并高亮，仅作视觉提示，跳过 `markdown` 与 `mdx`
-- **与 CLI 同一条流程**：保存时调用核心的 `runCodelintText`，按 lint → format → fix 执行；插件不再自己改文本，行尾空格由各文件类型的属主校验器按内容安全清理，纯文本由 Format 阶段兜底
+- **与 CLI 同一条流程**：保存时调用核心的 `runCodelintText`，按 lint → format → fix 执行；插件不再自己改文本，各校验器先修复各自负责的内容，最终由 Format 阶段兜底清理行尾空格与末尾空行（Markdown 保留正文行硬换行，文件末尾空白仍会清理）
 
 ### 设置项
 
@@ -238,10 +238,10 @@ pnpm run packext
 
 ### 注意事项
 
-- 插件作用于 `file` 与 `vscode-userdata` 协议的文件（含 VS Code 的 `settings.json` 等配置文档），未保存的虚拟文档与无扩展名且 Prettier 无法识别的文件会被跳过
-- 行尾空格高亮对所有文本文件生效，跳过 `markdown` 与 `mdx`，避免破坏行尾两个空格的硬换行；清理行为跟随统一流程，由属主校验器按内容安全处理（Eslint 跳过字符串与模板字面量、Markdownlint 保留硬换行、Htmllint 保留 `pre` / `textarea`、Yamllint 保留块标量），纯文本文件由 Format 阶段清理
+- 插件作用于 `file` 与 `vscode-userdata` 协议的文件（含 VS Code 的 `settings.json` 等配置文档），所有文件类型（含无扩展名与未知后缀）都会参与兜底清理，仅跳过未保存的虚拟文档
+- 行尾空格高亮对所有文本文件生效，跳过 `markdown` 与 `mdx`，避免破坏行尾两个空格的硬换行；清理行为跟随统一流程：各校验器先修复各自负责的内容，最终由 Format 阶段兜底移除行尾空格与末尾空行（Markdown 保留正文行硬换行，文件末尾空白仍会清理），不论文件类型与是否被忽略
 - 编辑器打开的文件不论是否在当前工作区内都会参与校验与修复；工作区外的文件以自身所在目录作为校验根目录
-- 各类 lockfile 依旧被 jsonlint、yamllint 与 prettier 默认排除，避免与包管理器的写入互相打架；`package.json` 会参与校验与格式化，但字段保持原有顺序
+- 各类 lockfile 由全局锁文件规则排除，不参与任何校验与格式化，避免与包管理器的写入互相打架；`package.json` 会参与校验与格式化，但字段保持原有顺序
 - 若同时开启了编辑器内置的「保存时格式化」，内置格式化会在本插件修复之后执行，最终格式以内置格式化结果为准
 - 项目存在 `tsconfig.json` 时会开启 Eslint 的类型感知规则，首次校验需要构建 TypeScript 程序，耗时较长
 
@@ -290,11 +290,10 @@ export default {
 
 此外：
 
-- `jsonlint` 默认排除 `package-lock.json`、`composer.lock`、`*.min.json`
-- `yamllint` 默认排除 `pnpm-lock.yaml`、`bun.lock`
-- `prettier` 默认排除 `*.lock`、`*.lockb`、`go.sum`、`npm-shrinkwrap.json`
+- 所有锁文件由 `@codelint/config` 的 `LOCK_IGNORES` 统一排除，对所有校验器与 Format 阶段同时生效：`*.lock`、`*.lockb`、`*.lockfile`、`*.lock.json`、`*.opam.locked`、`.terraform.lock.hcl`、`cabal.project.freeze`、`Cartfile.resolved`、`conda-lock.yml`、`cpanfile.snapshot`、`gems.locked`、`go.sum`、`go.work.sum`、`Manifest.toml`、`npm-shrinkwrap.json`、`Package.resolved`、`package-lock.json`、`packages-lock.json`、`pnpm-lock.yaml`、`project.assets.json`、`pylock.toml`、`vcpkg-lock.json`
+- `jsonlint` 默认排除 `*.min.json`
 
-各类 lockfile 由包管理器维护，排序与缩进会被包管理器的写入覆盖，因此默认排除。各校验器 `ignores` 命中的文件也不会被 Prettier 与 Format 阶段触碰。
+各类 lockfile 由包管理器维护，排序与缩进会被包管理器的写入覆盖，因此统一排除且内容保持原样。各校验器 `ignores` 命中的普通文件不会参与对应校验器的校验与格式化，但仍会被 Format 阶段兜底清理行尾空格与末尾空行（Markdown 保留正文行硬换行，文件末尾空白仍会清理）。
 
 ## 各工具的检查内容
 
@@ -302,11 +301,11 @@ export default {
 | --- | --- |
 | **Eslint** | `eslint-config-love` + `@stylistic` + `typescript-eslint` + React / Vue / HTML 规则集，tab 缩进、双引号、分号、无尾逗号、对象键升序，以及内置的 import / export 排序（含成员）、export 聚合、函数体去空行、去注释规则 |
 | **Stylelint** | `stylelint-config-standard` + `standard-scss` + `stylelint-order` 属性排序 + `stylelint-prettier`，rpx 等单位放行；格式化时去掉文件末尾换行 |
-| **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；格式化时去掉文件末尾空行 |
+| **Markdownlint** | 默认关闭 MD001、MD007、MD010、MD013、MD024、MD033、MD036、MD041、MD045、MD047；保留正文行尾两个空格的硬换行，格式化时去掉文件末尾空格与空行 |
 | **Jsonlint** | 字段按字母升序排列（`package.json` 除外，保持原有顺序）、tab 缩进、对象与数组一律展开；`json` 即使带注释也不允许尾随逗号并会自动移除，`jsonc` 允许尾随逗号；格式化时去掉文件末尾换行 |
 | **Yamllint** | 字段按字母升序排列（含锚点、别名或合并键的文档跳过排序）、两个空格缩进、引号风格规范化；格式化时去掉文件末尾换行 |
-| **Htmllint** | 自研 HTML 校验与格式化：按标签层级用 tab 缩进、清理空行、保留 `pre` / `textarea` 内部空白、内联元素保持同一行不额外插入空白，校验未闭合与非法结束标签，去掉文件末尾换行 |
-| **Prettier** | 只接管未被上述校验器覆盖的文件：Prettier 能识别的格式负责格式化并去掉末尾空行，识别不了的只去掉末尾空行；跳过忽略规则命中的文件与各类 lockfile，二进制文件不处理 |
+| **Htmllint** | 自研 HTML 校验与格式化：按标签层级用 tab 缩进、清理空行、保留 `pre` / `textarea` 内部缩进、内联元素保持同一行不额外插入空白，校验未闭合与非法结束标签，去掉文件末尾换行 |
+| **Prettier** | 只接管未被上述校验器覆盖的文件：Prettier 能识别的格式负责格式化，识别不了的只去掉末尾空行；跳过忽略规则命中的文件与全局锁文件，二进制文件不处理；最终统一由 Format 阶段兜底 |
 
 ### 文件类型归属
 
@@ -318,10 +317,10 @@ export default {
 | **Jsonlint** | `json`、`jsonc` |
 | **Yamllint** | `yaml`、`yml` |
 | **Htmllint** | `html` |
-| **Prettier** | 未被以上六者接管的文件（如 `json5`、`graphql`、`handlebars`、`mdx`、`pcss`、`htm` 等），其余文件只清理末尾空行；纯文本文件由 Format 阶段接手 |
-| **Format** | 未被以上校验器接管的纯文本文件（`txt`、`text`、`log`）：清理行尾空格与末尾空行 |
+| **Prettier** | 未被以上六者接管的文件（如 `json5`、`graphql`、`handlebars`、`mdx`、`pcss`、`htm` 等），识别不了的只清理末尾空行 |
+| **Format** | 所有文件（兜底）：清理行尾空格与末尾空行，Markdown 保留正文行尾两空格的硬换行并清理文件末尾空白 |
 
-`html` 的执行顺序固定为 Eslint → Stylelint → Htmllint，最后交给 Htmllint 负责缩进与闭合校验。Prettier 不接管上述校验器扩展名的文件，只处理剩余文件。整体流程固定为 lint → format → fix：校验器先检查并就地修复各自负责的文件，Format 阶段最后兜底无人认领的纯文本文件，CLI、Vite、webpack 与 VS Code 插件共用同一条流水线。
+`html` 的执行顺序固定为 Eslint → Stylelint → Htmllint，最后交给 Htmllint 负责缩进与闭合校验。Prettier 不接管上述校验器扩展名的文件，只处理剩余文件。整体流程固定为 lint → format → fix：校验器先检查并就地修复各自负责的文件，Format 阶段最后兜底所有文件，清理行尾空格与末尾空行（Markdown 保留正文行尾两空格的硬换行，文件末尾空白仍会清理），CLI、Vite、webpack 与 VS Code 插件共用同一条流水线。
 
 ### JSON 与 YAML 的格式化规则
 
@@ -334,7 +333,7 @@ export default {
 - 数字与字符串保留原始写法（包括转义序列），不会丢失精度
 - `.jsonc` 允许尾随逗号，`.json` 不允许
 - `package.json` 会参与校验与格式化，但**不重排字段**，保持包管理器维护的原有顺序
-- `package-lock.json`、`composer.lock`、`*.min.json` 默认排除
+- `*.min.json` 默认排除；所有 lock 文件由全局锁文件规则排除
 - 格式化后去掉文件末尾换行，文件以最后一个字符结尾
 
 **YAML**：
@@ -344,7 +343,7 @@ export default {
 - 缩进使用 **两个空格**
 - 引号风格由 Prettier 统一规范化
 - 锚点、别名、块标量、多文档都会完整保留，多文档之间只保留一个 `---` 分隔符
-- `pnpm-lock.yaml`、`bun.lock` 默认排除
+- 所有 lock 文件由全局锁文件规则排除
 - 格式化后去掉文件末尾换行，文件以最后一个字符结尾
 
 **HTML**：

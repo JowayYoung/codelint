@@ -33,6 +33,11 @@
 			"import": "./dist/index.js",
 			"default": "./dist/index.js"
 		},
+		"./ignores": {
+			"types": "./dist/ignores.d.ts",
+			"import": "./dist/ignores.js",
+			"default": "./dist/ignores.js"
+		},
 		"./names": {
 			"types": "./dist/names.d.ts",
 			"import": "./dist/names.js",

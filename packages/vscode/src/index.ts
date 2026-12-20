@@ -1,7 +1,7 @@
 import type { LinterName } from "@codelint/api/light";
 import type { TextDocument } from "vscode";
-import { dirname, extname } from "node:path";
-import { getLinterNamesForFile, isFormatTarget, isPrettierScope, LINTER_NAMES } from "@codelint/api/light";
+import { dirname } from "node:path";
+import { LINTER_NAMES } from "@codelint/api/light";
 import * as vscode from "vscode";
 
 import { LintClient } from "./client";
@@ -26,14 +26,7 @@ function getSetting<T>(key: string, fallback: T): T {
 }
 
 function isSupported(document: TextDocument): boolean {
-	if (!SUPPORTED_SCHEMES.has(document.uri.scheme)) {
-		return false;
-	}
-	const filePath = document.uri.fsPath;
-	if (getLinterNamesForFile(filePath).length > 0 || isFormatTarget(filePath)) {
-		return true;
-	}
-	return extname(filePath) !== "" && isPrettierScope(filePath);
+	return SUPPORTED_SCHEMES.has(document.uri.scheme);
 }
 
 function fullRange(document: TextDocument): vscode.Range {

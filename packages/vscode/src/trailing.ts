@@ -1,5 +1,5 @@
 import type { TrailingRegion } from "@codelint/api/light";
-import { findTrailingRegions } from "@codelint/api/light";
+import { findTrailingRegions, isLockFile } from "@codelint/api/light";
 import * as vscode from "vscode";
 
 const MAX_HIGHLIGHT_LENGTH = 1_000_000;
@@ -39,7 +39,7 @@ class TrailingSpaces {
 		return this.pluginEnable;
 	}
 	isIgnored(document: vscode.TextDocument): boolean {
-		return IGNORE_LANGUAGES.includes(document.languageId) || IGNORE_SCHEMES.includes(document.uri.scheme);
+		return IGNORE_LANGUAGES.includes(document.languageId) || IGNORE_SCHEMES.includes(document.uri.scheme) || isLockFile(document.uri.fsPath);
 	}
 	getRegions(document: vscode.TextDocument): TrailingRegion[] {
 		if (!this.pluginEnable || this.isIgnored(document)) {

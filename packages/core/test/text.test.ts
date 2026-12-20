@@ -89,7 +89,7 @@ describe("runCodelintText", () => {
 		const result = await runCodelintText({
 			cwd: dir,
 			filePath: join(dir, "a.json"),
-			text: "{\"a\":}\n"
+			text: "{\"a\":}"
 		});
 		expect(result.fixed).toBe(false);
 		expect(result.problems[0].rule).toBe("syntax");
@@ -143,9 +143,20 @@ describe("runCodelintText", () => {
 		const result = await runCodelintText({
 			cwd: dir,
 			filePath: join(dir, "package-lock.json"),
-			text: "{\"name\":\"demo\"}\n"
+			text: "{\"name\":\"demo\"}"
 		});
 		expect(result.fixed).toBe(false);
+		expect(result.problems).toEqual([]);
+	});
+	it("被忽略的文件仍会兜底清理格式", async() => {
+		const dir = createFixture();
+		const result = await runCodelintText({
+			cwd: dir,
+			filePath: join(dir, "a.min.json"),
+			text: "{\"name\":\"demo\"}  \n\n"
+		});
+		expect(result.fixed).toBe(true);
+		expect(result.content).toBe("{\"name\":\"demo\"}");
 		expect(result.problems).toEqual([]);
 	});
 	it("package.json 会格式化但不重排字段", async() => {
@@ -171,10 +182,10 @@ describe("runCodelintText", () => {
 			},
 			cwd: dir,
 			filePath: join(dir, "a.json"),
-			text: "{\"name\":\"demo\"}\n"
+			text: "{\"name\":\"demo\"}"
 		});
 		expect(result.fixed).toBe(false);
-		expect(result.content).toBe("{\"name\":\"demo\"}\n");
+		expect(result.content).toBe("{\"name\":\"demo\"}");
 	});
 	it("自定义忽略规则会生效", async() => {
 		const dir = createFixture();
@@ -190,7 +201,7 @@ describe("runCodelintText", () => {
 			},
 			cwd: dir,
 			filePath: join(dir, "legacy", "a.json"),
-			text: "{\"name\":\"demo\"}\n"
+			text: "{\"name\":\"demo\"}"
 		});
 		expect(result.fixed).toBe(false);
 	});

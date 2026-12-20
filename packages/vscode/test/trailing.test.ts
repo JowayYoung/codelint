@@ -9,12 +9,12 @@ interface FakeEditor {
 	setDecorations: (type: unknown, ranges: unknown[]) => void
 }
 
-function createDocument(text: string, options: { languageId?: string; scheme?: string } = {}): TextDocument {
+function createDocument(text: string, options: { languageId?: string; path?: string; scheme?: string } = {}): TextDocument {
 	return {
 		isUntitled: false,
 		languageId: options.languageId ?? "typescript",
 		uri: {
-			fsPath: "/tmp/a.ts",
+			fsPath: options.path ?? "/tmp/a.ts",
 			scheme: options.scheme ?? "file"
 		},
 		getText: () => text,
@@ -57,6 +57,11 @@ describe("TrailingSpaces", () => {
 		expect(spaces.getRegions(createDocument("const a = 1;   \n", { languageId: "markdown" }))).toHaveLength(0);
 		expect(spaces.getRegions(createDocument("const a = 1;   \n", { languageId: "mdx" }))).toHaveLength(0);
 		expect(spaces.getRegions(createDocument("const a = 1;   \n"))).toHaveLength(1);
+	});
+	it("跳过锁文件", () => {
+		const spaces = new TrailingSpaces();
+		expect(spaces.getRegions(createDocument("a: 1   \n", { path: "/tmp/pnpm-lock.yaml" }))).toHaveLength(0);
+		expect(spaces.getRegions(createDocument("abc   \n", { path: "/tmp/Cargo.lock" }))).toHaveLength(0);
 	});
 	it("整体关闭后不匹配", () => {
 		setSetting("codelint.enable", false);

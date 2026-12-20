@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { getLinterIgnores, isLinterFile, isPrettierFile } from "../src/base";
+import { getLinterIgnores, isLinterFile, isLockFile, isPrettierFile } from "../src/base";
 import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../src/utils";
 
 describe("resolveCodelintConfig", () => {
@@ -94,11 +94,48 @@ describe("getLinterIgnores", () => {
 	it("package.json 不再被 jsonlint 排除", () => {
 		expect(getLinterIgnores("jsonlint")).not.toContain("package.json");
 	});
-	it("锁文件默认被排除", () => {
-		expect(getLinterIgnores("jsonlint")).toContain("package-lock.json");
-		expect(getLinterIgnores("jsonlint")).toContain("composer.lock");
-		expect(getLinterIgnores("prettier")).toContain("*.lock");
-		expect(getLinterIgnores("yamllint")).toContain("pnpm-lock.yaml");
+	it("锁文件对所有校验器统一排除", () => {
+		for (const linter of ["eslint", "htmllint", "jsonlint", "markdownlint", "prettier", "stylelint", "yamllint"] as const) {
+			const ignores = getLinterIgnores(linter);
+			expect(ignores).toContain("*.lock");
+			expect(ignores).toContain("package-lock.json");
+			expect(ignores).toContain("pnpm-lock.yaml");
+		}
+	});
+});
+
+describe("isLockFile", () => {
+	it("识别各类锁文件", () => {
+		const files = [
+			"/a/package-lock.json",
+			"/a/pnpm-lock.yaml",
+			"/a/yarn.lock",
+			"/a/Cargo.lock",
+			"/a/Gemfile.lock",
+			"/a/composer.lock",
+			"/a/poetry.lock",
+			"/a/uv.lock",
+			"/a/Podfile.lock",
+			"/a/Package.resolved",
+			"/a/go.sum",
+			"/a/go.work.sum",
+			"/a/gradle.lockfile",
+			"/a/.terraform.lock.hcl",
+			"/a/packages.lock.json",
+			"/a/Manifest.toml",
+			"/a/conda-lock.yml",
+			"/a/dune.lock/foo.toml",
+			"/a/.opam/x.opam.locked",
+			"/a/npm-shrinkwrap.json"
+		];
+		for (const file of files) {
+			expect(isLockFile(file)).toBe(true);
+		}
+	});
+	it("普通文件不会被当成锁文件", () => {
+		expect(isLockFile("/a/package.json")).toBe(false);
+		expect(isLockFile("/a/go.mod")).toBe(false);
+		expect(isLockFile("/a/index.ts")).toBe(false);
 	});
 });
 

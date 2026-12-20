@@ -4,6 +4,7 @@ export {
 	getLinterNamesForFile,
 	isFormatTarget,
 	isLinterFile,
+	isLockFile,
 	isPrettierFile,
 	isPrettierScope,
 	keepsFieldOrder,

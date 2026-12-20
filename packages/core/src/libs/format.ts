@@ -1,14 +1,18 @@
 import type { LintContext, LintResult } from "../base";
-import { formatText, readTextFileSafe, writeTextFile } from "../utils";
+import { isLockFile } from "../base";
+import { formatFileText, readTextFileSafe, writeTextFile } from "../utils";
 
 function lintFormat(context: LintContext): LintResult {
 	let fixedCount = 0;
 	for (const file of context.files) {
+		if (isLockFile(file)) {
+			continue;
+		}
 		const text = readTextFileSafe(file);
 		if (text === null) {
 			continue;
 		}
-		const content = formatText(text);
+		const content = formatFileText(file, text);
 		if (content === text) {
 			continue;
 		}

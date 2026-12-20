@@ -2,8 +2,8 @@ import { relative, resolve, sep } from "node:path";
 import Ignore from "ignore";
 
 import type { LinterName, LintProblem, ResolvedCodelintConfig, TextLintOptions, TextLintResult } from "../base";
-import { getLinterIgnores, getPrettierIgnores, isFormatTarget, isLinterFile, isOutsidePath, isPrettierScope, LINTER_ORDER } from "../base";
-import { defaultCodelintConfig, formatText } from "../utils";
+import { getLinterIgnores, getPrettierIgnores, isLinterFile, isLockFile, isOutsidePath, isPrettierScope, LINTER_ORDER } from "../base";
+import { defaultCodelintConfig, formatFileText } from "../utils";
 import { lintEslintText } from "./eslint";
 import { lintHtmlText } from "./htmllint";
 import { lintJsonlintText } from "./jsonlint";
@@ -111,21 +111,7 @@ async function runCodelintText(options: TextLintOptions): Promise<TextLintResult
 	const fix = options.fix ?? true;
 	const names = options.linters ?? LINTER_ORDER;
 	const filePath = resolveInsideCwd(options.cwd, options.filePath);
-	const targets = names.filter(name => config[name].enable
-		&& supportsFile(name, filePath)
-		&& !isIgnored(filePath, getIgnores(name, config), options.cwd));
-	if (targets.length === 0) {
-		if (options.linters === undefined && isFormatTarget(filePath) && !isIgnored(filePath, getPrettierIgnores(config), options.cwd)) {
-			const content = formatText(options.text);
-			const changed = content !== options.text;
-			const fixed = changed && fix;
-			return {
-				content: fixed ? content : options.text,
-				fixed,
-				needsFix: changed,
-				problems: []
-			};
-		}
+	if (isLockFile(filePath)) {
 		return {
 			content: options.text,
 			fixed: false,
@@ -133,10 +119,41 @@ async function runCodelintText(options: TextLintOptions): Promise<TextLintResult
 			problems: []
 		};
 	}
+	const targets = names.filter(name => config[name].enable
+		&& supportsFile(name, filePath)
+		&& !isIgnored(filePath, getIgnores(name, config), options.cwd));
+	const needsFormat = formatFileText(filePath, options.text) !== options.text;
 	if (fix) {
-		return await runFixChain(targets, { ...options, fix }, filePath);
+		let content = options.text;
+		let problems: LintProblem[] = [];
+		if (targets.length > 0) {
+			const result = await runFixChain(targets, { ...options, fix }, filePath);
+			content = result.content;
+			problems = result.problems;
+		}
+		const formatted = formatFileText(filePath, content);
+		return {
+			content: formatted,
+			fixed: formatted !== options.text,
+			needsFix: formatted !== options.text,
+			problems
+		};
 	}
-	return await runParallel(targets, { ...options, fix: false }, filePath);
+	if (targets.length === 0) {
+		return {
+			content: options.text,
+			fixed: false,
+			needsFix: needsFormat,
+			problems: []
+		};
+	}
+	const result = await runParallel(targets, { ...options, fix: false }, filePath);
+	return {
+		content: result.content,
+		fixed: result.fixed,
+		needsFix: result.needsFix === true || needsFormat,
+		problems: result.problems
+	};
 }
 
 export { runCodelintText };

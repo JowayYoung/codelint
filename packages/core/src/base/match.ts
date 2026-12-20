@@ -1,5 +1,6 @@
 import type { LinterName } from "@codelint/config/names";
-import { basename, extname } from "node:path";
+import { basename, extname, matchesGlob } from "node:path";
+import { LOCK_IGNORES } from "@codelint/config/ignores";
 import { LINTER_NAMES } from "@codelint/config/names";
 
 const FIELD_ORDER_FILES = ["package.json"];
@@ -61,11 +62,16 @@ function keepsFieldOrder(filePath: string): boolean {
 	return FIELD_ORDER_FILES.includes(basename(filePath));
 }
 
+function isLockFile(filePath: string): boolean {
+	return filePath.split(/[\\/]/).some(segment => LOCK_IGNORES.some(pattern => matchesGlob(segment, pattern)));
+}
+
 export type { LinterName };
 export {
 	getLinterNamesForFile,
 	isFormatTarget,
 	isLinterFile,
+	isLockFile,
 	isPrettierFile,
 	isPrettierScope,
 	keepsFieldOrder,
