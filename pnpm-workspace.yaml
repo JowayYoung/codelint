@@ -4,11 +4,10 @@ allowBuilds:
 injectWorkspacePackages: true
 minimumReleaseAgeExclude:
   - webpack@5.114.1
+overrides:
+  "eslint-plugin-react>eslint:peer": "10"
+  "eslint-plugin-sort-properties>eslint:peer": "10"
 packages:
   - "packages/*"
-peerDependencyRules:
-  allowedVersions:
-    "eslint-plugin-react>eslint": "10"
-    "eslint-plugin-sort-properties>eslint": "10"
 saveExact: true
 verifyDepsBeforeRun: false
