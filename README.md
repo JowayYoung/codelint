@@ -123,13 +123,16 @@ config ──→ core ──→ api ──→ cli / vite / webpack / vscode
 ## 开发
 
 ```bash
-pnpm run init           # 安装依赖
-pnpm run build          # 构建子包
-pnpm run check          # 类型检查
-pnpm test               # 单元测试
-pnpm run lint           # 用 Codelint 校验并自动修复本仓库
-pnpm run dev:website    # 启动官网
-pnpm run pack           # 打包 VSCode 插件
+pnpm run purge            # 清理产物
+pnpm run init             # 安装依赖
+pnpm run check            # 类型检查
+pnpm run build            # 构建应用
+pnpm run lint             # 校验代码
+pnpm run test             # 测试代码
+pnpm run serve            # 启动官网
+pnpm run pack             # 打包 VSCode 插件
+pnpm run release          # 发布应用
+pnpm run commit           # 提交代码
 ```
 
 Node 版本要求 `>= 26.0.0`。完整的脚本清单、目录结构、跨包引用、依赖策略、桶文件约定等开发约定详见 [docs/development.md](./docs/development.md)。
