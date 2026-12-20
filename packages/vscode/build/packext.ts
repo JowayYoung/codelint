@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { argv } from "node:process";
 
+import { generateLogo } from "./genlogo.ts";
+
 const ROOT = resolve(".");
 const REPO = resolve(ROOT, "../..");
 const STAGE = mkdtempSync(join(tmpdir(), "codelint-vsix-"));
@@ -103,6 +105,7 @@ function packageExtension(): void {
 }
 
 try {
+	generateLogo();
 	buildWorkspace();
 	deployPayload();
 	stageManifest();

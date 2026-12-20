@@ -32,7 +32,6 @@
 		"build": "pnpm run check && tsup",
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
-		"genlogo": "node build/genlogo.ts",
 		"packext": "node build/packext.ts",
 		"packext:release": "node build/packext.ts --publish",
 		"purge": "rm -rf dist node_modules"

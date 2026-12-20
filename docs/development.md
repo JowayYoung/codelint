@@ -21,9 +21,8 @@
 | `pnpm test` | Vitest 全量测试（`vitest run`，按 `packages/*` 分项目） |
 | `pnpm run lint` | 构建后用 Codelint 校验整个仓库并自动修复，最后再跑一次 `tsc --noEmit` |
 | `pnpm run dev:website` | 启动官网开发服务器（`@codelint/website` 的 `next dev`） |
-| `pnpm run packext` | 打包 VS Code 插件，产物为 `packages/vscode/dist/codelint-<version>.vsix` |
+| `pnpm run packext` | 打包 VS Code 插件（打包前自动重新生成图标），产物为 `packages/vscode/dist/codelint-<version>.vsix` |
 | `pnpm run packext:release` | 打包并发布 VS Code 插件 |
-| `pnpm run genlogo` | 生成 VS Code 插件图标 |
 | `pnpm run commit` | `git add -A` 后用 commitizen 交互式提交 |
 | `pnpm run release` | 递归发布各包（`pnpm -r publish`） |
 | `pnpm run purge` | 清理各包 `dist`、缓存与 `node_modules` |

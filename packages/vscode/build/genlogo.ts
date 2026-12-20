@@ -27,8 +27,8 @@ function rasterize(target: string): void {
 	}
 }
 
-const svg = readFileSync(SOURCE, "utf8");
-writeFileSync(TARGET_DARK_SVG, toDarkTheme(svg), "utf8");
-rasterize(TARGET_PNG);
-console.log(`已生成 ${TARGET_DARK_SVG}`);
-console.log(`已生成 ${TARGET_PNG}`);
+export function generateLogo(): void {
+	const svg = readFileSync(SOURCE, "utf8");
+	writeFileSync(TARGET_DARK_SVG, toDarkTheme(svg), "utf8");
+	rasterize(TARGET_PNG);
+}

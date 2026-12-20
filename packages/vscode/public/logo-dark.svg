@@ -1,6 +1,6 @@
 <!--
   Codelint 标识：左侧是被校验的代码行，右侧是一枚判定通过的勾。
-  public/logo-dark.svg 与 public/icon.png 由本文件生成，运行 npm run genlogo 重新生成。
+  public/logo-dark.svg 与 public/icon.png 由本文件生成，随插件打包自动重新生成。
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-label="Codelint">
 	<title>Codelint</title>

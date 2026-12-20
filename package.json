@@ -34,7 +34,6 @@
 		"build": "pnpm run purge:dist && pnpm -r --if-present run build",
 		"check": "tsc --noEmit && pnpm -r --if-present run check",
 		"commit": "git add -A . && git-cz",
-		"genlogo": "pnpm --filter @codelint/vscode run genlogo",
 		"init": "pnpm i",
 		"lint": "pnpm run build && node packages/cli/dist/index.js -p . && tsc --noEmit",
 		"packext": "pnpm --filter @codelint/vscode run packext",
