@@ -17,7 +17,7 @@
 | --- | --- |
 | `pnpm run init` | 安装依赖（`pnpm i`） |
 | `pnpm run build` | 清理 `dist` 后递归构建全部包 |
-| `pnpm run check` | 根项目 `tsc --noEmit` + 各子包 `check` |
+| `pnpm run check` | 递归执行各子包的 `check`（各子包内部为 `tsc --noEmit`，需先完成 `pnpm run build`） |
 | `pnpm run test` | Vitest 全量测试（`vitest run`，按 `packages/*` 分项目） |
 | `pnpm run lint` | 构建后用 Codelint 校验整个仓库并自动修复，最后再跑一次 `tsc --noEmit` |
 | `pnpm run serve` | 启动官网开发服务器（`@codelint/website` 的 `next dev`） |
@@ -60,24 +60,7 @@
 
 ## 跨包引用
 
-包之间的依赖在 `package.json` 里用 `workspace:*` 声明，TypeScript 侧通过根 `tsconfig.json` 的 `paths` 指向源码，因此改完源码不需要先构建就能做类型检查：
-
-```json
-{
-	"paths": {
-		"@codelint/api": ["./packages/api/src/index.ts"],
-		"@codelint/api/light": ["./packages/api/src/light.ts"],
-		"@codelint/config": ["./packages/config/src/index.ts"],
-		"@codelint/config/ignores": ["./packages/config/src/ignores.ts"],
-		"@codelint/config/names": ["./packages/config/src/names.ts"],
-		"@codelint/core": ["./packages/core/src/index.ts"],
-		"@codelint/core/langs": ["./packages/core/src/langs/index.ts"],
-		"@codelint/core/light": ["./packages/core/src/light.ts"]
-	}
-}
-```
-
-同时各包 `package.json` 的 `exports` 也开出了这些子路径，指向构建后的 `dist`：
+包之间的依赖在 `package.json` 里用 `workspace:*` 声明，安装依赖时 pnpm 即在 `node_modules/@codelint/*` 建立指向 `packages/*` 的软链；各包 `package.json` 的 `exports` 再把子路径指向构建后的 `dist`：
 
 - `@codelint/config/names`：只放校验器名单与配置文件名（`LINTER_NAMES`、`CONFIG_NAMES`）这类纯数据，不加载任何预设，供 `postinstall` 这类轻量脚本引用
 - `@codelint/config/ignores`：忽略规则常量（`BUILTIN_IGNORES`、`DEFAULT_IGNORES`、`LOCK_IGNORES`）
@@ -85,6 +68,8 @@
 - `@codelint/core/light` 与 `@codelint/api/light`：轻量入口，只导出类型、文本工具（`findTrailingRegions`、`trimRegions`、`trimTrailingSpaces` 等）与文件归属判断，不加载 Eslint、Prettier 等重依赖；供 VS Code 插件主线程的诊断、行尾高亮、命令注册等使用
 
 依赖方向为 `config` → `core` → `api` → `cli` / `vite` / `webpack` / `vscode`（`cli` 同时直接依赖 `core`）。
+
+TypeScript 侧不再配置 `paths`，跨包引用一律按 Node 解析规则取各包 `dist` 的类型声明，因此**类型检查依赖已构建的产物**：新增或调整子路径时，先执行 `pnpm run build` 再执行 `pnpm run check`。
 
 ## 依赖装配（VS Code 插件）
 

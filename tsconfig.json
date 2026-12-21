@@ -22,32 +22,6 @@
 		"moduleResolution": "bundler",
 		"noEmit": true,
 		"noEmitOnError": true,
-		"paths": {
-			"@codelint/api": [
-				"./packages/api/src/index.ts"
-			],
-			"@codelint/api/light": [
-				"./packages/api/src/light.ts"
-			],
-			"@codelint/config": [
-				"./packages/config/src/index.ts"
-			],
-			"@codelint/config/ignores": [
-				"./packages/config/src/ignores.ts"
-			],
-			"@codelint/config/names": [
-				"./packages/config/src/names.ts"
-			],
-			"@codelint/core": [
-				"./packages/core/src/index.ts"
-			],
-			"@codelint/core/langs": [
-				"./packages/core/src/langs/index.ts"
-			],
-			"@codelint/core/light": [
-				"./packages/core/src/light.ts"
-			]
-		},
 		"removeComments": true,
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
