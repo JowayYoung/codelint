@@ -1,8 +1,7 @@
-import type { Compiler } from "webpack";
+import type { Compilation, Compiler } from "webpack";
 import { readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import { formatProblems, loadProjectConfig, runCodelint, runCodelintText } from "@codelint/api";
-import { Compilation } from "webpack";
 
 interface CodelintWebpackOptions {
 	cwd?: string
@@ -70,7 +69,7 @@ class CodelintWebpackPlugin {
 		compiler.hooks.thisCompilation.tap("CodelintWebpackPlugin", compilation => {
 			compilation.hooks.processAssets.tapPromise({
 				name: "CodelintWebpackPlugin",
-				stage: Compilation.PROCESS_ASSETS_STAGE_REPORT
+				stage: compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT
 			}, async() => {
 				const modifiedFiles = compiler.watchMode ? [...compiler.modifiedFiles ?? []] : [];
 				if (modifiedFiles.length > 0) {

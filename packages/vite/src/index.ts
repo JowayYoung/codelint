@@ -1,3 +1,4 @@
+import type { CodelintResult } from "@codelint/api";
 import type { Plugin } from "vite";
 import { readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
@@ -10,9 +11,23 @@ interface CodelintViteOptions {
 	lintOnDev?: boolean
 }
 
+interface LintOutcome {
+	failed: boolean
+	message: string
+	result?: CodelintResult
+}
+
 function isInside(cwd: string, filePath: string): boolean {
 	const path = relative(cwd, filePath);
 	return path === "" || !path.startsWith("..") && !isAbsolute(path);
+}
+
+async function lintProject(cwd: string, files: string[] | undefined): Promise<LintOutcome> {
+	try {
+		return { failed: false, message: "", result: await runCodelint({ cwd, files }) };
+	} catch(error) {
+		return { failed: true, message: error instanceof Error ? error.message : String(error) };
+	}
 }
 
 function codelint(options: CodelintViteOptions = {}): Plugin {
@@ -25,20 +40,20 @@ function codelint(options: CodelintViteOptions = {}): Plugin {
 			if (!lintOnBuild) {
 				return;
 			}
-			try {
-				const result = await runCodelint({ cwd, files: options.files });
-				if (result.problems.length === 0) {
-					return;
-				}
-				const message = formatProblems(result.problems, cwd);
-				if (result.errorCount > 0) {
-					this.error(`Codelint 发现 ${result.errorCount} 个错误，已中断构建：\n${message}`);
-					return;
-				}
-				this.warn(`Codelint 发现 ${result.warningCount} 个警告：\n${message}`);
-			} catch(error) {
-				this.warn(`Codelint 校验失败：${error instanceof Error ? error.message : String(error)}`);
+			const outcome = await lintProject(cwd, options.files);
+			if (outcome.failed || !outcome.result) {
+				this.warn(`Codelint 校验失败：${outcome.message}`);
+				return;
 			}
+			if (outcome.result.problems.length === 0) {
+				return;
+			}
+			const message = formatProblems(outcome.result.problems, cwd);
+			if (outcome.result.errorCount > 0) {
+				this.error(`Codelint 发现 ${outcome.result.errorCount} 个错误，已中断构建：\n${message}`);
+				return;
+			}
+			this.warn(`Codelint 发现 ${outcome.result.warningCount} 个警告：\n${message}`);
 		},
 		async handleHotUpdate(context) {
 			if (!lintOnDev || !isInside(cwd, context.file)) {

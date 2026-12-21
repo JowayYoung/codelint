@@ -8,14 +8,14 @@ import { codelint } from "../src/index";
 
 interface Recorder {
 	context: {
-		error: (message: string) => void
+		error: (message: string) => never
 		warn: (message: string) => void
 	}
 	errors: string[]
 	warnings: string[]
 }
 
-type BuildStart = (this: Recorder["context"]) => void | Promise<void>;
+type BuildStart = (this: Recorder["context"]) => Promise<void>;
 type HotUpdate = (this: unknown, context: { file: string; server: unknown }) => void | Promise<void>;
 
 function createRecorder(): Recorder {
@@ -23,8 +23,9 @@ function createRecorder(): Recorder {
 	const warnings: string[] = [];
 	return {
 		context: {
-			error: (message: string) => {
+			error: (message: string): never => {
 				errors.push(message);
+				throw new Error(message);
 			},
 			warn: (message: string) => {
 				warnings.push(message);
@@ -44,14 +45,19 @@ function createProject(files: Record<string, string>): string {
 }
 
 async function runBuildStart(root: string, options: CodelintViteOptions = {}): Promise<Recorder> {
+	const buildStart = resolveBuildStart(root, options);
+	const recorder = createRecorder();
+	await buildStart.call(recorder.context).catch(() => undefined);
+	return recorder;
+}
+
+function resolveBuildStart(root: string, options: CodelintViteOptions = {}): BuildStart {
 	const plugin = codelint({ cwd: root, ...options });
 	const buildStart = plugin.buildStart as unknown as BuildStart | undefined;
 	if (!buildStart) {
 		throw new Error("插件缺少 buildStart 钩子");
 	}
-	const recorder = createRecorder();
-	await buildStart.call(recorder.context);
-	return recorder;
+	return buildStart;
 }
 
 async function runHotUpdate(root: string, file: string, options: CodelintViteOptions = {}): Promise<string[]> {
@@ -87,6 +93,16 @@ describe("codelint vite 插件", () => {
 		const recorder = await runBuildStart(root);
 		expect(recorder.errors.length).toBe(1);
 		expect(recorder.errors[0]).toContain("no-unused-vars");
+	});
+	it("发现 error 时抛出让构建失败而不是降级为告警", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const buildStart = resolveBuildStart(root);
+		const recorder = createRecorder();
+		await expect(buildStart.call(recorder.context)).rejects.toThrow("已中断构建");
+		expect(recorder.warnings.length).toBe(0);
 	});
 	it("没有问题时不报错", async() => {
 		const root = createProject({

@@ -19,7 +19,7 @@ function readManifest(): Manifest {
 }
 
 function buildWorkspace(): void {
-	const result = spawnSync("pnpm", ["-r", "--if-present", "run", "build"], {
+	const result = spawnSync("pnpm", ["--filter", "@codelint/vscode...", "--if-present", "run", "build"], {
 		cwd: REPO,
 		stdio: "inherit"
 	});

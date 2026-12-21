@@ -15,7 +15,7 @@ const ACTION_TEXT = {
 		return yellowBright("查看命令帮助");
 	},
 	get init(): string {
-		return blueBright("生成 codelint.config.ts");
+		return blueBright("生成配置文件，按项目类型选择 .ts / .js / .json / .yaml");
 	},
 	get lint(): string {
 		return blueBright("运行所有启用的校验器");

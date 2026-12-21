@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import type { CodelintWebpackOptions } from "../src/index";
 import { CodelintWebpackPlugin } from "../src/index";
 
+const SOURCE_PATH = join(import.meta.dirname, "..", "src", "index.ts");
+
 interface CompilerOverrides {
 	modifiedFiles?: Set<string>
 	watchMode?: boolean
@@ -52,7 +54,12 @@ async function runPlugin(root: string, options: CodelintWebpackOptions = {}, ove
 			}
 		},
 		modifiedFiles: overrides.modifiedFiles,
-		watchMode: overrides.watchMode ?? false
+		watchMode: overrides.watchMode ?? false,
+		webpack: {
+			Compilation: {
+				PROCESS_ASSETS_STAGE_REPORT: 5000
+			}
+		}
 	};
 	new CodelintWebpackPlugin(options).apply(compiler as never);
 	await Promise.all(pending);
@@ -60,6 +67,11 @@ async function runPlugin(root: string, options: CodelintWebpackOptions = {}, ove
 }
 
 describe("CodelintWebpackPlugin", () => {
+	it("源码不对 webpack 做运行时导入", () => {
+		const source = readFileSync(SOURCE_PATH, "utf8");
+		expect(source).not.toMatch(/^import\s*\{[^}]*\}\s*from\s*"webpack";$/m);
+		expect(source).not.toMatch(/^import\s+\w+\s+from\s+"webpack";$/m);
+	});
 	it("发现 error 时写入 compilation.errors", async() => {
 		const root = createProject({
 			"a.ts": "const unused = 1;\n",
