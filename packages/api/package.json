@@ -32,11 +32,6 @@
 			"import": "./dist/index.js",
 			"default": "./dist/index.js"
 		},
-		"./deploy": {
-			"types": "./dist/deploy.d.ts",
-			"import": "./dist/deploy.js",
-			"default": "./dist/deploy.js"
-		},
 		"./light": {
 			"types": "./dist/light.d.ts",
 			"import": "./dist/light.js",
@@ -47,7 +42,7 @@
 		"build": "pnpm run check && tsup",
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
-		"postinstall": "node scripts/postinstall.mjs",
+		"postinstall": "node script/postinstall.ts",
 		"purge": "rm -rf dist node_modules"
 	},
 	"dependencies": {
@@ -65,7 +60,7 @@
 	},
 	"files": [
 		"dist",
-		"scripts"
+		"script"
 	],
 	"publishConfig": {
 		"access": "public"

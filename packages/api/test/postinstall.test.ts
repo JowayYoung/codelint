@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 const execFileAsync = promisify(execFile);
 
-const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts", "postinstall.mjs");
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "script", "postinstall.ts");
 
 interface RunResult {
 	code: number
@@ -32,8 +32,8 @@ async function runScript(script: string, env: NodeJS.ProcessEnv = {}): Promise<R
 
 function createLayout(deploy: string | null): string {
 	const dir = mkdtempSync(join(tmpdir(), "codelint-postinstall-"));
-	mkdirSync(join(dir, "scripts"), { recursive: true });
-	copyFileSync(SCRIPT, join(dir, "scripts", "postinstall.mjs"));
+	mkdirSync(join(dir, "script"), { recursive: true });
+	copyFileSync(SCRIPT, join(dir, "script", "postinstall.ts"));
 	if (deploy !== null) {
 		mkdirSync(join(dir, "dist"), { recursive: true });
 		writeFileSync(join(dir, "dist", "deploy.js"), deploy, "utf8");
@@ -44,7 +44,7 @@ function createLayout(deploy: string | null): string {
 describe("安装后自动生成配置", () => {
 	it("缺少构建产物时静默跳过", async() => {
 		const dir = createLayout(null);
-		const result = await runScript(join(dir, "scripts", "postinstall.mjs"));
+		const result = await runScript(join(dir, "script", "postinstall.ts"));
 		expect(result.code).toBe(0);
 		expect(result.stdout.trim()).toBe("");
 	});
@@ -56,7 +56,7 @@ describe("安装后自动生成配置", () => {
 			"\tpath: \"/tmp/codelint.config.json\"",
 			"});"
 		].join("\n"));
-		const result = await runScript(join(dir, "scripts", "postinstall.mjs"));
+		const result = await runScript(join(dir, "script", "postinstall.ts"));
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain("已生成配置文件");
 	});
@@ -68,13 +68,13 @@ describe("安装后自动生成配置", () => {
 			"\tpath: \"/tmp/codelint.config.json\"",
 			"});"
 		].join("\n"));
-		const result = await runScript(join(dir, "scripts", "postinstall.mjs"));
+		const result = await runScript(join(dir, "script", "postinstall.ts"));
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain("未覆盖");
 	});
 	it("生成失败时不会中断安装", async() => {
 		const dir = createLayout("throw new Error(\"炸了\");");
-		const result = await runScript(join(dir, "scripts", "postinstall.mjs"));
+		const result = await runScript(join(dir, "script", "postinstall.ts"));
 		expect(result.code).toBe(0);
 		expect(result.stderr).toContain("生成配置文件失败");
 	});
@@ -92,7 +92,7 @@ describe("安装后自动生成配置", () => {
 			"\t};",
 			"};"
 		].join("\n"));
-		const result = await runScript(join(dir, "scripts", "postinstall.mjs"), { INIT_CWD: project });
+		const result = await runScript(join(dir, "script", "postinstall.ts"), { INIT_CWD: project });
 		expect(result.code).toBe(0);
 		expect(readFileSync(join(project, "codelint.config.js"), "utf8")).toBe("export default {};");
 	});
