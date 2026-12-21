@@ -35,9 +35,9 @@ const TS_AFTER = `<span class="${KEYWORD}">import</span> { readFileSync } <span 
 <span class="${KEYWORD}">import</span> { format } <span class="${KEYWORD}">from</span> <span class="${STRING}">"./format"</span>;
 <span class="${KEYWORD}">import</span> { helper } <span class="${KEYWORD}">from</span> <span class="${STRING}">"./helper"</span>;
 
-<span class="${KEYWORD}">export function</span> load(path: <span class="${KEYWORD}">string</span>): <span class="${KEYWORD}">unknown</span> {
-	<span class="${KEYWORD}">const</span> raw = readFileSync(path, <span class="${STRING}">"utf8"</span>);
-	<span class="${KEYWORD}">const</span> data: <span class="${KEYWORD}">unknown</span> = JSON.parse(raw);
+<span class="${KEYWORD}">export function</span> load(path: <span class="${KEYWORD}">string</span>) {
+	<span class="${KEYWORD}">const</span> raw: <span class="${KEYWORD}">any</span> = readFileSync(path, <span class="${STRING}">"utf8"</span>);
+	<span class="${KEYWORD}">const</span> data = JSON.parse(raw);
 	<span class="${KEYWORD}">return</span> format(data, helper);
 }`;
 
@@ -85,7 +85,7 @@ const FIX_SAMPLES: FixSample[] = [
 		before: TS_BEFORE,
 		id: "ts",
 		label: "TypeScript",
-		note: "import 分组排序、类型导入前置、export 收口到文件末尾、tab 缩进、双引号、去掉注释与函数体空行。"
+		note: "import 分组排序、tab 缩进、双引号、去掉注释与函数体空行。剩下的 any 与缺失的返回类型不可自动修复，留在报告里交给人。"
 	},
 	{
 		after: JSON_AFTER,

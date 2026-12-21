@@ -13,11 +13,11 @@ const RAW_LINES = [
 	"import { format } from \"./format\";",
 	"import { readFileSync } from 'node:fs';",
 	"",
-	"export function load(path: string) {",
+	"export function load(path: string): unknown {",
 	"    // TODO",
-	"    const raw: any = readFileSync(path, 'utf8');",
+	"    const raw = readFileSync(path, 'utf8');",
 	"",
-	"    const data = JSON.parse(raw);",
+	"    const data: unknown = JSON.parse(raw);",
 	"    return format(data, helper);",
 	"}"
 ];
@@ -153,19 +153,19 @@ export function LoopConsole(): ReactElement {
 							<p>
 								<span className="text-[#62746b]">$</span>
 								{" "}
-								<span className="text-[#eaf3ee]">codelint src/agent-output.ts</span>
+								<span className="text-[#eaf3ee]">codelint -p src/agent-output.ts</span>
 							</p>
 						)}
 						{current === 1 && <p className="mt-1 text-[#92a59b]">→ 正在运行 7 个校验器…</p>}
 						{current === 2 && (
 							<div className="mt-1">
-								<SuccessLine>Eslint 已自动修复 6 处</SuccessLine>
+								<SuccessLine>已自动修复 1 处</SuccessLine>
 							</div>
 						)}
 						{current === 3 && (
 							<div className="mt-1 grid">
-								<SuccessLine>Eslint 已自动修复 6 处</SuccessLine>
-								<SuccessLine>Htmllint · Stylelint · Jsonlint · Yamllint 通过</SuccessLine>
+								<SuccessLine>Eslint · Stylelint · Markdownlint · Jsonlint 通过</SuccessLine>
+								<SuccessLine>Yamllint · Htmllint · Prettier · Format 通过</SuccessLine>
 								<p className="mt-1 flex items-center gap-1.5 text-[#a8ffd5]">
 									校验通过，未发现问题
 									<span className="ml-1 rounded border border-[#46ec9d]/30 px-1.5 py-0.5 text-[10px] text-[#46ec9d]">exit 0</span>

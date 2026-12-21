@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { cn } from "cn";
 import { Sparkles, WandSparkles } from "lucide-react";
 
+import { API_INSTALL_COMMAND } from "../../lib";
 import { Reveal, SectionHeading } from "../widget";
 
 const TOOLS = ["htmllint", "stylelint", "eslint", "markdownlint", "jsonlint", "yamllint", "prettier"];
@@ -23,9 +24,10 @@ const BUILTIN_RULES = [
 
 const FIX_CHIPS = ["import 分组", "export 聚合", "tab 缩进", "双引号 / 分号", "去注释", "空行清理", "键名升序", "HTML 缩进"];
 
-const CI_SAMPLE = `<span class="text-[#46ec9d]">✔ Eslint          通过</span>
-<span class="text-[#ff8080]">✖ Stylelint       发现 2 个问题</span>
-<span class="text-[#46ec9d]">✔ 已自动修复 5 个文件</span>
+const CI_SAMPLE = `<span class="text-[#46ec9d]">✔ Eslint 通过</span>
+<span class="text-[#ff8080]">✖ Stylelint 发现 2 个问题</span>
+<span class="text-[#46ec9d]">✔ Format 通过</span>
+<span class="text-[#46ec9d]">✔ 已自动修复 5 处</span>
 <span class="text-[#ff8080]">✖ 发现 2 个问题（2 个错误，0 个警告）</span>
 <span class="text-[#62746b]">$ echo $?  →  1</span>`;
 
@@ -142,7 +144,14 @@ export function Feature(): ReactElement {
 					<Reveal as="article" className="card card-hover flex flex-col p-6 sm:p-8 lg:col-span-5" delay={0.08}>
 						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1] sm:text-xl">文本级 API，编辑器同款能力</h3>
 						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">传入一段文本，返回修复后的内容与剩余问题。VS Code 扩展就构建在这层接口上。</p>
-						<pre className={PRE_CLASS}>
+						<div className="mt-6 rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-xs">
+							<p className="text-[#92a59b]">
+								<span className="text-[#46ec9d]">$</span>
+								{" "}
+								{API_INSTALL_COMMAND}
+							</p>
+						</div>
+						<pre className={cn(PRE_CLASS, "mt-4")}>
 							<code dangerouslySetInnerHTML={{ __html: API_SAMPLE }}></code>
 						</pre>
 					</Reveal>

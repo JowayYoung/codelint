@@ -25,15 +25,13 @@ const STEPS = [
 ];
 
 const SUBCOMMANDS = ["eslint", "stylelint", "markdownlint", "jsonlint", "yamllint", "htmllint", "prettier"];
-const OPTIONS = ["-p --plain", "-q --quiet", "-c <file>", "-r <dir>"];
+const OPTIONS = ["-p --plain", "-q --quiet", "-c --config <file>", "-r --root <dir>"];
 
-const TERMINAL_SAMPLE = `<span class="text-[#92a59b]">$</span> <span class="text-[#eaf3ee]">npx codelint</span>
+const TERMINAL_SAMPLE = `<span class="text-[#92a59b]">$</span> <span class="text-[#eaf3ee]">npx codelint -p src/agent.ts</span>
 
 <span class="text-[#b3a6ff]">src/agent.ts</span>
-  <span class="text-[#62746b]">6:8</span>   <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Missing return type on function.</span>
-        <span class="text-[#62746b]">@typescript-eslint/explicit-function-return-type</span>
-  <span class="text-[#62746b]">7:13</span>  <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Unexpected any. Specify a different type.</span>
-        <span class="text-[#62746b]">@typescript-eslint/no-explicit-any</span>
+  <span class="text-[#62746b]">6:8</span>   <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Missing return type on function.</span>  <span class="text-[#62746b]">@typescript-eslint/explicit-function-return-type</span>
+  <span class="text-[#62746b]">7:13</span>  <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Unexpected any. Specify a different type.</span>  <span class="text-[#62746b]">@typescript-eslint/no-explicit-any</span>
 
 <span class="text-[#ff8080]">✖ Eslint 发现 2 个问题</span>
 <span class="text-[#46ec9d]">✔ Stylelint 通过</span>
@@ -42,7 +40,8 @@ const TERMINAL_SAMPLE = `<span class="text-[#92a59b]">$</span> <span class="text
 <span class="text-[#46ec9d]">✔ Yamllint 通过</span>
 <span class="text-[#46ec9d]">✔ Htmllint 通过</span>
 <span class="text-[#46ec9d]">✔ Prettier 通过</span>
-<span class="text-[#46ec9d]">✔ 已自动修复 5 个文件</span>
+<span class="text-[#46ec9d]">✔ Format 通过</span>
+<span class="text-[#46ec9d]">✔ 已自动修复 1 处</span>
 <span class="text-[#ff8080]">✖ 发现 2 个问题（2 个错误，0 个警告）</span>`;
 
 export function Usage(): ReactElement {

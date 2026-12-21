@@ -10,7 +10,7 @@ const LOOP_STEPS = [
 		title: "写之前：把规矩交给 AI"
 	},
 	{
-		body: "本次会话的代码全部写完后，统一执行 node_modules/.bin/codelint 校验改动文件。不每写一个文件就跑一遍，把时间留给真正的问题。",
+		body: "本次会话的代码全部写完后，统一执行 node_modules/.bin/codelint -p 校验改动文件。不每写一个文件就跑一遍，把时间留给真正的问题。",
 		tag: "RUN",
 		title: "写完后：一条命令跑完"
 	},
@@ -49,6 +49,7 @@ export function Loop(): ReactElement {
 					<Reveal className="lg:col-span-4 lg:justify-self-end" delay={0.12}>
 						<p className="mono-label">安装 Skill</p>
 						<CopyButton className="mt-3" command={SKILL_INSTALL_COMMAND} />
+						<p className="mt-3 text-xs leading-relaxed text-[#62746b]">装好后把包里的 SKILL.md 放到 AI 助手读取技能说明的位置。</p>
 					</Reveal>
 				</div>
 				<div className="mt-14 grid gap-6 lg:grid-cols-12">

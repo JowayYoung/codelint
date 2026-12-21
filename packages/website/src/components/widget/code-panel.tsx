@@ -8,7 +8,7 @@ interface CodePanelProps {
 }
 
 const PANEL_CLASS = "overflow-hidden rounded-xl border border-white/[0.08] bg-[#070d0a]/90";
-const PRE_CLASS = "overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.8] text-[#cfe0d6] sm:px-5 sm:text-[13px]";
+const PRE_CLASS = "whitespace-pre-wrap break-all px-4 py-4 font-mono text-xs leading-[1.8] text-[#cfe0d6] sm:px-5 sm:text-[13px]";
 
 export function CodePanel({ className, code, title }: CodePanelProps): ReactElement {
 	return (

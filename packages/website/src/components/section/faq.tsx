@@ -14,6 +14,10 @@ const FAQS = [
 		question: "它和直接装 Eslint + Prettier 有什么区别？"
 	},
 	{
+		answer: "需要 Node >= 26.0.0。CLI、API 与各插件都声明了同样的 engines，版本不满足时包管理器会直接拦下安装。",
+		question: "对 Node 版本有要求吗？"
+	},
+	{
 		answer: "通过 ignores 按路径或文件排除，或用 enable 关掉某个校验器。不开放逐条规则开关是有意为之：只有标准统一，仓库之间才不会各自漂移。",
 		question: "规则改不了，遇到特殊情况怎么办？"
 	},
@@ -22,7 +26,7 @@ const FAQS = [
 		question: "会读项目里原有的 .eslintrc 或 .prettierrc 吗？"
 	},
 	{
-		answer: "安装 @codelint/skill 后，项目里会有一份 SKILL.md，告诉 AI 在本次会话代码写完时统一运行 codelint，把剩余问题修到退出码为 0 再结束任务。任何能读取项目技能文件的 AI 助手都可以按这份说明工作。",
+		answer: "安装 @codelint/skill 后，把包里的 SKILL.md 放到 AI 助手读取技能说明的位置。它会告诉 AI 在本次会话代码写完时统一运行 codelint，把剩余问题修到退出码为 0 再结束任务。任何能读取技能说明的 AI 助手都可以按这份说明工作。",
 		question: "AI 写代码时怎么用它？"
 	},
 	{
