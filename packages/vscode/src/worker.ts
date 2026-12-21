@@ -13,6 +13,7 @@ interface FixEntry {
 }
 
 interface QueueEntry {
+	ids: number[]
 	prewarm: boolean
 	request: LintRequest
 }
@@ -48,6 +49,17 @@ function cacheFix(filePath: string, entry: FixEntry): void {
 
 function queueKey(filePath: string, fix: boolean): string {
 	return fix ? `fix:${filePath}` : `lint:${filePath}`;
+}
+
+function enqueue(request: LintRequest): void {
+	const key = queueKey(request.filePath, request.fix);
+	const existing = pending.get(key);
+	if (existing === undefined || existing.prewarm) {
+		pending.set(key, { ids: [request.id], prewarm: false, request });
+		return;
+	}
+	existing.ids.push(request.id);
+	existing.request = request;
 }
 
 function fingerprint(text: string): string {
@@ -106,7 +118,7 @@ function schedulePrewarm(request: LintRequest, needsFix: boolean): void {
 		if (pending.has(key)) {
 			return;
 		}
-		pending.set(key, { prewarm: true, request: { ...request, fix: true } });
+		pending.set(key, { ids: [], prewarm: true, request: { ...request, fix: true } });
 		void drain();
 	}, PREWARM_DELAY));
 }
@@ -160,7 +172,9 @@ async function drain(): Promise<void> {
 				continue;
 			}
 			const response = await respond(entry[1].request);
-			parentPort?.postMessage(response);
+			for (const id of entry[1].ids) {
+				parentPort?.postMessage({ ...response, id });
+			}
 		}
 	} finally {
 		draining = false;
@@ -170,7 +184,7 @@ async function drain(): Promise<void> {
 if (parentPort) {
 	parentPort.on("message", (request: LintRequest) => {
 		latestTexts.set(request.filePath, fingerprint(request.text));
-		pending.set(queueKey(request.filePath, request.fix), { prewarm: false, request });
+		enqueue(request);
 		void drain();
 	});
 }
