@@ -7,13 +7,6 @@ import { glob } from "tinyglobby";
 import type { LinterName, ResolvedCodelintConfig } from "./types";
 import { LINTER_NAMES } from "./match";
 
-interface FindFilesOptions {
-	cwd: string
-	ignores: string[]
-	patterns: string[]
-	targets?: string[]
-}
-
 function isOutsidePath(path: string): boolean {
 	return path === ".." || path.startsWith(`..${sep}`) || isAbsolute(path);
 }
@@ -65,16 +58,6 @@ async function discoverFiles(cwd: string, targets?: string[]): Promise<string[]>
 	return [...new Set([...inside, ...outsideFiles])].sort();
 }
 
-async function findFiles(options: FindFilesOptions): Promise<string[]> {
-	const { cwd, ignores, patterns, targets } = options;
-	const { outsideFiles, searchPatterns } = resolveTargets(cwd, targets ?? []);
-	if (searchPatterns.length === 0 && outsideFiles.length === 0) {
-		searchPatterns.push(...patterns);
-	}
-	const inside = filterByIgnores(cwd, await globFiles(cwd, searchPatterns), ignores);
-	return [...new Set([...inside, ...outsideFiles])].sort();
-}
-
 function getLinterIgnores(linter: LinterName, userIgnores: string[] = []): string[] {
 	return [...BUILTIN_IGNORES, ...LOCK_IGNORES, ...DEFAULT_IGNORES[linter], ...userIgnores];
 }
@@ -89,12 +72,4 @@ function getPrettierIgnores(config: ResolvedCodelintConfig): string[] {
 	return [...ignores];
 }
 
-export type { FindFilesOptions };
-export {
-	discoverFiles,
-	filterByIgnores,
-	findFiles,
-	getLinterIgnores,
-	getPrettierIgnores,
-	isOutsidePath
-};
+export { discoverFiles, filterByIgnores, getLinterIgnores, getPrettierIgnores, isOutsidePath };

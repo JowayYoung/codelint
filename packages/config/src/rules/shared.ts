@@ -40,4 +40,4 @@ function compareNames(left: string, right: string): number {
 }
 
 export type { DeclarationKind };
-export { compareKeys, compareKinds, compareNames, shapeRank };
+export { compareKeys, compareKinds, compareNames };

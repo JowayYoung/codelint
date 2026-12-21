@@ -75,9 +75,6 @@ export {
 	isPrettierFile,
 	isPrettierScope,
 	keepsFieldOrder,
-	LINTER_EXTENSIONS,
 	LINTER_NAMES,
-	LINTER_ORDER,
-	PRETTIER_EXTENSIONS,
-	PRETTIER_FILENAMES
+	LINTER_ORDER
 };
