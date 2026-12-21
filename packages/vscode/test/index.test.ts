@@ -1,7 +1,7 @@
 import type { LintProblem } from "@codelint/api/light";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createDocument, createUri, diagnosticCollections, fireChangeConfiguration, fireCloseDocument, fireOpenDocument, fireSaveDocument, fireTextChange, registeredCommands, resetStub, setSetting, statusMessages, window, workspace } from "./stub/vscode";
+import { createDocument, createUri, diagnosticCollections, executedCommands, fireChangeConfiguration, fireCloseDocument, fireOpenDocument, fireSaveDocument, fireTextChange, registeredCommands, resetStub, setSetting, statusMessages, window, workspace } from "./stub/vscode";
 
 interface FakeResponse {
 	content?: string
@@ -217,6 +217,45 @@ describe("保存时修复", () => {
 		activate(createContext() as never);
 		const edits = await fireSaveDocument(createDocument("const a = 1;", { path: "/tmp/a.ts" }));
 		expect(edits).toHaveLength(0);
+	});
+	it("保存命令在文档未改动时也会发起修复并保存", async() => {
+		harness.responses.push({ needsFix: false, problems: [] });
+		activate(createContext() as never);
+		const document = createDocument("const a = 1;", { path: "/tmp/a.ts" });
+		fireOpenDocument(document);
+		await vi.waitFor(() => {
+			expect(harness.requests).toHaveLength(1);
+		}, { interval: 20, timeout: 10000 });
+		harness.responses.push({ content: "const a = 1;\n", problems: [] });
+		let applied = 0;
+		window.activeTextEditor = {
+			document,
+			edit: async() => {
+				applied += 1;
+				return await Promise.resolve(true);
+			}
+		};
+		await registeredCommands.get("codelint.save")?.();
+		expect(harness.requests).toHaveLength(2);
+		expect(harness.requests[1].fix).toBe(true);
+		expect(applied).toBe(1);
+		expect(executedCommands).toEqual(["workbench.action.files.save"]);
+	});
+	it("保存命令无可修复内容时也会保存", async() => {
+		activate(createContext() as never);
+		const document = createDocument("const a = 1;", { path: "/tmp/a.ts" });
+		let applied = 0;
+		window.activeTextEditor = {
+			document,
+			edit: async() => {
+				applied += 1;
+				return await Promise.resolve(true);
+			}
+		};
+		harness.responses.push({ content: "const a = 1;", problems: [] });
+		await registeredCommands.get("codelint.save")?.();
+		expect(applied).toBe(0);
+		expect(executedCommands).toEqual(["workbench.action.files.save"]);
 	});
 });
 

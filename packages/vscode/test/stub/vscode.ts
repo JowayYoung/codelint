@@ -137,6 +137,7 @@ const saveEvent = new EventHub<{ document: FakeDocument; waitUntil: (edit: unkno
 const statusMessages: string[] = [];
 
 const registeredCommands = new Map<string, (...args: unknown[]) => unknown>();
+const executedCommands: string[] = [];
 
 const diagnosticCollections: Array<{ clear: () => void; delete: (uri: unknown) => void; dispose: () => void; get: (uri: unknown) => unknown; set: (uri: unknown, value: unknown) => void }> = [];
 
@@ -198,6 +199,10 @@ const languages = {
 };
 
 const commands = {
+	executeCommand: async(command: string) => {
+		executedCommands.push(command);
+		return await Promise.resolve();
+	},
 	registerCommand: (command: string, callback: (...args: unknown[]) => unknown) => {
 		registeredCommands.set(command, callback);
 		return { dispose: () => undefined };
@@ -237,6 +242,7 @@ function resetStub(): void {
 	statusMessages.length = 0;
 	registeredCommands.clear();
 	diagnosticCollections.length = 0;
+	executedCommands.length = 0;
 	workspace.textDocuments = [];
 	workspace.workspaceFolders = [];
 	window.activeTextEditor = undefined;
@@ -262,6 +268,7 @@ export {
 	createDocument,
 	createUri,
 	diagnosticCollections,
+	executedCommands,
 	fireChangeConfiguration,
 	fireCloseDocument,
 	fireOpenDocument,

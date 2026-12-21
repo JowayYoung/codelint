@@ -81,6 +81,11 @@
 				"command": "codelint.fixFile",
 				"title": "修复当前文件",
 				"category": "Codelint"
+			},
+			{
+				"command": "codelint.save",
+				"title": "保存并修复",
+				"category": "Codelint"
 			}
 		],
 		"configuration": {
@@ -108,7 +113,15 @@
 					"description": "编辑文件时自动校验"
 				}
 			}
-		}
+		},
+		"keybindings": [
+			{
+				"command": "codelint.save",
+				"key": "ctrl+s",
+				"mac": "cmd+s",
+				"when": "editorTextFocus && !editorReadonly && editorLangId =~ /^(css|html|javascript|javascriptreact|json|jsonc|less|markdown|scss|typescript|typescriptreact|vue|yaml)$/"
+			}
+		]
 	},
 	"icon": "public/icon.png"
 }

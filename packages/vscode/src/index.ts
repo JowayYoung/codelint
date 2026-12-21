@@ -48,6 +48,7 @@ export function activate(context: vscode.ExtensionContext): void {
 	const states = new Map<string, DocumentState>();
 	const timers = new Map<string, ReturnType<typeof setTimeout>>();
 	const trailing = new TrailingSpaces();
+	const savingDocuments = new WeakSet<TextDocument>();
 	function getRoot(document: TextDocument): string {
 		const folder = vscode.workspace.getWorkspaceFolder(document.uri);
 		return folder?.uri.fsPath ?? dirname(document.uri.fsPath);
@@ -216,6 +217,10 @@ export function activate(context: vscode.ExtensionContext): void {
 		}
 	}));
 	context.subscriptions.push(vscode.workspace.onWillSaveTextDocument(event => {
+		if (savingDocuments.has(event.document)) {
+			savingDocuments.delete(event.document);
+			return;
+		}
 		if (!getSetting("enable", true)) {
 			return;
 		}
@@ -223,6 +228,27 @@ export function activate(context: vscode.ExtensionContext): void {
 			return;
 		}
 		event.waitUntil(buildSaveEdit(event.document));
+	}));
+	context.subscriptions.push(vscode.commands.registerCommand("codelint.save", async() => {
+		const editor = vscode.window.activeTextEditor;
+		if (editor && getSetting("enable", true) && getSetting("fixOnSave", true) && isSupported(editor.document)) {
+			const edits = await buildFix(editor.document);
+			if (edits.length > 0) {
+				await editor.edit(builder => {
+					for (const edit of edits) {
+						builder.replace(edit.range, edit.newText);
+					}
+				});
+			}
+			savingDocuments.add(editor.document);
+		}
+		try {
+			await vscode.commands.executeCommand("workbench.action.files.save");
+		} finally {
+			if (editor) {
+				savingDocuments.delete(editor.document);
+			}
+		}
 	}));
 	context.subscriptions.push(vscode.commands.registerCommand("codelint.fixFile", async() => {
 		const editor = vscode.window.activeTextEditor;
