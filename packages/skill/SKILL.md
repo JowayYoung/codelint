@@ -5,7 +5,7 @@ description: 用 Codelint 校验并自动修复前端代码的格式与规范。
 
 # Codelint
 
-**Codelint** 是一个 Linter。将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖，一个 Lint 完成 Check、Fix、Format 三个校验工作。规则内置、自动修复、统一输出，让 AI 写完代码后，自己跑完最后一公里。
+**Codelint** 是一个 Lint。将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖，一个 Lint 完成 Check、Fix、Format 三个校验工作。规则内置、自动修复、统一输出，让 AI 写完代码后，自己跑完最后一公里。
 
 规则全部写死在包里，用户只通过根目录的 `codelint.config.ts` 控制各校验器开关与忽略路径。
 

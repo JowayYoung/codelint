@@ -13,7 +13,7 @@ const COVERED = [
 
 const ROADMAP = [
 	{ desc: "格式化、import 分组与静态检查统一口径。", name: "Go", status: "NEXT" },
-	{ desc: "格式化、import 排序与 lint 规则内置。", name: "Python", status: "PLANNED" },
+	{ desc: "格式化、import 排序与 Lint 规则内置。", name: "Python", status: "PLANNED" },
 	{ desc: "rustfmt 与 clippy 规则统一收口。", name: "Rust", status: "PLANNED" }
 ];
 

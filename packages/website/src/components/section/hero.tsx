@@ -36,7 +36,7 @@ export function Hero(): ReactElement {
 						</span>
 					</Reveal>
 					<Reveal as="p" className="mt-7 max-w-xl text-[15px] leading-[1.85] text-[#92a59b] sm:text-base" delay={0.12}>
-						Codelint 是一个 Linter。将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖，一个 Lint 完成 Check、Fix、Format 三个校验工作。规则内置、自动修复、统一输出，让 AI 写完代码后，自己跑完最后一公里。
+						Codelint 是一个 Lint。将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖，一个 Lint 完成 Check、Fix、Format 三个校验工作。规则内置、自动修复、统一输出，让 AI 写完代码后，自己跑完最后一公里。
 					</Reveal>
 					<Reveal className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" delay={0.18}>
 						<CopyButton command={INSTALL_COMMAND} />

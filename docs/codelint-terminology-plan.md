@@ -351,10 +351,10 @@ grep -rn --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next "code
 
 人工复核清单：
 
-- [ ] 标准定义句在 README、官网 `DESCRIPTION`、hero 正文、CLI `--help`、Skill 首段逐字一致（允许尾部接各自补充句）。
-- [ ] 流程写法只有 `Lint = Check → Fix → Format` / `Check → Fix → Format`，无 `lint → format → fix`。
-- [ ] 七件套散列举处均为 `Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier`；`--help` / 命令表 / 配置示例仍字母序。
-- [ ] 文档正文术语大小写统一：`Codelint`、`Lint`、`Linter`、`Check / Fix / Format` 首字母大写；英文营销短句里的普通复数（`seven linters`）除外；命令、包名、配置文件名、标识符小写不变。
+- [x] 标准定义句在 README、官网 `DESCRIPTION`、hero 正文、CLI `--help`、Skill 首段逐字一致（允许尾部接各自补充句）。（2026-12-21 复核：原先 README / Skill / hero / `DESCRIPTION` 写成「Codelint 是一个 Linter」、CLI 另用「一个 Lint：… Check、Fix 和 Format」，与 2.2 标准句不一致；已全部统一为 2.2 原文，并加 `packages/cli/test/terminology.test.ts` 固化）
+- [x] 流程写法只有 `Lint = Check → Fix → Format` / `Check → Fix → Format`，无 `lint → format → fix`。（2026-12-21 复核：6.3 第 1 条 grep 无命中）
+- [x] 七件套散列举处均为 `Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier`；`--help` / 命令表 / 配置示例仍字母序。（2026-12-21 复核：README / Skill / 官网 / CLI 的七件套与子集列举顺序均正确，`--help` 子命令与配置示例为字母序）
+- [x] 文档正文术语大小写统一：`Codelint`、`Lint`、`Linter`、`Check / Fix / Format` 首字母大写；英文营销短句里的普通复数（`seven linters`）除外；命令、包名、配置文件名、标识符小写不变。（2026-12-21 复核：官网 `coverage.tsx` 路线图里的小写「lint 规则」已改为「Lint 规则」；其余小写命中均为命令名、包名、标识符、URL 与 SEO 关键词等计划允许的例外）
 - [x] 代码中 `Lint*` 只剩整体层（`LintProblem`、`LintSeverity`、`TextLint*`、`lintOn*` 等），零件层一律 `Linter*`，Format 阶段 runner 为 `runFormat`。（2026-12-20 复核通过）
 
 ### 6.4 待办清单（供执行方勾选）
