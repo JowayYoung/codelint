@@ -48,7 +48,6 @@ Codelint 是一个 Lint。将 Htmllint、Stylelint、Eslint、Markdownlint、Jso
 ```text
 .
 ├── build/                 仓库级脚本（prepare.ts 安装 husky 钩子）
-├── config/                编辑器设置（settings.json）
 ├── docs/                  开发约定
 ├── packages/
 │   ├── api/        @codelint/api      公开 API 收口 + 配置文件模板与部署（postinstall）

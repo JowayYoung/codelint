@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
-import { GITHUB_URL, NAV_LINKS } from "../../lib";
+import { GITHUB_URL, NAV_LINKS, SITE_BASE_PATH } from "../../lib";
 import { MobileNav } from "../widget";
 
 const SCROLL_OFFSET = 96;
@@ -82,7 +82,7 @@ export function Header(): ReactElement {
 		>
 			<nav className="shell flex h-16 items-center gap-4 sm:h-[72px]">
 				<a className="group flex shrink-0 items-center gap-2.5" href="#top">
-					<img alt="Codelint" className="size-7 rounded-lg ring-1 ring-white/10 transition-shadow group-hover:shadow-[0_0_24px_rgba(70,236,157,0.4)]" height={28} src="/logo.svg" width={28} />
+					<img alt="Codelint" className="size-7 rounded-lg ring-1 ring-white/10 transition-shadow group-hover:shadow-[0_0_24px_rgba(70,236,157,0.4)]" height={28} src={`${SITE_BASE_PATH}/logo.svg`} width={28} />
 					<span className="font-mono text-sm font-semibold tracking-tight text-[#eef6f1]">Codelint</span>
 					<span className="hidden rounded-full border border-[#46ec9d]/25 bg-[#46ec9d]/[0.08] px-2 py-0.5 font-mono text-[10px] text-[#46ec9d] sm:inline">v1.0.0</span>
 				</a>

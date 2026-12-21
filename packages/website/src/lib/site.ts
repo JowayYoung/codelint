@@ -3,7 +3,8 @@ const GITHUB_URL = "https://github.com/JowayYoung/codelint";
 const INSTALL_COMMAND = "npm i -D @codelint/cli";
 const MAIL_ADDRESS = "young.joway@outlook.com";
 const NPM_URL = "https://www.npmjs.com/package/@codelint/cli";
-const SITE_URL = "https://yangzw.vip";
+const SITE_BASE_PATH = "/codelint";
+const SITE_URL = "https://jowayyoung.github.io/codelint";
 const SKILL_INSTALL_COMMAND = "npm i -D @codelint/skill";
 
 const NAV_LINKS = [
@@ -23,6 +24,7 @@ export {
 	MAIL_ADDRESS,
 	NAV_LINKS,
 	NPM_URL,
+	SITE_BASE_PATH,
 	SITE_URL,
 	SKILL_INSTALL_COMMAND
 };

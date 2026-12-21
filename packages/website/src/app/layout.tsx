@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactElement, ReactNode } from "react";
 
-import { SITE_URL } from "../lib";
+import { SITE_BASE_PATH, SITE_URL } from "../lib";
 import "./globals.css";
 
 interface RootLayoutProps {
@@ -18,9 +18,9 @@ const metadata: Metadata = {
 	description: DESCRIPTION,
 	icons: {
 		icon: [
-			{ rel: "icon", type: "image/svg+xml", url: "/logo.svg" },
-			{ rel: "icon", type: "image/png", url: "/icon.png" },
-			{ rel: "apple-touch-icon", type: "image/png", url: "/icon.png" }
+			{ rel: "icon", type: "image/svg+xml", url: `${SITE_BASE_PATH}/logo.svg` },
+			{ rel: "icon", type: "image/png", url: `${SITE_BASE_PATH}/icon.png` },
+			{ rel: "apple-touch-icon", type: "image/png", url: `${SITE_BASE_PATH}/icon.png` }
 		]
 	},
 	keywords: ["codelint", "代码规范", "代码校验", "格式化", "lint", "自动修复", "AI 编程", "eslint", "prettier", "stylelint", "markdownlint", "jsonlint", "yamllint", "htmllint"],

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { ArrowUpRight, Mail } from "lucide-react";
 
-import { GITHUB_URL, MAIL_ADDRESS, NPM_URL } from "../../lib";
+import { GITHUB_URL, MAIL_ADDRESS, NPM_URL, SITE_BASE_PATH } from "../../lib";
 
 const PRODUCT_LINKS = [
 	{ href: "#why", label: "为什么是现在" },
@@ -20,7 +20,7 @@ export function Footer(): ReactElement {
 				<div className="grid gap-10 lg:grid-cols-12">
 					<div className="lg:col-span-5">
 						<div className="flex items-center gap-2.5">
-							<img alt="Codelint" className="size-7 rounded-lg ring-1 ring-white/10" height={28} src="/logo.svg" width={28} />
+							<img alt="Codelint" className="size-7 rounded-lg ring-1 ring-white/10" height={28} src={`${SITE_BASE_PATH}/logo.svg`} width={28} />
 							<span className="font-mono text-sm font-semibold tracking-tight text-[#eef6f1]">Codelint</span>
 						</div>
 						<p className="mt-4 max-w-sm text-sm leading-[1.85] text-[#92a59b]">为 AI 编码时代准备的代码规范层。一个包收齐七个校验器，让每一行代码过同一道标尺。</p>

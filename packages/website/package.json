@@ -29,7 +29,7 @@
 		"build": "next build",
 		"check": "tsc --noEmit",
 		"dev": "next dev",
-		"purge": "rm -rf .next node_modules",
+		"purge": "rm -rf .next dist node_modules",
 		"start": "next start"
 	},
 	"dependencies": {

@@ -23,7 +23,7 @@ npm i -D @codelint/cli
 npm i -D @codelint/api
 ```
 
-安装 `@codelint/api`（或依赖它的 `@codelint/cli`）时，会在项目根目录自动生成配置文件；也可以手动执行 `npx codelint init`。VSCode 插件以 VSIX 形式分发，无需在项目里安装任何依赖，安装与使用见[官网](https://yangzw.vip)。
+安装 `@codelint/api`（或依赖它的 `@codelint/cli`）时，会在项目根目录自动生成配置文件；也可以手动执行 `npx codelint init`。VSCode 插件以 VSIX 形式分发，无需在项目里安装任何依赖，安装与使用见[官网](https://jowayyoung.github.io/codelint)。
 
 > 使用 pnpm 时，pnpm 10+ 默认拦截依赖的安装脚本，需要在 `pnpm-workspace.yaml` 里放行 `@codelint/api` 才会自动生成配置文件
 >
