@@ -42,7 +42,7 @@
 		"build": "pnpm run check && tsup",
 		"check": "tsc --noEmit",
 		"dev": "tsup --watch",
-		"postinstall": "node script/postinstall.ts",
+		"postinstall": "node script/postinstall.mjs",
 		"purge": "rm -rf dist node_modules"
 	},
 	"dependencies": {

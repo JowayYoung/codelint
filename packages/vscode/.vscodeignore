@@ -9,6 +9,6 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 tsconfig.json
 !public/icon.png
+**/*.map
 *.config.ts
-*.map
 *.vsix
