@@ -1,6 +1,23 @@
 # Codelint 开发约定
 
-> README 只保留概览，实现与协作约定统一放这里。术语与命名口径见 [codelint-terminology-plan.md](./codelint-terminology-plan.md)。
+> README 只保留概览，实现与协作约定统一放这里。
+
+## 术语与命名
+
+对外文案统一用这套口径：
+
+- **Codelint**：产品本身，正文写 `Codelint`；命令、包名、配置文件名与代码标识符保持小写
+- **Lint**：整套能力 / 一次完整执行，即 `Check → Fix → Format`
+- **Linter**：七个校验器之一
+- **阶段**：只有 `Check`、`Fix`、`Format` 三个，不再把 `lint` 当阶段名
+
+标准定义句：
+
+```text
+Codelint 是一个 Lint。将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖，一个 Lint 完成 Check、Fix、Format 三个校验工作。
+```
+
+散文里列举校验器按 `Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint、Prettier` 排序；代码里的 `LINTER_NAMES`、`LINTER_TEXT`、配置键与 `--help` 输出保持字母序，两者互不影响。标准定义句由 `packages/cli/test/terminology.test.ts` 固化。
 
 ## 环境要求
 
@@ -32,7 +49,7 @@
 .
 ├── build/                 仓库级脚本（prepare.ts 安装 husky 钩子）
 ├── config/                编辑器设置（settings.json）
-├── docs/                  口径、计划与开发约定
+├── docs/                  开发约定
 ├── packages/
 │   ├── api/        @codelint/api      公开 API 收口 + 配置文件模板与部署（postinstall）
 │   ├── cli/        @codelint/cli      命令行入口，提供 codelint 命令
@@ -45,7 +62,7 @@
 │   └── website/    @codelint/website  官网（Next.js）
 ├── codelint.config.ts      本仓库自身的 Codelint 配置
 ├── pnpm-workspace.yaml     workspace 与 pnpm 行为配置
-├── tsconfig.json           根 TypeScript 配置（含跨包 paths）
+├── tsconfig.json           根 TypeScript 配置（仅根级脚本与配置，已排除 packages）
 └── vitest.config.ts        Vitest 配置
 ```
 
@@ -89,7 +106,7 @@ VS Code 插件把依赖原样随扩展分发，因此插件里的运行时行为
 仓库没有 `.npmrc`，pnpm 相关策略统一写在 `pnpm-workspace.yaml`：
 
 - `saveExact: true`：新增依赖时默认写入精确版本，不带 `^` 与 `~`
-- `peerDependencyRules.allowedVersions`：放行 `eslint-plugin-react` 与 `eslint-plugin-sort-properties` 的 peer 依赖 `eslint` 到 `10`，避免 pnpm 额外装一份 Eslint 9
+- `overrides`：把 `eslint-plugin-react` 与 `eslint-plugin-sort-properties` 的 peer 依赖 `eslint` 钉到 `10`，避免 pnpm 额外装一份 Eslint 9
 - `allowBuilds`：放行需要执行安装脚本的依赖——`esbuild`（供 tsup 使用）与 `@vscode/vsce-sign`（供 VSIX 签名使用）
 - `injectWorkspacePackages: true`：workspace 包以注入方式联动
 - `verifyDepsBeforeRun: false`：运行脚本前不校验依赖
