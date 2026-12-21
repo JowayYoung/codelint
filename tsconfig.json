@@ -32,6 +32,9 @@
 			"@codelint/config": [
 				"./packages/config/src/index.ts"
 			],
+			"@codelint/config/ignores": [
+				"./packages/config/src/ignores.ts"
+			],
 			"@codelint/config/names": [
 				"./packages/config/src/names.ts"
 			],
