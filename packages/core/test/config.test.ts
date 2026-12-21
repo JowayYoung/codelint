@@ -1,10 +1,12 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { LINTER_NAMES } from "@codelint/config/names";
 import { describe, expect, it } from "vitest";
 
+import type { CodelintConfig, CodelintLinterConfig } from "../src/base";
 import { getLinterIgnores, getLinterNamesForFile, isLinterFile, isLockFile, isPrettierFile } from "../src/base";
-import { findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "../src/utils";
+import { defaultCodelintConfig, findConfigFile, loadCodelintConfig, loadProjectConfig, resolveCodelintConfig } from "../src/utils";
 
 describe("resolveCodelintConfig", () => {
 	it("段落缺失时该工具禁用", () => {
@@ -30,6 +32,51 @@ describe("resolveCodelintConfig", () => {
 		const resolved = resolveCodelintConfig({ stylelint: { ignores: ["**/legacy/**"] } });
 		expect(resolved.stylelint.enable).toBe(true);
 		expect(resolved.stylelint.ignores).toEqual(["**/legacy/**"]);
+	});
+	it("遇到未知配置项会给出提示", () => {
+		const warnings: string[] = [];
+		const original = console.warn;
+		console.warn = (message: string) => {
+			warnings.push(message);
+		};
+		try {
+			const config: CodelintConfig & Record<string, unknown> = { eslint: { enable: true }, unknown: { enable: true } };
+			resolveCodelintConfig(config);
+		} finally {
+			console.warn = original;
+		}
+		expect(warnings).toHaveLength(1);
+		expect(warnings[0]).toContain("unknown");
+	});
+	it("ignores 不是数组时退回空数组", () => {
+		const eslint: CodelintLinterConfig = {};
+		Reflect.set(eslint, "ignores", "not-an-array");
+		const resolved = resolveCodelintConfig({ eslint });
+		expect(resolved.eslint.ignores).toEqual([]);
+	});
+});
+
+describe("defaultCodelintConfig", () => {
+	it("默认开启全部校验器", () => {
+		const resolved = defaultCodelintConfig();
+		for (const name of LINTER_NAMES) {
+			expect(resolved[name].enable).toBe(true);
+			expect(resolved[name].ignores).toEqual([]);
+		}
+	});
+});
+
+describe("loadProjectConfig", () => {
+	it("找不到配置文件时使用默认配置", async() => {
+		const resolved = await loadProjectConfig("/");
+		expect(resolved.eslint.enable).toBe(true);
+	});
+	it("会读取项目里的配置文件", async() => {
+		const dir = mkdtempSync(join(tmpdir(), "codelint-project-"));
+		writeFileSync(join(dir, "codelint.config.json"), "{\"eslint\":{\"enable\":false}}", "utf8");
+		const resolved = await loadProjectConfig(dir);
+		expect(resolved.eslint.enable).toBe(false);
+		expect(resolved.stylelint.enable).toBe(false);
 	});
 });
 
