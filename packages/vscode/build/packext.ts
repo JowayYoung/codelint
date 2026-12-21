@@ -4,24 +4,15 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { argv } from "node:process";
 
+import type { Manifest } from "./manifest.ts";
 import { generateLogo } from "./genlogo.ts";
+import { buildManifest } from "./manifest.ts";
 
 const ROOT = resolve(".");
 const REPO = resolve(ROOT, "../..");
 const STAGE = mkdtempSync(join(tmpdir(), "codelint-vsix-"));
 const PAYLOAD = join(STAGE, "payload");
 const PUBLISH = argv.includes("--publish");
-
-interface Manifest {
-	dependencies?: Record<string, string>
-	displayName?: string
-	files?: string[]
-	main?: string
-	name: string
-	private?: boolean
-	scripts?: Record<string, string>
-	version: string
-}
 
 function readManifest(): Manifest {
 	return JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as Manifest;
@@ -51,19 +42,7 @@ function deployPayload(): void {
 
 function stageManifest(): void {
 	const manifest = readManifest();
-	const staged: Record<string, unknown> = { ...manifest };
-	delete staged.files;
-	delete staged.private;
-	delete staged.scripts;
-	staged.displayName = "Codelint";
-	staged.main = "./dist/extension.js";
-	staged.name = "codelint";
-	const dependencies = staged.dependencies as Record<string, string> | undefined;
-	if (dependencies) {
-		for (const name of Object.keys(dependencies)) {
-			dependencies[name] = dependencies[name].replace(/^workspace:/, manifest.version);
-		}
-	}
+	const staged = buildManifest(manifest);
 	writeFileSync(join(PAYLOAD, "package.json"), `${JSON.stringify(staged, null, "\t")}\n`, "utf8");
 }
 

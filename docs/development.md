@@ -68,6 +68,7 @@
 		"@codelint/api": ["./packages/api/src/index.ts"],
 		"@codelint/api/light": ["./packages/api/src/light.ts"],
 		"@codelint/config": ["./packages/config/src/index.ts"],
+		"@codelint/config/ignores": ["./packages/config/src/ignores.ts"],
 		"@codelint/config/names": ["./packages/config/src/names.ts"],
 		"@codelint/core": ["./packages/core/src/index.ts"],
 		"@codelint/core/langs": ["./packages/core/src/langs/index.ts"],
@@ -92,7 +93,7 @@ VS Code 插件把依赖原样随扩展分发，因此插件里的运行时行为
 1. 递归构建工作区（`pnpm -r --if-present run build`）
 2. 用 `pnpm --config.node-linker=hoisted --filter @codelint/vscode deploy --prod <临时目录>` 生成实体 `node_modules`
 3. 把生成的 `node_modules` 移到 `dist/node_modules`
-4. 改写插件清单：`name` 为 `codelint`、`displayName` 为 `Codelint`、`main` 为 `./dist/extension.js`，`workspace:*` 依赖替换为具体版本号，并移除 `files` / `private` / `scripts`
+4. 改写插件清单：`name` 为 `codelint`、`displayName` 为 `Codelint`、`main` 为 `./dist/extension.js`，`workspace:*` 依赖替换为当前版本号，并移除 `files` / `private` / `scripts` / `devDependencies`（清单改写逻辑在 `packages/vscode/build/manifest.ts`，有对应单测）
 5. 复制 `README.md`、`LICENSE` 与 `.vscodeignore`，用 `vsce package --no-dependencies`（或 `publish`）打包
 6. 产物复制到 `packages/vscode/dist/codelint-<version>.vsix`
 
