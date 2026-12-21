@@ -34,6 +34,7 @@ async function runLintersWithReport(files: string[], options: CliOptions, linter
 		if (problems.length === 0 && fixedCount === 0) {
 			console.log(LINT_TEXT.none);
 			exit(0);
+			return;
 		}
 		reportSummary(reports, fixedCount);
 		exit(problems.some(problem => problem.severity === "error") ? 1 : 0);
