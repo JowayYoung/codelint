@@ -1,4 +1,4 @@
-import { closesParagraph, impliedClose, optionalEndTags, rawTextElements, voidElements } from "@codelint/config";
+import { closesParagraph, impliedClose, optionalEndTags, rawTextElements, voidElements } from "@yangzw/codelint-config";
 
 const VOID_SET = new Set(voidElements);
 const RAW_TEXT_SET = new Set(rawTextElements);

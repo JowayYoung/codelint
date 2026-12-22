@@ -14,22 +14,22 @@ AI 写得越多，代码越需要有规矩。Prompt 会被遗忘，配置文件�
 ## 安装
 
 ```bash
-npm i -D @codelint/cli
+npm i -D @yangzw/codelint-cli
 ```
 
-只需程序化调用时安装 `@codelint/api`：
+只需程序化调用时安装 `@yangzw/codelint-api`：
 
 ```bash
-npm i -D @codelint/api
+npm i -D @yangzw/codelint-api
 ```
 
-安装 `@codelint/api`（或依赖它的 `@codelint/cli`）时，会在项目根目录自动生成配置文件；也可以手动执行 `npx codelint init`。VSCode 插件以 VSIX 形式分发，无需在项目里安装任何依赖，安装与使用见[官网](https://jowayyoung.github.io/codelint)。
+安装 `@yangzw/codelint-api`（或依赖它的 `@yangzw/codelint-cli`）时，会在项目根目录自动生成配置文件；也可以手动执行 `npx codelint init`。VSCode 插件以 VSIX 形式分发，无需在项目里安装任何依赖，安装与使用见[官网](https://jowayyoung.github.io/codelint)。
 
-> 使用 pnpm 时，pnpm 10+ 默认拦截依赖的安装脚本，需要在 `pnpm-workspace.yaml` 里放行 `@codelint/api` 才会自动生成配置文件
+> 使用 pnpm 时，pnpm 10+ 默认拦截依赖的安装脚本，需要在 `pnpm-workspace.yaml` 里放行 `@yangzw/codelint-api` 才会自动生成配置文件
 >
 > ```yaml
 > allowBuilds:
->   "@codelint/api": true
+>   "@yangzw/codelint-api": true
 > ```
 
 ## 使用
@@ -43,7 +43,7 @@ npx codelint eslint src    # 只运行某个 Linter，或只校验指定目录 /
 配置文件从当前目录逐级向上查找，依次匹配 `codelint.config.ts` / `.js` / `.json` / `.yaml`，取第一个命中的，只控制各 Linter 的开关与忽略路径：
 
 ```ts
-import type { CodelintConfig } from "@codelint/api";
+import type { CodelintConfig } from "@yangzw/codelint-api";
 
 export default {
 	eslint: { enable: true, ignores: [] },
@@ -82,15 +82,15 @@ Format 阶段在跑完整 Lint 时对所有文本文件生效（lock 文件与�
 
 | 包 | 说明 |
 | --- | --- |
-| `@codelint/api` | 对外 API 门面，安装时将配置文件部署到项目根目录 |
-| `@codelint/cli` | 命令行工具，提供 `codelint` 命令 |
-| `@codelint/config` | 各 Linter 的内置预设与 `codelint` 自定义 Eslint 规则 |
-| `@codelint/core` | Lint 引擎，执行 Check、Fix 和 Format |
-| `@codelint/skill` | 面向 AI 助手的 Skill 说明 |
-| `@codelint/vite` | Vite 插件，构建期校验并阻断 |
-| `@codelint/vscode` | VSCode 插件，以 VSIX 形式分发 |
-| `@codelint/webpack` | Webpack 插件，构建期校验并阻断 |
-| `@codelint/website` | 官网，提供完整文档与在线演示 |
+| `@yangzw/codelint-api` | 对外 API 门面，安装时将配置文件部署到项目根目录 |
+| `@yangzw/codelint-cli` | 命令行工具，提供 `codelint` 命令 |
+| `@yangzw/codelint-config` | 各 Linter 的内置预设与 `codelint` 自定义 Eslint 规则 |
+| `@yangzw/codelint-core` | Lint 引擎，执行 Check、Fix 和 Format |
+| `@yangzw/codelint-skill` | 面向 AI 助手的 Skill 说明 |
+| `@yangzw/codelint-vite` | Vite 插件，构建期校验并阻断 |
+| `@yangzw/codelint-vscode` | VSCode 插件，以 VSIX 形式分发 |
+| `@yangzw/codelint-webpack` | Webpack 插件，构建期校验并阻断 |
+| `@yangzw/codelint-website` | 官网，提供完整文档与在线演示 |
 
 同一个 Lint 提供六种接入形态：**Node API**、**CLI 命令**、**Vite 插件**、**Webpack 插件**、**VSCode 插件**、**AI Skill**。
 
@@ -104,15 +104,15 @@ config ──→ core ──→ api ──→ cli / vite / webpack / vscode
 
 | 层 | 包 | 职责 |
 | --- | --- | --- |
-| 预设 | `@codelint/config` | 提供所有内置规则与预设配置，不依赖任何内部子包 |
-| 引擎 | `@codelint/core` | 实现核心处理流程（Check → Fix → Format）与文件归属逻辑，只依赖 `config` |
-| 门面 | `@codelint/api` | 统一对外入口，重新导出 `core` 的能力与 `config` 的配置 |
-| 接入 | `@codelint/cli` `@codelint/vite` `@codelint/webpack` `@codelint/vscode` | 只通过 `api` 调用核心流程 |
+| 预设 | `@yangzw/codelint-config` | 提供所有内置规则与预设配置，不依赖任何内部子包 |
+| 引擎 | `@yangzw/codelint-core` | 实现核心处理流程（Check → Fix → Format）与文件归属逻辑，只依赖 `config` |
+| 门面 | `@yangzw/codelint-api` | 统一对外入口，重新导出 `core` 的能力与 `config` 的配置 |
+| 接入 | `@yangzw/codelint-cli` `@yangzw/codelint-vite` `@yangzw/codelint-webpack` `@yangzw/codelint-vscode` | 只通过 `api` 调用核心流程 |
 
 两个例外：
 
-- `@codelint/cli` 另外直接引用 `@codelint/core/langs`，只为拿到 CLI 输出文案
-- `@codelint/vscode` 主线程走 `@codelint/api/light` 轻量入口（只加载类型与文本工具，不加载 Eslint、Prettier 等重依赖），校验逻辑收在 worker 线程走完整 `@codelint/api`
+- `@yangzw/codelint-cli` 另外直接引用 `@yangzw/codelint-core/langs`，只为拿到 CLI 输出文案
+- `@yangzw/codelint-vscode` 主线程走 `@yangzw/codelint-api/light` 轻量入口（只加载类型与文本工具，不加载 Eslint、Prettier 等重依赖），校验逻辑收在 worker 线程走完整 `@yangzw/codelint-api`
 
 ## 文档
 

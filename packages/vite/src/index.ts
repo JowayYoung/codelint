@@ -1,8 +1,8 @@
-import type { CodelintResult } from "@codelint/api";
+import type { CodelintResult } from "@yangzw/codelint-api";
 import type { Plugin } from "vite";
 import { readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
-import { formatProblems, loadProjectConfig, runCodelint, runCodelintText } from "@codelint/api";
+import { formatProblems, loadProjectConfig, runCodelint, runCodelintText } from "@yangzw/codelint-api";
 
 interface CodelintViteOptions {
 	cwd?: string

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CONFIG_NAMES, LINTER_NAMES } from "@codelint/config/names";
+import { CONFIG_NAMES, LINTER_NAMES } from "@yangzw/codelint-config/names";
 import { createJiti } from "jiti";
 import { parse as parseYaml } from "yaml";
 

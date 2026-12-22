@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CONFIG_NAMES } from "@codelint/config/names";
+import { CONFIG_NAMES } from "@yangzw/codelint-config/names";
 
 import type { ConfigFormat } from "./templates";
 import { renderTemplate, FILE_NAMES, TYPE_SOURCES } from "./templates";

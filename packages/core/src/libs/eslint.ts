@@ -1,6 +1,6 @@
 import type { ESLint as EslintType, Linter } from "eslint";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
-import { eslintConfig } from "@codelint/config";
+import { eslintConfig } from "@yangzw/codelint-config";
 import { ESLint as Eslint } from "eslint";
 import TypescriptEslint from "typescript-eslint";
 

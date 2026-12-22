@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { eslintConfig, runCodelint, runCodelintText } from "../src/index";
 
-describe("@codelint/api 对外门面", () => {
+describe("@yangzw/codelint-api 对外门面", () => {
 	it("转导出各校验器预设", () => {
 		expect(eslintConfig.length).toBeGreaterThan(0);
 	});

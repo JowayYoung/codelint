@@ -1,5 +1,5 @@
 {
-	"name": "@codelint/vscode",
+	"name": "@yangzw/codelint-vscode",
 	"displayName": "Codelint",
 	"version": "1.0.0",
 	"description": "Codelint VSCode Extension",
@@ -37,7 +37,7 @@
 		"purge": "rm -rf dist node_modules"
 	},
 	"dependencies": {
-		"@codelint/api": "workspace:*"
+		"@yangzw/codelint-api": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/node": "26.6.12",

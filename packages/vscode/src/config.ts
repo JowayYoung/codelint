@@ -1,6 +1,6 @@
-import type { ResolvedCodelintConfig } from "@codelint/api";
+import type { ResolvedCodelintConfig } from "@yangzw/codelint-api";
 import { statSync } from "node:fs";
-import { defaultCodelintConfig, findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "@codelint/api";
+import { defaultCodelintConfig, findConfigFile, loadCodelintConfig, resolveCodelintConfig } from "@yangzw/codelint-api";
 
 interface ConfigSnapshot {
 	mtime: number

@@ -44,7 +44,7 @@ export function Loop(): ReactElement {
 			<div className="shell">
 				<div className="grid gap-10 lg:grid-cols-12 lg:items-end">
 					<div className="lg:col-span-8">
-						<SectionHeading description="AI 不缺写代码的能力，缺的是一个写完之后的强制反馈。@codelint/skill 把校验写进 AI 的工作流：会话收尾跑一次，修到通过再交付。" index="02 / The Loop" title={<>把 Lint 塞进 <span className="whitespace-nowrap text-[#46ec9d]">AI 的循环</span>里</>} />
+						<SectionHeading description="AI 不缺写代码的能力，缺的是一个写完之后的强制反馈。@yangzw/codelint-skill 把校验写进 AI 的工作流：会话收尾跑一次，修到通过再交付。" index="02 / The Loop" title={<>把 Lint 塞进 <span className="whitespace-nowrap text-[#46ec9d]">AI 的循环</span>里</>} />
 					</div>
 					<Reveal className="lg:col-span-4 lg:justify-self-end" delay={0.12}>
 						<p className="mono-label">安装 Skill</p>

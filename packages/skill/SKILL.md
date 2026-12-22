@@ -27,7 +27,7 @@ description: 用 Codelint 校验并自动修复前端代码的格式与规范。
 node_modules/.bin/codelint -p <改动过的文件或目录...>
 ```
 
-- 项目里没有安装依赖时，先问用户要不要 `npm i -D @codelint/api`（同时提供 API 与配置文件模板）；需要命令行时再装 `npm i -D @codelint/cli`。只有 VS Code 扩展没有本地依赖时无法走命令行，提示用户在编辑器里保存或执行「Codelint: 修复当前文件」。
+- 项目里没有安装依赖时，先问用户要不要 `npm i -D @yangzw/codelint-api`（同时提供 API 与配置文件模板）；需要命令行时再装 `npm i -D @yangzw/codelint-cli`。只有 VS Code 扩展没有本地依赖时无法走命令行，提示用户在编辑器里保存或执行「Codelint: 修复当前文件」。
 - 不传路径时校验整个项目。收尾时一次性传入本次会话改动的所有文件即可，不必逐文件调用；类型感知 Eslint 首次运行需要构建 TypeScript 程序，较慢，范围越小越快。需要全量兜底时再跑一次全项目。
 - 常用选项：`-p` 关闭彩色输出（解析输出时始终加上）、`-q` 只输出汇总、`-r <dir>` 指定项目根目录、`-c <file>` 指定配置文件。
 - 只跑某个校验器：`codelint <eslint|htmllint|jsonlint|markdownlint|prettier|stylelint|yamllint> [files...]`。
@@ -42,7 +42,7 @@ node_modules/.bin/codelint init
 
 会生成一份七个校验器全部启用的默认配置（已有配置不会被覆盖）。段落缺失表示该校验器不运行；`enable: false` 关闭；`ignores` 是追加在内置忽略规则之后的 gitignore 风格规则。
 
-装 `@codelint/api` 时会自动在项目根生成一份配置文件（按项目类型选 `.ts` / `.js` / `.json` / `.yaml`）；用 pnpm 时需要在 `pnpm-workspace.yaml` 里放行它的安装脚本才会触发：`allowBuilds: { "@codelint/api": true }`。
+装 `@yangzw/codelint-api` 时会自动在项目根生成一份配置文件（按项目类型选 `.ts` / `.js` / `.json` / `.yaml`）；用 pnpm 时需要在 `pnpm-workspace.yaml` 里放行它的安装脚本才会触发：`allowBuilds: { "@yangzw/codelint-api": true }`。
 
 **不要通过关闭校验器、往 `ignores` 里加路径或写 `eslint-disable` 注释来让报错消失**——这个工具的意义就是统一强制这些标准，问题应该改代码解决。
 
@@ -91,7 +91,7 @@ src/main.ts
 在 Node 项目里也可以直接调用 API，行为与 CLI 一致：
 
 ```ts
-import { runCodelint, runCodelintText } from "@codelint/api";
+import { runCodelint, runCodelintText } from "@yangzw/codelint-api";
 ```
 
 - `runCodelint({ cwd, files, linters, configPath })` 返回 `{ errorCount, warningCount, fixedCount, problems }`，同样会就地修复并写回磁盘。
@@ -102,6 +102,6 @@ import { runCodelint, runCodelintText } from "@codelint/api";
 ## 常见坑
 
 - 配置是逐级向上查找到的，在子目录运行也会命中上层配置；需要固定根目录时用 `-r`。
-- 各类 lockfile 由 `@codelint/config` 的全局锁文件规则统一排除，不参与任何校验与格式化；`package.json` 会参与校验与格式化，但字段不重排，保持原有顺序；`node_modules`、`dist`、`dist-vscode`、`coverage`、`.git`、`.next` 永远不校验；各校验器 `ignores` 命中的文件不会参与对应校验器，但仍会被 Format 阶段兜底清理（Markdown 保留正文行硬换行，文件末尾空白仍会清理）。
+- 各类 lockfile 由 `@yangzw/codelint-config` 的全局锁文件规则统一排除，不参与任何校验与格式化；`package.json` 会参与校验与格式化，但字段不重排，保持原有顺序；`node_modules`、`dist`、`dist-vscode`、`coverage`、`.git`、`.next` 永远不校验；各校验器 `ignores` 命中的文件不会参与对应校验器，但仍会被 Format 阶段兜底清理（Markdown 保留正文行硬换行，文件末尾空白仍会清理）。
 - 项目存在 `tsconfig.json` 且文件被其收录时才会开启类型感知规则，否则自动降级不会报解析错误。如果出现意料之外的类型报错，先确认目标文件是否被 `tsconfig.json` 收录。
 - 校验只覆盖格式与静态可检问题，不能替代类型检查、测试和逻辑审查。

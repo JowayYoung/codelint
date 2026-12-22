@@ -13,16 +13,16 @@ function read(name: string): string {
 describe("线程隔离", () => {
 	it("主线程模块不引入完整校验器依赖", () => {
 		for (const name of MAIN_THREAD_MODULES) {
-			expect(read(name)).not.toContain("from \"@codelint/api\"");
+			expect(read(name)).not.toContain("from \"@yangzw/codelint-api\"");
 		}
 	});
 	it("主线程模块只走轻量入口", () => {
 		for (const name of MAIN_THREAD_MODULES) {
-			expect(read(name)).not.toContain("from \"@codelint/core\"");
+			expect(read(name)).not.toContain("from \"@yangzw/codelint-core\"");
 		}
 	});
 	it("校验逻辑收在 worker 里", () => {
-		expect(read("worker.ts")).toContain("from \"@codelint/api\"");
+		expect(read("worker.ts")).toContain("from \"@yangzw/codelint-api\"");
 	});
 	it("主入口不静态引入 worker", () => {
 		expect(read("index.ts")).not.toContain("from \"./worker\"");

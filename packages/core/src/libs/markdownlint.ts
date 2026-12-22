@@ -1,5 +1,5 @@
 import type { LintError } from "markdownlint";
-import { markdownlintConfig } from "@codelint/config";
+import { markdownlintConfig } from "@yangzw/codelint-config";
 import { applyFixes } from "markdownlint";
 import { lint } from "markdownlint/promise";
 

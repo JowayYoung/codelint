@@ -16,10 +16,10 @@ export type {
 	TextLintResult,
 	TrailingOptions,
 	TrailingRegion
-} from "@codelint/core";
+} from "@yangzw/codelint-core";
 export { deployConfig } from "./deploy";
-export { eslintConfig, markdownlintConfig, prettierConfig, stylelintConfig } from "@codelint/config";
-export { LINTER_NAMES } from "@codelint/config/names";
+export { eslintConfig, markdownlintConfig, prettierConfig, stylelintConfig } from "@yangzw/codelint-config";
+export { LINTER_NAMES } from "@yangzw/codelint-config/names";
 export {
 	clearEslintCache,
 	defaultCodelintConfig,
@@ -43,4 +43,4 @@ export {
 	runLinters,
 	trimRegions,
 	trimTrailingSpaces
-} from "@codelint/core";
+} from "@yangzw/codelint-core";

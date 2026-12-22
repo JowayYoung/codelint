@@ -1,6 +1,6 @@
 import { existsSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { BUILTIN_IGNORES, DEFAULT_IGNORES, LOCK_IGNORES } from "@codelint/config/ignores";
+import { BUILTIN_IGNORES, DEFAULT_IGNORES, LOCK_IGNORES } from "@yangzw/codelint-config/ignores";
 import Ignore from "ignore";
 import { glob } from "tinyglobby";
 

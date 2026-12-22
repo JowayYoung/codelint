@@ -1,4 +1,4 @@
-import type { LintProblem } from "@codelint/api/light";
+import type { LintProblem } from "@yangzw/codelint-api/light";
 
 interface LintRequest {
 	filePath: string

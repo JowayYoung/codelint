@@ -28,7 +28,7 @@ export function Cta(): ReactElement {
 								<ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
 							</a>
 						</div>
-						<p className="mt-6 font-mono text-[11px] tracking-wide text-[#62746b]">MIT License · 也支持 npm i -D @codelint/skill 接入 AI 工作流</p>
+						<p className="mt-6 font-mono text-[11px] tracking-wide text-[#62746b]">MIT License · 也支持 npm i -D @yangzw/codelint-skill 接入 AI 工作流</p>
 					</div>
 				</Reveal>
 			</div>

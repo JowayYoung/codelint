@@ -8,6 +8,6 @@ export type {
 	RunCodelintOptions,
 	TextLintOptions,
 	TextLintResult
-} from "@codelint/api";
-export { eslintConfig, markdownlintConfig, prettierConfig, stylelintConfig } from "@codelint/api";
-export { runCodelint, runCodelintText, runLinters } from "@codelint/api";
+} from "@yangzw/codelint-api";
+export { eslintConfig, markdownlintConfig, prettierConfig, stylelintConfig } from "@yangzw/codelint-api";
+export { runCodelint, runCodelintText, runLinters } from "@yangzw/codelint-api";

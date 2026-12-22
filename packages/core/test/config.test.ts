@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LINTER_NAMES } from "@codelint/config/names";
+import { LINTER_NAMES } from "@yangzw/codelint-config/names";
 import { describe, expect, it } from "vitest";
 
 import type { CodelintConfig, CodelintLinterConfig } from "../src/base";

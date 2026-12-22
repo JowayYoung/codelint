@@ -1,7 +1,7 @@
 import type { Compilation, Compiler } from "webpack";
 import { readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
-import { formatProblems, loadProjectConfig, runCodelint, runCodelintText } from "@codelint/api";
+import { formatProblems, loadProjectConfig, runCodelint, runCodelintText } from "@yangzw/codelint-api";
 
 interface CodelintWebpackOptions {
 	cwd?: string

@@ -1,4 +1,4 @@
-export type { LinterName, LintProblem, LintSeverity, TrailingOptions, TrailingRegion } from "@codelint/core/light";
+export type { LinterName, LintProblem, LintSeverity, TrailingOptions, TrailingRegion } from "@yangzw/codelint-core/light";
 export {
 	findTrailingRegions,
 	getLinterNamesForFile,
@@ -11,4 +11,4 @@ export {
 	trimRegions,
 	trimTrailingSpaces,
 	LINTER_NAMES
-} from "@codelint/core/light";
+} from "@yangzw/codelint-core/light";

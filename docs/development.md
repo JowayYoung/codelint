@@ -37,7 +37,7 @@ Codelint 是一个 Lint。将 Htmllint、Stylelint、Eslint、Markdownlint、Jso
 | `pnpm run check` | 递归执行各子包的 `check`（各子包内部为 `tsc --noEmit`，需先完成 `pnpm run build`） |
 | `pnpm run test` | Vitest 全量测试（`vitest run`，按 `packages/*` 分项目） |
 | `pnpm run lint` | 构建后用 Codelint 校验整个仓库并自动修复，最后再跑一次 `tsc --noEmit` |
-| `pnpm run serve` | 启动官网开发服务器（`@codelint/website` 的 `next dev`） |
+| `pnpm run serve` | 启动官网开发服务器（`@yangzw/codelint-website` 的 `next dev`） |
 | `pnpm run pack` | 打包 VS Code 插件（打包前自动重新生成图标），产物为 `packages/vscode/dist/codelint-<version>.vsix` |
 | `pnpm run commit` | `git add -A` 后用 commitizen 交互式提交 |
 | `pnpm run release` | 递归发布各包（`pnpm -r publish`）后打包并发布 VS Code 插件 |
@@ -50,15 +50,15 @@ Codelint 是一个 Lint。将 Htmllint、Stylelint、Eslint、Markdownlint、Jso
 ├── build/                 仓库级脚本（prepare.ts 安装 husky 钩子）
 ├── docs/                  开发约定
 ├── packages/
-│   ├── api/        @codelint/api      公开 API 收口 + 配置文件模板与部署（postinstall）
-│   ├── cli/        @codelint/cli      命令行入口，提供 codelint 命令
-│   ├── config/     @codelint/config   各 Linter 的内置预设与自定义 Eslint 规则
-│   ├── core/       @codelint/core     Lint 引擎：Check、Fix、Format
-│   ├── skill/      @codelint/skill    AI Skill 说明（仅 SKILL.md）
-│   ├── vite/       @codelint/vite     Vite 插件
-│   ├── vscode/     @codelint/vscode   VS Code 插件
-│   ├── webpack/    @codelint/webpack  webpack 插件
-│   └── website/    @codelint/website  官网（Next.js）
+│   ├── api/        @yangzw/codelint-api      公开 API 收口 + 配置文件模板与部署（postinstall）
+│   ├── cli/        @yangzw/codelint-cli      命令行入口，提供 codelint 命令
+│   ├── config/     @yangzw/codelint-config   各 Linter 的内置预设与自定义 Eslint 规则
+│   ├── core/       @yangzw/codelint-core     Lint 引擎：Check、Fix、Format
+│   ├── skill/      @yangzw/codelint-skill    AI Skill 说明（仅 SKILL.md）
+│   ├── vite/       @yangzw/codelint-vite     Vite 插件
+│   ├── vscode/     @yangzw/codelint-vscode   VS Code 插件
+│   ├── webpack/    @yangzw/codelint-webpack  webpack 插件
+│   └── website/    @yangzw/codelint-website  官网（Next.js）
 ├── codelint.config.ts      本仓库自身的 Codelint 配置
 ├── pnpm-workspace.yaml     workspace 与 pnpm 行为配置
 ├── tsconfig.json           根 TypeScript 配置（仅根级脚本与配置，已排除 packages）
@@ -76,12 +76,12 @@ Codelint 是一个 Lint。将 Htmllint、Stylelint、Eslint、Markdownlint、Jso
 
 ## 跨包引用
 
-包之间的依赖在 `package.json` 里用 `workspace:*` 声明，安装依赖时 pnpm 即在 `node_modules/@codelint/*` 建立指向 `packages/*` 的软链；各包 `package.json` 的 `exports` 再把子路径指向构建后的 `dist`：
+包之间的依赖在 `package.json` 里用 `workspace:*` 声明，安装依赖时 pnpm 即在 `node_modules/@yangzw/codelint-*` 建立指向 `packages/*` 的软链；各包 `package.json` 的 `exports` 再把子路径指向构建后的 `dist`：
 
-- `@codelint/config/names`：只放校验器名单与配置文件名（`LINTER_NAMES`、`CONFIG_NAMES`）这类纯数据，不加载任何预设，供 `postinstall` 这类轻量脚本引用
-- `@codelint/config/ignores`：忽略规则常量（`BUILTIN_IGNORES`、`DEFAULT_IGNORES`、`LOCK_IGNORES`）
-- `@codelint/core/langs`：各包文案（如 `LINTER_TEXT`、`CONFIG_TEXT`）
-- `@codelint/core/light` 与 `@codelint/api/light`：轻量入口，只导出类型、文本工具（`findTrailingRegions`、`trimRegions`、`trimTrailingSpaces` 等）与文件归属判断，不加载 Eslint、Prettier 等重依赖；供 VS Code 插件主线程的诊断、行尾高亮、命令注册等使用
+- `@yangzw/codelint-config/names`：只放校验器名单与配置文件名（`LINTER_NAMES`、`CONFIG_NAMES`）这类纯数据，不加载任何预设，供 `postinstall` 这类轻量脚本引用
+- `@yangzw/codelint-config/ignores`：忽略规则常量（`BUILTIN_IGNORES`、`DEFAULT_IGNORES`、`LOCK_IGNORES`）
+- `@yangzw/codelint-core/langs`：各包文案（如 `LINTER_TEXT`、`CONFIG_TEXT`）
+- `@yangzw/codelint-core/light` 与 `@yangzw/codelint-api/light`：轻量入口，只导出类型、文本工具（`findTrailingRegions`、`trimRegions`、`trimTrailingSpaces` 等）与文件归属判断，不加载 Eslint、Prettier 等重依赖；供 VS Code 插件主线程的诊断、行尾高亮、命令注册等使用
 
 依赖方向为 `config` → `core` → `api` → `cli` / `vite` / `webpack` / `vscode`（`cli` 同时直接依赖 `core`）。
 
@@ -92,7 +92,7 @@ TypeScript 侧不再配置 `paths`，跨包引用一律按 Node 解析规则取�
 VS Code 插件把依赖原样随扩展分发，因此插件里的运行时行为与 CLI 完全一致，不会出现「编辑器里过了、CI 里没过」。装配由 `packages/vscode/build/packext.ts` 完成：
 
 1. 递归构建工作区（`pnpm -r --if-present run build`）
-2. 用 `pnpm --config.node-linker=hoisted --filter @codelint/vscode deploy --prod <临时目录>` 生成实体 `node_modules`
+2. 用 `pnpm --config.node-linker=hoisted --filter @yangzw/codelint-vscode deploy --prod <临时目录>` 生成实体 `node_modules`
 3. 把生成的 `node_modules` 移到 `dist/node_modules`
 4. 改写插件清单：`name` 为 `codelint`、`displayName` 为 `Codelint`、`main` 为 `./dist/extension.js`，`workspace:*` 依赖替换为当前版本号，并移除 `files` / `private` / `scripts` / `devDependencies`（清单改写逻辑在 `packages/vscode/build/manifest.ts`，有对应单测）
 5. 复制 `README.md`、`LICENSE` 与 `.vscodeignore`，用 `vsce package --no-dependencies`（或 `publish`）打包

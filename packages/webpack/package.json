@@ -1,5 +1,5 @@
 {
-	"name": "@codelint/webpack",
+	"name": "@yangzw/codelint-webpack",
 	"version": "1.0.0",
 	"description": "Codelint Webpack Plugin",
 	"keywords": [
@@ -40,7 +40,7 @@
 		"purge": "rm -rf dist node_modules"
 	},
 	"dependencies": {
-		"@codelint/api": "workspace:*"
+		"@yangzw/codelint-api": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/node": "26.6.12",

@@ -1,5 +1,5 @@
 {
-	"name": "@codelint/cli",
+	"name": "@yangzw/codelint-cli",
 	"version": "1.0.0",
 	"description": "Codelint CLI",
 	"keywords": [
@@ -52,8 +52,8 @@
 		"purge": "rm -rf dist node_modules"
 	},
 	"dependencies": {
-		"@codelint/api": "workspace:*",
-		"@codelint/core": "workspace:*",
+		"@yangzw/codelint-api": "workspace:*",
+		"@yangzw/codelint-core": "workspace:*",
 		"chalk": "6.0.1",
 		"commander": "15.1.0",
 		"figures": "6.1.0",

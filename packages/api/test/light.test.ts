@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { findTrailingRegions, getLinterNamesForFile, isFormatTarget, isLinterFile, isLockFile, isPrettierFile, isPrettierScope, keepsFieldOrder, trimRegions, trimTrailingSpaces, LINTER_NAMES } from "../src/light";
 
-describe("@codelint/api/light 轻量入口", () => {
+describe("@yangzw/codelint-api/light 轻量入口", () => {
 	it("转导出全部校验器名称", () => {
 		expect(LINTER_NAMES).toEqual([
 			"eslint",

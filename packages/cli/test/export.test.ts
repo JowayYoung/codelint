@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { eslintConfig, runCodelint, runCodelintText, runLinters } from "../src/export";
 
-describe("@codelint/cli 对外 API", () => {
+describe("@yangzw/codelint-cli 对外 API", () => {
 	it("转导出 api 的校验能力", () => {
 		expect(runCodelint).toBeTypeOf("function");
 		expect(runCodelintText).toBeTypeOf("function");

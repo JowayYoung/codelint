@@ -4,7 +4,7 @@ export default defineConfig({
 	test: {
 		hookTimeout: 60000,
 		include: ["test/**/*.test.ts"],
-		name: "@codelint/cli",
+		name: "@yangzw/codelint-cli",
 		testTimeout: 60000
 	}
 });

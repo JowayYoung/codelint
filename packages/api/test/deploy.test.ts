@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CONFIG_NAMES } from "@codelint/config/names";
+import { CONFIG_NAMES } from "@yangzw/codelint-config/names";
 import { describe, expect, it } from "vitest";
 
 import { deployConfig, detectFormat, findProjectRoot, resolveTypeSource } from "../src/deploy";
@@ -73,16 +73,16 @@ describe("findProjectRoot", () => {
 });
 
 describe("resolveTypeSource", () => {
-	it("优先识别 @codelint/cli", () => {
+	it("优先识别 @yangzw/codelint-cli", () => {
 		const root = createProject({
-			"node_modules/@codelint/api/package.json": "{}",
-			"node_modules/@codelint/cli/package.json": "{}"
+			"node_modules/@yangzw/codelint-api/package.json": "{}",
+			"node_modules/@yangzw/codelint-cli/package.json": "{}"
 		});
-		expect(resolveTypeSource(root)).toBe("@codelint/cli");
+		expect(resolveTypeSource(root)).toBe("@yangzw/codelint-cli");
 	});
-	it("只有 api 时识别 @codelint/api", () => {
-		const root = createProject({ "node_modules/@codelint/api/package.json": "{}" });
-		expect(resolveTypeSource(root)).toBe("@codelint/api");
+	it("只有 api 时识别 @yangzw/codelint-api", () => {
+		const root = createProject({ "node_modules/@yangzw/codelint-api/package.json": "{}" });
+		expect(resolveTypeSource(root)).toBe("@yangzw/codelint-api");
 	});
 	it("都没装时返回 null", () => {
 		const root = createProject();
@@ -101,13 +101,13 @@ describe("deployConfig", () => {
 	});
 	it("生成的文件带可解析的类型导入", () => {
 		const root = createProject({
-			"node_modules/@codelint/cli/package.json": "{}",
+			"node_modules/@yangzw/codelint-cli/package.json": "{}",
 			"package.json": "{}",
 			"tsconfig.json": "{}"
 		});
 		const result = deployConfig({ root });
 		const content = readFileSync(result.path, "utf8");
-		expect(content).toContain("import type { CodelintConfig } from \"@codelint/cli\";");
+		expect(content).toContain("import type { CodelintConfig } from \"@yangzw/codelint-cli\";");
 		expect(content).toContain("satisfies CodelintConfig;");
 	});
 	it("没有装任何包时不生成类型导入", () => {
@@ -154,12 +154,12 @@ describe("renderTemplate", () => {
 		}
 	});
 	it("TypeScript 模板按类型来源生成导入", () => {
-		expect(renderTemplate("ts", "@codelint/api")).toContain("import type { CodelintConfig } from \"@codelint/api\";");
-		expect(renderTemplate("ts", "@codelint/cli")).toContain("import type { CodelintConfig } from \"@codelint/cli\";");
+		expect(renderTemplate("ts", "@yangzw/codelint-api")).toContain("import type { CodelintConfig } from \"@yangzw/codelint-api\";");
+		expect(renderTemplate("ts", "@yangzw/codelint-cli")).toContain("import type { CodelintConfig } from \"@yangzw/codelint-cli\";");
 	});
 	it("非 TypeScript 模板不带类型导入", () => {
 		for (const format of ["json", "js", "yaml"] as const) {
-			expect(renderTemplate(format, "@codelint/cli")).not.toContain("import type");
+			expect(renderTemplate(format, "@yangzw/codelint-cli")).not.toContain("import type");
 		}
 	});
 	it("YAML 模板用两空格缩进", () => {

@@ -5,7 +5,7 @@ import { CodePanel, Reveal, SectionHeading } from "../widget";
 
 const STEPS = [
 	{
-		command: "npm i -D @codelint/cli",
+		command: "npm i -D @yangzw/codelint-cli",
 		desc: "安装即拥有一个 Lint（七个校验器）与一份默认配置，不需要再单独装 Eslint、Prettier 或任何插件。",
 		step: "01",
 		title: "安装"

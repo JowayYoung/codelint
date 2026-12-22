@@ -1,4 +1,4 @@
-import { prettierConfig } from "@codelint/config";
+import { prettierConfig } from "@yangzw/codelint-config";
 import { format, getFileInfo } from "prettier";
 
 import type { LinterContext, LinterResult, LintProblem, TextLintOptions, TextLintResult } from "../base";

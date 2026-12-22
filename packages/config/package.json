@@ -1,5 +1,5 @@
 {
-	"name": "@codelint/config",
+	"name": "@yangzw/codelint-config",
 	"version": "1.0.0",
 	"description": "Codelint Config",
 	"keywords": [

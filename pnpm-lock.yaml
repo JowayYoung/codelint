@@ -13,12 +13,6 @@ importers:
 
   .:
     devDependencies:
-      '@codelint/api':
-        specifier: workspace:*
-        version: link:packages/api
-      '@codelint/cli':
-        specifier: workspace:*
-        version: link:packages/cli
       '@commitlint/cli':
         specifier: 21.3.0
         version: 21.3.0(conventional-commits-parser@7.1.5)(typescript@6.0.3)
@@ -37,6 +31,12 @@ importers:
       '@vscode/vsce':
         specifier: 4.1.1
         version: 4.1.1(supports-color@8.1.1)
+      '@yangzw/codelint-api':
+        specifier: workspace:*
+        version: link:packages/api
+      '@yangzw/codelint-cli':
+        specifier: workspace:*
+        version: link:packages/cli
       commitizen:
         specifier: 6.1.0
         version: 6.1.0(@types/node@26.6.12)
@@ -58,10 +58,10 @@ importers:
 
   packages/api:
     dependencies:
-      '@codelint/config':
+      '@yangzw/codelint-config':
         specifier: workspace:*
         version: link:../config
-      '@codelint/core':
+      '@yangzw/codelint-core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -80,10 +80,10 @@ importers:
 
   packages/cli:
     dependencies:
-      '@codelint/api':
+      '@yangzw/codelint-api':
         specifier: workspace:*
         version: link:../api
-      '@codelint/core':
+      '@yangzw/codelint-core':
         specifier: workspace:*
         version: link:../core
       chalk:
@@ -208,7 +208,7 @@ importers:
 
   packages/core:
     dependencies:
-      '@codelint/config':
+      '@yangzw/codelint-config':
         specifier: workspace:*
         version: link:../config
       chalk:
@@ -265,7 +265,7 @@ importers:
 
   packages/vite:
     dependencies:
-      '@codelint/api':
+      '@yangzw/codelint-api':
         specifier: workspace:*
         version: link:../api
     devDependencies:
@@ -287,7 +287,7 @@ importers:
 
   packages/vscode:
     dependencies:
-      '@codelint/api':
+      '@yangzw/codelint-api':
         specifier: workspace:*
         version: link:../api
     devDependencies:
@@ -309,7 +309,7 @@ importers:
 
   packages/webpack:
     dependencies:
-      '@codelint/api':
+      '@yangzw/codelint-api':
         specifier: workspace:*
         version: link:../api
     devDependencies:

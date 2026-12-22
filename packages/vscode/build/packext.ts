@@ -19,7 +19,7 @@ function readManifest(): Manifest {
 }
 
 function buildWorkspace(): void {
-	const result = spawnSync("pnpm", ["--filter", "@codelint/vscode...", "--if-present", "run", "build"], {
+	const result = spawnSync("pnpm", ["--filter", "@yangzw/codelint-vscode...", "--if-present", "run", "build"], {
 		cwd: REPO,
 		stdio: "inherit"
 	});
@@ -29,7 +29,7 @@ function buildWorkspace(): void {
 }
 
 function deployPayload(): void {
-	const result = spawnSync("pnpm", ["--config.node-linker=hoisted", "--filter", "@codelint/vscode", "deploy", "--prod", PAYLOAD], {
+	const result = spawnSync("pnpm", ["--config.node-linker=hoisted", "--filter", "@yangzw/codelint-vscode", "deploy", "--prod", PAYLOAD], {
 		cwd: REPO,
 		encoding: "utf8",
 		stdio: "inherit"

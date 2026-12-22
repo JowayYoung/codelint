@@ -25,7 +25,7 @@ const api = vi.hoisted(() => ({
 	runCodelintText: vi.fn()
 }));
 
-vi.mock("@codelint/api", () => ({
+vi.mock("@yangzw/codelint-api", () => ({
 	runCodelintText: api.runCodelintText,
 	defaultCodelintConfig: () => ({}),
 	findConfigFile: () => null,

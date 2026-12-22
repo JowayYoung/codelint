@@ -31,7 +31,7 @@ const CI_SAMPLE = `<span class="text-[#46ec9d]">✔ Eslint 通过</span>
 <span class="text-[#ff8080]">✖ 发现 2 个问题（2 个错误，0 个警告）</span>
 <span class="text-[#62746b]">$ echo $?  →  1</span>`;
 
-const API_SAMPLE = `<span class="text-[#b3a6ff]">import</span> { runCodelintText } <span class="text-[#b3a6ff]">from</span> <span class="text-[#ffd08a]">"@codelint/api"</span>;
+const API_SAMPLE = `<span class="text-[#b3a6ff]">import</span> { runCodelintText } <span class="text-[#b3a6ff]">from</span> <span class="text-[#ffd08a]">"@yangzw/codelint-api"</span>;
 
 <span class="text-[#b3a6ff]">const</span> result = <span class="text-[#b3a6ff]">await</span> runCodelintText({
 	filePath: <span class="text-[#ffd08a]">"src/main.ts"</span>,
@@ -43,37 +43,37 @@ result.problems; <span class="text-[#62746b]">→ 剩余问题</span>`;
 const ADOPTIONS = [
 	{
 		desc: "一份 SKILL.md 告诉 AI 何时运行校验、怎么读输出、怎么修到退出码 0。写完即校验，错误不跨会话。",
-		meta: "@codelint/skill",
+		meta: "@yangzw/codelint-skill",
 		tag: "AI Skill",
 		title: "把规矩交给 AI"
 	},
 	{
 		desc: "一条 codelint 命令跑全部校验器，也可以单跑某一个，或指定文件与目录。",
-		meta: "@codelint/cli",
+		meta: "@yangzw/codelint-cli",
 		tag: "CLI",
 		title: "命令行"
 	},
 	{
 		desc: "runCodelint 校验整个项目，runCodelintText 校验一段文本并拿回修复结果。",
-		meta: "@codelint/api",
+		meta: "@yangzw/codelint-api",
 		tag: "Node API",
 		title: "程序化调用"
 	},
 	{
 		desc: "构建前跑一遍全量校验，发现 error 直接中断构建；dev 阶段改文件实时校验。",
-		meta: "@codelint/vite",
+		meta: "@yangzw/codelint-vite",
 		tag: "Vite",
 		title: "Vite 插件"
 	},
 	{
 		desc: "构建前全量校验，error 写入 compilation.errors 并让构建失败；dev/watch 阶段变更文件实时校验并写入 warnings。",
-		meta: "@codelint/webpack",
+		meta: "@yangzw/codelint-webpack",
 		tag: "webpack",
 		title: "webpack 插件"
 	},
 	{
 		desc: "打开即诊断，保存即修复，支持快速修复与行尾空格清理，一次保存合成一次撤销。",
-		meta: "@codelint/vscode",
+		meta: "@yangzw/codelint-vscode",
 		tag: "VS Code",
 		title: "编辑器扩展"
 	}
@@ -93,7 +93,7 @@ export function Feature(): ReactElement {
 						<div className="mt-6 rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-xs">
 							<p className="text-[#92a59b]">
 								<span className="text-[#46ec9d]">$</span>
-								{" npm i -D @codelint/cli"}
+								{" npm i -D @yangzw/codelint-cli"}
 							</p>
 							<div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
 								{TOOLS.map(tool => (

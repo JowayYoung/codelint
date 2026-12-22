@@ -48,7 +48,7 @@ describe("安装后自动生成配置", () => {
 		expect(result.stdout.trim()).toBe("");
 	});
 	it("位于 node_modules 内也能执行", async() => {
-		const root = join(mkdtempSync(join(tmpdir(), "codelint-postinstall-")), "node_modules", "@codelint", "api");
+		const root = join(mkdtempSync(join(tmpdir(), "codelint-postinstall-")), "node_modules", "@yangzw", "codelint-api");
 		const dir = createLayout([
 			"export const deployConfig = () => ({",
 			"\tcreated: true,",

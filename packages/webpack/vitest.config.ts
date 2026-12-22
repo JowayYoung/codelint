@@ -4,7 +4,7 @@ export default defineConfig({
 	test: {
 		hookTimeout: 60000,
 		include: ["test/**/*.test.ts"],
-		name: "@codelint/webpack",
+		name: "@yangzw/codelint-webpack",
 		testTimeout: 60000
 	}
 });

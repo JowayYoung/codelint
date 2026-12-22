@@ -1,5 +1,5 @@
 import { parentPort } from "node:worker_threads";
-import { runCodelintText } from "@codelint/api";
+import { runCodelintText } from "@yangzw/codelint-api";
 
 import type { LintRequest, LintResponse } from "./protocol";
 import { ConfigService } from "./config";

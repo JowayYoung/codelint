@@ -1,5 +1,5 @@
-import type { TrailingRegion } from "@codelint/api/light";
-import { findTrailingRegions, isLockFile } from "@codelint/api/light";
+import type { TrailingRegion } from "@yangzw/codelint-api/light";
+import { findTrailingRegions, isLockFile } from "@yangzw/codelint-api/light";
 import * as vscode from "vscode";
 
 const MAX_HIGHLIGHT_LENGTH = 1_000_000;

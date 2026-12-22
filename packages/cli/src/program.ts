@@ -1,8 +1,8 @@
-import type { LinterName } from "@codelint/api";
+import type { LinterName } from "@yangzw/codelint-api";
 import { resolve } from "node:path";
 import { exit } from "node:process";
-import { deployConfig, reportLinter, reportSummary, runLinters, LINTER_NAMES } from "@codelint/api";
-import { LINTER_TEXT } from "@codelint/core/langs";
+import { deployConfig, reportLinter, reportSummary, runLinters, LINTER_NAMES } from "@yangzw/codelint-api";
+import { LINTER_TEXT } from "@yangzw/codelint-core/langs";
 import Chalk from "chalk";
 import { Command } from "commander";
 

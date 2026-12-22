@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadCodelintConfig, resolveCodelintConfig } from "@codelint/core";
+import { loadCodelintConfig, resolveCodelintConfig } from "@yangzw/codelint-core";
 import { describe, expect, it } from "vitest";
 
 import { deployConfig } from "../src/deploy";
@@ -52,7 +52,7 @@ describe("生成的配置文件可以直接被读取", () => {
 		const root = createProject();
 		const path = join(root, "codelint.config.ts");
 		writeFileSync(path, [
-			"import type { CodelintConfig } from \"@codelint/api\";",
+			"import type { CodelintConfig } from \"@yangzw/codelint-api\";",
 			"",
 			"export default {",
 			"\teslint: {",

@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build website
-        run: pnpm --filter @codelint/website run build
+        run: pnpm --filter @yangzw/codelint-website run build
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

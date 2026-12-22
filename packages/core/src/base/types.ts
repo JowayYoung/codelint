@@ -1,4 +1,4 @@
-import type { LinterName } from "@codelint/config/names";
+import type { LinterName } from "@yangzw/codelint-config/names";
 
 type LintSeverity = "error" | "warning";
 

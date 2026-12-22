@@ -1,6 +1,6 @@
 import type { LintResult as StylelintResult } from "stylelint";
 import { join } from "node:path";
-import { stylelintConfig } from "@codelint/config";
+import { stylelintConfig } from "@yangzw/codelint-config";
 import Stylelint from "stylelint";
 
 import type { LinterContext, LinterResult, LintProblem, TextLintOptions, TextLintResult } from "../base";

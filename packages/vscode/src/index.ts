@@ -1,7 +1,7 @@
-import type { LinterName } from "@codelint/api/light";
+import type { LinterName } from "@yangzw/codelint-api/light";
 import type { TextDocument } from "vscode";
 import { dirname } from "node:path";
-import { LINTER_NAMES } from "@codelint/api/light";
+import { LINTER_NAMES } from "@yangzw/codelint-api/light";
 import * as vscode from "vscode";
 
 import { LintClient } from "./client";

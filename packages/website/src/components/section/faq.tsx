@@ -26,7 +26,7 @@ const FAQS = [
 		question: "会读项目里原有的 .eslintrc 或 .prettierrc 吗？"
 	},
 	{
-		answer: "安装 @codelint/skill 后，把包里的 SKILL.md 放到 AI 助手读取技能说明的位置。它会告诉 AI 在本次会话代码写完时统一运行 codelint，把剩余问题修到退出码为 0 再结束任务。任何能读取技能说明的 AI 助手都可以按这份说明工作。",
+		answer: "安装 @yangzw/codelint-skill 后，把包里的 SKILL.md 放到 AI 助手读取技能说明的位置。它会告诉 AI 在本次会话代码写完时统一运行 codelint，把剩余问题修到退出码为 0 再结束任务。任何能读取技能说明的 AI 助手都可以按这份说明工作。",
 		question: "AI 写代码时怎么用它？"
 	},
 	{

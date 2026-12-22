@@ -1,7 +1,7 @@
-import type { LinterName } from "@codelint/config/names";
+import type { LinterName } from "@yangzw/codelint-config/names";
 import { basename, extname, matchesGlob } from "node:path";
-import { LOCK_IGNORES } from "@codelint/config/ignores";
-import { LINTER_NAMES } from "@codelint/config/names";
+import { LOCK_IGNORES } from "@yangzw/codelint-config/ignores";
+import { LINTER_NAMES } from "@yangzw/codelint-config/names";
 
 const FIELD_ORDER_FILES = ["package.json"];
 

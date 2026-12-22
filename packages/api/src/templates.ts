@@ -1,4 +1,4 @@
-import { LINTER_NAMES } from "@codelint/config/names";
+import { LINTER_NAMES } from "@yangzw/codelint-config/names";
 
 type ConfigFormat = "json" | "js" | "ts" | "yaml";
 
@@ -9,7 +9,7 @@ const FILE_NAMES: Record<ConfigFormat, string> = {
 	yaml: "codelint.config.yaml"
 };
 
-const TYPE_SOURCES = ["@codelint/cli", "@codelint/api"];
+const TYPE_SOURCES = ["@yangzw/codelint-cli", "@yangzw/codelint-api"];
 
 const SECTIONS = LINTER_NAMES.map(name => `\t${name}: {\n\t\tenable: true,\n\t\tignores: []\n\t}`).join(",\n");
 

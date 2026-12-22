@@ -1,4 +1,4 @@
-import type { CodelintConfig } from "@codelint/api";
+import type { CodelintConfig } from "@yangzw/codelint-api";
 
 export default {
 	eslint: {

@@ -1,5 +1,5 @@
 {
-	"name": "@codelint/vite",
+	"name": "@yangzw/codelint-vite",
 	"version": "1.0.0",
 	"description": "Codelint Vite Plugin",
 	"keywords": [
@@ -40,7 +40,7 @@
 		"purge": "rm -rf dist node_modules"
 	},
 	"dependencies": {
-		"@codelint/api": "workspace:*"
+		"@yangzw/codelint-api": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/node": "26.6.12",

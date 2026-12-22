@@ -1,4 +1,4 @@
-import type { LintProblem } from "@codelint/api/light";
+import type { LintProblem } from "@yangzw/codelint-api/light";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createDocument, createUri, diagnosticCollections, executedCommands, fireChangeConfiguration, fireCloseDocument, fireOpenDocument, fireSaveDocument, fireTextChange, registeredCommands, resetStub, setSetting, statusMessages, window, workspace } from "./stub/vscode";
