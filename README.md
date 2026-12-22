@@ -71,7 +71,7 @@ export default {
 | `.md` `.markdown` | Markdownlint |
 | `.json` `.jsonc` | Jsonlint |
 | `.yaml` `.yml` | Yamllint |
-| `.json5` `.graphql` `.pcss` `.postcss` `.wxs` 等 94 个扩展名称，以及 `README` `.prettierrc` `.babelrc` 等 30 个文件名 | Prettier |
+| `.json5` `.graphql` `.pcss` `.postcss` `.wxs` 等 95 个扩展名称，以及 `README` `.prettierrc` `.babelrc` 等 30 个文件名 | Prettier |
 | `.log` `.text` `.txt` 及其他未被任何 Linter 认领的文件 | 无 |
 
 Linter 叠加时按固定顺序执行：`Eslint → Stylelint → Markdownlint → Jsonlint → Yamllint → Htmllint → Prettier`，随后由 Format 阶段统一兜底。Prettier 只接管没有被其他 Linter 认领的文件，所以 `.json`、`.md`、`.html` 不会被它重复处理；完整名单见 [packages/core/src/base/match.ts](packages/core/src/base/match.ts)。

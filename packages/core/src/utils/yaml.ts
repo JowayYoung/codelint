@@ -20,10 +20,6 @@ interface YamlFormatResult {
 	warnings: YamlFormatError[]
 }
 
-interface YamlFormatOptions {
-	format?: boolean
-}
-
 const YAML_OPTIONS = {
 	indent: 2,
 	lineWidth: 0,
@@ -133,7 +129,7 @@ function toError(error: unknown): YamlFormatError {
 	};
 }
 
-async function formatYaml(text: string, options: YamlFormatOptions = {}): Promise<YamlFormatResult> {
+async function formatYaml(text: string): Promise<YamlFormatResult> {
 	const docs = parseAllDocuments(text, { prettyErrors: true, uniqueKeys: true });
 	const errors: YamlFormatError[] = [];
 	const warnings: YamlFormatError[] = [];
@@ -146,9 +142,6 @@ async function formatYaml(text: string, options: YamlFormatOptions = {}): Promis
 		}
 	}
 	if (errors.length > 0) {
-		return { content: text, errors, warnings };
-	}
-	if (options.format === false) {
 		return { content: text, errors, warnings };
 	}
 	try {
@@ -166,5 +159,5 @@ async function formatYaml(text: string, options: YamlFormatOptions = {}): Promis
 	}
 }
 
-export type { YamlFormatError, YamlFormatOptions, YamlFormatResult, YamlPosition };
+export type { YamlFormatError, YamlFormatResult, YamlPosition };
 export { formatYaml };

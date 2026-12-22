@@ -165,4 +165,16 @@ describe("CodelintWebpackPlugin dev 模式", () => {
 		});
 		expect(compilation.warnings.length).toBe(0);
 	});
+	it("文件已被删除时跳过且不影响其它文件", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const compilation = await runPlugin(root, {}, {
+			modifiedFiles: new Set([join(root, "deleted.ts"), join(root, "a.ts")]),
+			watchMode: true
+		});
+		expect(compilation.warnings.length).toBe(1);
+		expect(compilation.warnings[0].message).toContain("no-unused-vars");
+	});
 });

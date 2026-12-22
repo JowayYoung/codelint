@@ -29,10 +29,9 @@ ${LINTER_NAMES.map(name => `\t"${name}": {\n\t\t"enable": true,\n\t\t"ignores": 
 
 const YAML_TEMPLATE = LINTER_NAMES.map(name => `${name}:\n  enable: true\n  ignores: []`).join("\n");
 
-const TEMPLATES: Record<ConfigFormat, string> = {
+const TEMPLATES: Record<Exclude<ConfigFormat, "ts">, string> = {
 	js: JS_TEMPLATE,
 	json: JSON_TEMPLATE,
-	ts: TS_BODY,
 	yaml: YAML_TEMPLATE
 };
 

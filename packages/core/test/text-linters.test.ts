@@ -159,6 +159,26 @@ describe("runYamllintText", () => {
 		expect(result.content).toBe(text);
 		expect(result.fixed).toBe(false);
 	});
+	it("只校验模式会标记出需要修复", async() => {
+		const dir = createFixture();
+		const result = await runYamllintText({
+			cwd: dir,
+			filePath: join(dir, "a.yaml"),
+			fix: false,
+			text: "b: 1\na: 2\n"
+		});
+		expect(result.needsFix).toBe(true);
+	});
+	it("只校验模式在内容已规范时不会标记需要修复", async() => {
+		const dir = createFixture();
+		const result = await runYamllintText({
+			cwd: dir,
+			filePath: join(dir, "a.yaml"),
+			fix: false,
+			text: "a: 2\nb: 1"
+		});
+		expect(result.needsFix).toBe(false);
+	});
 	it("语法错误会被报出且不修改内容", async() => {
 		const dir = createFixture();
 		const text = "a: [1,\n";

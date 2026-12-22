@@ -22,6 +22,14 @@ function isInside(cwd: string, filePath: string): boolean {
 	return path === "" || !path.startsWith("..") && !isAbsolute(path);
 }
 
+async function readFileSafe(filePath: string): Promise<string | null> {
+	try {
+		return await readFile(filePath, "utf8");
+	} catch {
+		return null;
+	}
+}
+
 async function lintProject(cwd: string, files: string[] | undefined): Promise<LintOutcome> {
 	try {
 		return { failed: false, message: "", result: await runCodelint({ cwd, files }) };
@@ -60,7 +68,10 @@ function codelint(options: CodelintViteOptions = {}): Plugin {
 				return;
 			}
 			try {
-				const text = await readFile(context.file, "utf8");
+				const text = await readFileSafe(context.file);
+				if (text === null) {
+					return;
+				}
 				const config = await loadProjectConfig(cwd);
 				const result = await runCodelintText({
 					config,

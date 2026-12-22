@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const harness = vi.hoisted(() => ({
@@ -125,5 +125,24 @@ describe("命令行执行", () => {
 		});
 		await run(["--config", join(dir, "custom.json"), "--root", dir]);
 		expect(harness.exits).toEqual([0]);
+	});
+	it("相对路径在当前目录找不到时会回退到根目录解析", async() => {
+		const dir = createFixture({
+			"codelint.config.json": JSON.stringify({ eslint: { enable: true } }),
+			"src/only-here.ts": "debugger;\n"
+		});
+		await run(["--root", dir, "src/only-here.ts"]);
+		expect(logs.some(log => log.includes("路径不存在"))).toBe(false);
+		expect(logs.some(log => log.includes("debugger"))).toBe(true);
+	});
+	it("相对路径会按当前目录解析", async() => {
+		const dir = createFixture({
+			"codelint.config.json": JSON.stringify({ eslint: { enable: true } }),
+			"src/only-here.ts": "debugger;\n"
+		});
+		const target = relative(process.cwd(), join(dir, "src/only-here.ts"));
+		await run(["--root", dir, target]);
+		expect(logs.some(log => log.includes("路径不存在"))).toBe(false);
+		expect(logs.some(log => log.includes("debugger"))).toBe(true);
 	});
 });

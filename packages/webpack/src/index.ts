@@ -32,6 +32,14 @@ async function lintBuild(cwd: string, files: string[] | undefined, compilation: 
 	}
 }
 
+async function readFileSafe(filePath: string): Promise<string | null> {
+	try {
+		return await readFile(filePath, "utf8");
+	} catch {
+		return null;
+	}
+}
+
 async function lintDev(cwd: string, files: string[], compilation: Compilation): Promise<void> {
 	try {
 		const config = await loadProjectConfig(cwd);
@@ -39,7 +47,10 @@ async function lintDev(cwd: string, files: string[], compilation: Compilation): 
 			if (!isInside(cwd, file)) {
 				continue;
 			}
-			const text = await readFile(file, "utf8");
+			const text = await readFileSafe(file);
+			if (text === null) {
+				continue;
+			}
 			const result = await runCodelintText({
 				config,
 				cwd,

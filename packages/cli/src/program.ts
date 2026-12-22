@@ -1,5 +1,6 @@
 import type { LinterName } from "@yangzw/codelint-api";
-import { resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { isAbsolute, resolve } from "node:path";
 import { exit } from "node:process";
 import { deployConfig, reportLinter, reportSummary, runLinters, LINTER_NAMES } from "@yangzw/codelint-api";
 import { LINTER_TEXT } from "@yangzw/codelint-core/langs";
@@ -15,13 +16,21 @@ interface CliOptions {
 	root: string
 }
 
+function resolvePath(root: string, target: string): string {
+	const absolute = resolve(target);
+	if (isAbsolute(target) || existsSync(absolute)) {
+		return absolute;
+	}
+	return resolve(root, target);
+}
+
 async function runLintersWithReport(files: string[], options: CliOptions, linters?: LinterName[]): Promise<void> {
 	const cwd = resolve(options.root);
 	try {
 		const reports = await runLinters({
-			configPath: options.config,
+			configPath: options.config ? resolvePath(cwd, options.config) : undefined,
 			cwd,
-			files,
+			files: files.map(file => resolvePath(cwd, file)),
 			linters
 		});
 		if (!options.quiet) {

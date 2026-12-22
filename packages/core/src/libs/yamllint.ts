@@ -3,7 +3,7 @@ import { formatYaml, readTextFile, writeTextFile } from "../utils";
 
 async function runYamllintText(options: TextLintOptions): Promise<TextLintResult> {
 	const fix = options.fix ?? true;
-	const result = await formatYaml(options.text, { format: fix });
+	const result = await formatYaml(options.text);
 	const problems: LintProblem[] = [];
 	for (const error of result.errors) {
 		problems.push({
@@ -30,7 +30,7 @@ async function runYamllintText(options: TextLintOptions): Promise<TextLintResult
 	return {
 		content: fixed ? result.content : options.text,
 		fixed,
-		needsFix: fix ? fixable : undefined,
+		needsFix: fixable,
 		problems
 	};
 }

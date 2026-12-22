@@ -221,6 +221,10 @@ describe("isLinterFile", () => {
 		expect(isPrettierFile("/a/CITATION.cff")).toBe(true);
 		expect(isPrettierFile("/a/.prettierrc")).toBe(true);
 	});
+	it("prettier 会接管 mdx 文件", () => {
+		expect(isPrettierFile("/a/b.mdx")).toBe(true);
+		expect(isPrettierFile("/a/b.md")).toBe(false);
+	});
 });
 
 describe("getLinterNamesForFile", () => {
@@ -233,5 +237,6 @@ describe("getLinterNamesForFile", () => {
 		expect(getLinterNamesForFile("/a/b.md")).toEqual(["markdownlint"]);
 		expect(getLinterNamesForFile("/a/b.yml")).toEqual(["yamllint"]);
 		expect(getLinterNamesForFile("/a/b.json5")).toEqual(["prettier"]);
+		expect(getLinterNamesForFile("/a/b.mdx")).toEqual(["prettier"]);
 	});
 });
