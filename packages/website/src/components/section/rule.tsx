@@ -5,7 +5,7 @@ import { Reveal, SectionHeading } from "../widget";
 
 const BUILTIN_RULES = [
 	{
-		desc: "import 分组排序：node: 内置 → 第三方 → 自有模块，type 导入在前；命名成员按绑定名分 PascalCase → camelCase → UPPER_SNAKE 并按字母升序，内联 type 成员拆成独立语句。",
+		desc: "import 分组排序：外部类型（node: → @scope → 第三方）→ 外部值 → 内部类型（@/ → 相对路径）→ 内部值 → 副作用样式导入，外部组与内部组之间空一行；命名成员按绑定名分 PascalCase → camelCase → UPPER_SNAKE 并按字母升序，内联 type 成员拆成独立语句。",
 		name: "codelint/sort-imports"
 	},
 	{

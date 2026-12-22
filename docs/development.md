@@ -113,7 +113,7 @@ VS Code 插件把依赖原样随扩展分发，因此插件里的运行时行为
 
 ## TypeScript 说明
 
-- **TypeScript 版本**：`typescript-eslint@8.76.0` 的 peer 依赖要求 `typescript >= 4.8.4 < 6.1.0`，所以本项目锁的是 `typescript@6.0.3`，不使用 7.x
+- **TypeScript 版本**：`typescript-eslint@8.77.0` 的 peer 依赖要求 `typescript >= 4.8.4 < 6.1.0`，所以本项目锁的是 `typescript@6.0.3`，不使用 7.x
 - **类型感知**：配置继承 `eslint-config-love@158`（其内置 `projectService` 类型感知规则）。`packages/core/src/utils/tsconfig.ts` 从校验根目录向上查找 `tsconfig.json`，并用 TypeScript API 解析它收录的文件；`packages/core/src/libs/eslint.ts` 对被 `tsconfig.json` 收录的文件使用 `typed` 模式，其余文件与找不到 `tsconfig.json` 的项目追加 `TypescriptEslint.configs.disableTypeChecked` 关闭类型感知规则。首次 `typed` 校验需要构建 TypeScript 程序，耗时较长，结果按 `cwd`、模式与 `fix` 开关缓存
 
 ## 忽略规则与文件归属
