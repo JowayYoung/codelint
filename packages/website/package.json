@@ -34,7 +34,7 @@
 	},
 	"dependencies": {
 		"cn": "0.5.2",
-		"lucide-react": "1.94.0",
+		"lucide-react": "1.95.0",
 		"motion": "15.0.3",
 		"next": "16.5.3",
 		"react": "19.3.1",

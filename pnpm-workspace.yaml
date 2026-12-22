@@ -3,10 +3,36 @@ allowBuilds:
   esbuild: true
 injectWorkspacePackages: true
 minimumReleaseAgeExclude:
-  - webpack@5.114.1
+  - webpack@5.114.1 || 5.114.2
+  - "@typescript-eslint/eslint-plugin@8.77.0"
+  - "@typescript-eslint/parser@8.77.0"
+  - "@typescript-eslint/project-service@8.77.0"
+  - "@typescript-eslint/scope-manager@8.77.0"
+  - "@typescript-eslint/tsconfig-utils@8.77.0"
+  - "@typescript-eslint/type-utils@8.77.0"
+  - "@typescript-eslint/types@8.77.0"
+  - "@typescript-eslint/typescript-estree@8.77.0"
+  - "@typescript-eslint/utils@8.77.0"
+  - "@typescript-eslint/visitor-keys@8.77.0"
+  - eslint-plugin-vue@10.14.0
+  - globals@17.15.1
+  - lucide-react@1.95.0
+  - typescript-eslint@8.77.0
 overrides:
+  "@typescript-eslint/eslint-plugin": "8.77.0"
+  "@typescript-eslint/parser": "8.77.0"
+  "@typescript-eslint/project-service": "8.77.0"
+  "@typescript-eslint/scope-manager": "8.77.0"
+  "@typescript-eslint/tsconfig-utils": "8.77.0"
+  "@typescript-eslint/type-utils": "8.77.0"
+  "@typescript-eslint/types": "8.77.0"
+  "@typescript-eslint/typescript-estree": "8.77.0"
+  "@typescript-eslint/utils": "8.77.0"
+  "@typescript-eslint/visitor-keys": "8.77.0"
+  "eslint-config-love>typescript-eslint": "8.77.0"
   "eslint-plugin-react>eslint:peer": "10"
   "eslint-plugin-sort-properties>eslint:peer": "10"
+  "typescript-eslint": "8.77.0"
 packages:
   - "packages/*"
 saveExact: true
