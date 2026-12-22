@@ -3,11 +3,11 @@
 import type { ReactElement } from "react";
 import { cn } from "cn";
 import { ArrowRight } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { GITHUB_URL, NAV_LINKS, SITE_BASE_PATH } from "../../lib";
-import { MobileNav } from "../widget";
+import { MobileNav, usePrefersReducedMotion } from "../widget";
 
 const SCROLL_OFFSET = 96;
 const SCROLL_THRESHOLD = 12;
@@ -69,7 +69,7 @@ function GitHubMark(): ReactElement {
 
 export function Header(): ReactElement {
 	const { active, scrolled } = useScrollState();
-	const reduced = useReducedMotion();
+	const reduced = usePrefersReducedMotion();
 	return (
 		<motion.header
 			animate={{ opacity: 1 }}

@@ -1,7 +1,9 @@
 "use client";
 
 import type { ReactElement, ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+
+import { usePrefersReducedMotion } from "./use-reduced-motion";
 
 const TAGS = {
 	article: motion.article,
@@ -27,7 +29,7 @@ interface RevealProps {
 }
 
 function Reveal({ as = "div", children, className, delay = 0, y = 18 }: RevealProps): ReactElement {
-	const reduced = useReducedMotion();
+	const reduced = usePrefersReducedMotion();
 	const Component = TAGS[as] as typeof motion.div;
 	const initial = reduced ? false : { opacity: 0, y };
 	const transition = reduced ? { duration: 0 } : { delay, duration: 0.7, ease: [0.16, 1, 0.3, 1] as const };

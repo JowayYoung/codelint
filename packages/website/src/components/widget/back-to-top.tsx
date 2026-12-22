@@ -2,14 +2,16 @@
 
 import type { ReactElement } from "react";
 import { ArrowUp } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+
+import { usePrefersReducedMotion } from "./use-reduced-motion";
 
 const VISIBLE_SCREENS = 1.5;
 
 export function BackToTop(): ReactElement {
 	const [visible, setVisible] = useState(false);
-	const reduced = useReducedMotion();
+	const reduced = usePrefersReducedMotion();
 	useEffect(() => {
 		let frame = 0;
 		function sync(): void {

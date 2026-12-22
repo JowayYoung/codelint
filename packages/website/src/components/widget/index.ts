@@ -6,3 +6,4 @@ export * from "./loop-console";
 export * from "./mobile-nav";
 export * from "./reveal";
 export * from "./section-heading";
+export * from "./use-reduced-motion";

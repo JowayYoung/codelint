@@ -3,10 +3,10 @@
 import type { ReactElement } from "react";
 import { cn } from "cn";
 import { Plus } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
-import { Reveal, SectionHeading } from "../widget";
+import { Reveal, SectionHeading, usePrefersReducedMotion } from "../widget";
 
 const FAQS = [
 	{
@@ -45,7 +45,7 @@ const FAQS = [
 
 export function Faq(): ReactElement {
 	const [open, setOpen] = useState<number | null>(null);
-	const reduced = useReducedMotion();
+	const reduced = usePrefersReducedMotion();
 	return (
 		<section className="border-t border-white/[0.06] py-24 sm:py-32" id="faq">
 			<div className="shell">

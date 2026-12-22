@@ -3,10 +3,11 @@
 import type { ReactElement } from "react";
 import { cn } from "cn";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
 import { GITHUB_URL, NAV_LINKS } from "../../lib";
+import { usePrefersReducedMotion } from "./use-reduced-motion";
 
 interface MobileNavProps {
 	activeHref?: string
@@ -14,7 +15,7 @@ interface MobileNavProps {
 
 export function MobileNav({ activeHref }: MobileNavProps): ReactElement {
 	const [open, setOpen] = useState(false);
-	const reduced = useReducedMotion();
+	const reduced = usePrefersReducedMotion();
 	function handleClose(): void {
 		setOpen(false);
 	}

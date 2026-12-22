@@ -3,8 +3,10 @@
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "cn";
 import { Check, Terminal } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useState } from "react";
+
+import { usePrefersReducedMotion } from "./use-reduced-motion";
 
 const STEPS = ["AI 生成", "Codelint 校验", "自动修复", "复检通过"];
 
@@ -38,22 +40,6 @@ const CLEAN_LINES = [
 const PHASE_DURATIONS = [2000, 2500, 1900, 2300];
 const PROGRESS = [10, 42, 74, 100];
 
-function subscribeMotion(onChange: () => void): () => void {
-	const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-	query.addEventListener("change", onChange);
-	return () => {
-		query.removeEventListener("change", onChange);
-	};
-}
-
-function getMotionSnapshot(): boolean {
-	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function getServerMotionSnapshot(): boolean {
-	return false;
-}
-
 function SuccessLine({ children }: { children: ReactNode }): ReactElement {
 	return (
 		<p className="flex items-center gap-1.5 text-[#46ec9d]">
@@ -65,8 +51,7 @@ function SuccessLine({ children }: { children: ReactNode }): ReactElement {
 
 export function LoopConsole(): ReactElement {
 	const [phase, setPhase] = useState(0);
-	const reducedMedia = useSyncExternalStore(subscribeMotion, getMotionSnapshot, getServerMotionSnapshot);
-	const reduced = Boolean(useReducedMotion()) || reducedMedia;
+	const reduced = usePrefersReducedMotion();
 	useEffect(() => {
 		if (reduced) {
 			return;

@@ -3,8 +3,10 @@
 import type { ReactElement } from "react";
 import { cn } from "cn";
 import { CircleAlert, CircleCheck, WandSparkles } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+
+import { usePrefersReducedMotion } from "./use-reduced-motion";
 
 interface FixSample {
 	after: string
@@ -115,7 +117,7 @@ const PANEL_HEAD_CLASS = "flex items-center gap-2 border-b border-white/[0.06] p
 
 export function FixTabs(): ReactElement {
 	const [active, setActive] = useState("ts");
-	const reduced = useReducedMotion();
+	const reduced = usePrefersReducedMotion();
 	const sample = FIX_SAMPLES.find(item => item.id === active) ?? FIX_SAMPLES[0];
 	const pillTransition = reduced ? { duration: 0 } : { bounce: 0.2, duration: 0.45, type: "spring" as const };
 	return (

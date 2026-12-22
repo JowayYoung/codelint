@@ -3,8 +3,10 @@
 import type { ReactElement } from "react";
 import { cn } from "cn";
 import { Check, Copy, TriangleAlert } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+
+import { usePrefersReducedMotion } from "./use-reduced-motion";
 
 interface CopyButtonProps {
 	className?: string
@@ -27,7 +29,7 @@ const STATUS_ICON = {
 
 export function CopyButton({ className, command }: CopyButtonProps): ReactElement {
 	const [status, setStatus] = useState<CopyStatus>("idle");
-	const reduced = useReducedMotion();
+	const reduced = usePrefersReducedMotion();
 	useEffect(() => {
 		if (status === "idle") {
 			return;
