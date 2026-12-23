@@ -1,6 +1,6 @@
 <!--
   Codelint 标识：左侧是被校验的代码行，右侧是一枚判定通过的勾。
-  public/logo-dark.svg 与 public/icon.png 与插件图标同源。
+  这份是浅底版，给深色界面用，与 packages/vscode 的同名文件同一套配色；默认版见 public/logo.svg。
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-label="Codelint">
 	<title>Codelint</title>

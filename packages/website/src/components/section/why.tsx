@@ -8,11 +8,11 @@ const REASONS = [
 		title: "风格漂移，比人写时代更快"
 	},
 	{
-		body: "Prompt 会被遗忘，配置文件会各自为政。Codelint 将规则与预设全部内置，不读取项目里任何与校验相关的配置文件，所有仓库、所有 AI 共用同一把尺。",
+		body: "Prompt 会被遗忘，配置文件会各自为政。Codelint 将规则与预设全部内置，不读取项目里任何与校验相关的配置文件，所有仓库、所有 AI 默认用同一把尺；要改也只改配置里的开关与忽略路径。",
 		title: "规矩要写死在工具里，而不是提示词里"
 	},
 	{
-		body: "配合 @yangzw/codelint-skill，AI 写完代码后自己校验、自动修复、复检到退出码 0。屎山也许还会长，但是至少从源头上少了很多。",
+		body: "配合 @yangzw/codelint-skill，AI 写完代码后自己校验、自动修复、复检到退出码 0。修不完的当场列出来，不用等到下一个会话才发现。",
 		title: "让 AI 自己闭环，错误不跨会话"
 	}
 ];
@@ -33,14 +33,12 @@ export function Why(): ReactElement {
 							<p className="mt-6 max-w-md text-[15px] leading-[1.85] text-[#92a59b]">
 								当代码绝大多数由 AI 生成，我们不再逐行追究「人怎么写」，但是必须回答「写成什么样」。规范不再是个人偏好，而是仓库还能被继续迭代的底线。
 							</p>
-							<figure className="mt-10 border-l-2 border-[#46ec9d]/60 pl-5">
-								<blockquote className="text-lg font-medium leading-relaxed text-[#dcebe3]">
-									代码怎么写越来越不重要，
-									<br />
-									但是写成什么样，越来越重要。
-								</blockquote>
-								<figcaption className="mt-3 font-mono text-[11px] tracking-wide text-[#62746b]">— Codelint 的设计前提</figcaption>
-							</figure>
+							<div className="mt-10 rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
+								<p className="mono-label">设计前提</p>
+								<p className="mt-3 text-sm leading-[1.85] text-[#92a59b]">
+									代码主要由 AI 生成，所以规则必须写死在工具里。提示词会被遗忘，工具不会；下一个接手的人不会记得你当初在提示词里说过什么，但他会装同一个工具。
+								</p>
+							</div>
 						</Reveal>
 					</div>
 					<div className="lg:col-span-7">

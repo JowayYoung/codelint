@@ -8,7 +8,7 @@ const COVERED = [
 	{ items: ["TypeScript", "JavaScript", "JSX / TSX", "Vue"], title: "代码" },
 	{ items: ["CSS", "SCSS", "Less", "HTML"], title: "样式与结构" },
 	{ items: ["Markdown", "JSON", "JSONC", "YAML"], title: "内容与配置" },
-	{ items: ["JSON5", "GraphQL", "Handlebars", "MDX"], title: "其余文件 · Prettier 接管" }
+	{ items: ["JSON5", "GraphQL", "Handlebars", "WXS"], title: "其余文件 · Prettier 接管" }
 ];
 
 const ROADMAP = [
@@ -34,7 +34,7 @@ export function Coverage(): ReactElement {
 						<div className="mt-7 grid gap-6 sm:grid-cols-2">
 							{COVERED.map(group => (
 								<div key={group.title}>
-									<p className="font-mono text-[11px] uppercase tracking-wider text-[#62746b]">{group.title}</p>
+									<p className="font-mono text-[11px] uppercase tracking-wider text-[#7d8f86]">{group.title}</p>
 									<div className="mt-3 flex flex-wrap gap-2">
 										{group.items.map(item => <span key={item} className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 font-mono text-xs text-[#cfe0d6]">{item}</span>)}
 									</div>
@@ -57,14 +57,15 @@ export function Coverage(): ReactElement {
 									<div className="min-w-0 flex-1">
 										<p className="text-[13px] leading-relaxed text-[#92a59b]">{item.desc}</p>
 									</div>
-									<span className={cn("shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px]", item.status === "NEXT" ? "border-[#46ec9d]/30 text-[#46ec9d]" : "border-white/10 text-[#62746b]")}>{item.status}</span>
+									<span className={cn("shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px]", item.status === "NEXT" ? "border-[#46ec9d]/30 text-[#46ec9d]" : "border-white/10 text-[#7d8f86]")}>{item.status}</span>
 								</div>
 							))}
 						</div>
 						<p className="mt-5 text-xs leading-relaxed text-[#92a59b]">同一种接入方式：同一个包、同一份配置、同一条命令、同一个退出码。后端代码也纳入同一条规矩。</p>
+						<p className="mt-2 text-xs leading-relaxed text-[#7d8f86]">先挑这三门，是因为它们各自有一套官方格式化工具与静态检查工具，接进来之后 Codelint 能直接复用，而不是重写一套。</p>
 					</Reveal>
 				</div>
-				<Reveal className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-xl border border-white/[0.06] bg-white/[0.015] px-5 py-4 font-mono text-[11px] uppercase tracking-[0.18em] text-[#62746b]" delay={0.06}>
+				<Reveal className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-xl border border-white/[0.06] bg-white/[0.015] px-5 py-4 font-mono text-[11px] uppercase tracking-[0.18em] text-[#7d8f86]" delay={0.06}>
 					<span><span className="text-[#46ec9d]">Check</span> 检查</span>
 					<span className="text-white/15">/</span>
 					<span><span className="text-[#46ec9d]">Fix</span> 自动修复</span>

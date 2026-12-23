@@ -5,10 +5,11 @@
 	--signal: #46ec9d;
 	--signal-bright: #a8ffd5;
 	--mist: #92a59b;
-	--faint: #62746b;
+	--faint: #7d8f86;
 	--line: rgb(255, 255, 255, 0.08);
 	--font-mono: ui-monospace, "SFMono-Regular", "SF Mono", "JetBrains Mono", "Menlo", "Consolas", "Liberation Mono", "Noto Sans Mono CJK SC", monospace;
 	--font-sans: "Inter", "SF Pro Display", -apple-system, "BlinkMacSystemFont", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+	color-scheme: dark;
 }
 @layer base {
 	* {
@@ -23,6 +24,10 @@
 		background-color: var(--ink);
 		font-family: var(--font-sans);
 		color: #eaf3ee;
+	}
+	:focus-visible {
+		outline: 2px solid var(--signal);
+		outline-offset: 3px;
 	}
 	section[id] {
 		scroll-margin-top: 4.5rem;
@@ -181,6 +186,9 @@
 	}
 	.marquee-track-reverse {
 		animation: marquee-reverse 46s linear infinite;
+	}
+	.marquee-paused {
+		animation-play-state: paused;
 	}
 	.marquee-mask:hover .marquee-track {
 		animation-play-state: paused;

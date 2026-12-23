@@ -26,10 +26,10 @@ const LOOP_STEPS = [
 	}
 ];
 
-const SKILL_SAMPLE = `<span class="text-[#62746b]">---</span>
+const SKILL_SAMPLE = `<span class="text-[#7d8f86]">---</span>
 <span class="text-[#b3a6ff]">name</span>: codelint
 <span class="text-[#b3a6ff]">description</span>: 写完代码后用 Codelint 校验并修复
-<span class="text-[#62746b]">---</span>
+<span class="text-[#7d8f86]">---</span>
 
 <span class="text-[#46ec9d]">## 核心循环</span>
 1. 本次会话的代码全部写完后统一执行
@@ -49,7 +49,7 @@ export function Loop(): ReactElement {
 					<Reveal className="lg:col-span-4 lg:justify-self-end" delay={0.12}>
 						<p className="mono-label">安装 Skill</p>
 						<CopyButton className="mt-3" command={SKILL_INSTALL_COMMAND} />
-						<p className="mt-3 text-xs leading-relaxed text-[#62746b]">装好后把包里的 SKILL.md 放到 AI 助手读取技能说明的位置。</p>
+						<p className="mt-3 text-xs leading-relaxed text-[#7d8f86]">装好后把包里的 SKILL.md 放到 AI 助手读取技能说明的位置。</p>
 					</Reveal>
 				</div>
 				<div className="mt-14 grid gap-6 lg:grid-cols-12">
@@ -63,7 +63,7 @@ export function Loop(): ReactElement {
 								<div className="card card-hover p-5 sm:p-6">
 									<div className="flex flex-wrap items-center gap-2.5">
 										<h3 className="text-lg font-semibold text-[#eef6f1]">{step.title}</h3>
-										<span className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#62746b]">{step.tag}</span>
+										<span className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#7d8f86]">{step.tag}</span>
 									</div>
 									<p className="mt-2.5 text-sm leading-[1.85] text-[#92a59b]">{step.body}</p>
 								</div>

@@ -4,11 +4,13 @@ import type { ReactElement } from "react";
 import { cn } from "cn";
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { GITHUB_URL, NAV_LINKS, SITE_BASE_PATH } from "../../lib";
 import { MobileNav, usePrefersReducedMotion } from "../widget";
 
+const DOCS_HREF = "/docs";
 const SCROLL_OFFSET = 96;
 const SCROLL_THRESHOLD = 12;
 
@@ -81,25 +83,28 @@ export function Header(): ReactElement {
 			transition={{ duration: reduced ? 0 : 0.45, ease: "easeOut" }}
 		>
 			<nav className="shell flex h-16 items-center gap-4 sm:h-[72px]">
-				<a className="group flex shrink-0 items-center gap-2.5" href="#top">
-					<img alt="Codelint" className="size-7 rounded-lg ring-1 ring-white/10 transition-shadow group-hover:shadow-[0_0_24px_rgba(70,236,157,0.4)]" height={28} src={`${SITE_BASE_PATH}/logo.svg`} width={28} />
+				<Link className="group flex shrink-0 items-center gap-2.5" href="/">
+					<img alt="" className="size-7 rounded-lg ring-1 ring-white/10 transition-shadow group-hover:shadow-[0_0_24px_rgba(70,236,157,0.4)]" height={28} src={`${SITE_BASE_PATH}/logo.svg`} width={28} />
 					<span className="font-mono text-sm font-semibold tracking-tight text-[#eef6f1]">Codelint</span>
 					<span className="hidden rounded-full border border-[#46ec9d]/25 bg-[#46ec9d]/[0.08] px-2 py-0.5 font-mono text-[10px] text-[#46ec9d] sm:inline">v1.0.0</span>
-				</a>
+				</Link>
 				<div className="ml-auto hidden items-center gap-0.5 lg:flex">
 					{NAV_LINKS.map(link => (
-						<a
+						<Link
 							key={link.href}
 							aria-current={active === link.href ? "location" : undefined}
 							className={cn(
 								"rounded-full px-3 py-2 text-sm transition-colors",
 								active === link.href ? "bg-[#46ec9d]/[0.08] font-medium text-[#46ec9d]" : "text-[#92a59b] hover:bg-white/[0.05] hover:text-[#eef6f1]"
 							)}
-							href={link.href}
+							href={`/${link.href}`}
 						>
 							{link.label}
-						</a>
+						</Link>
 					))}
+					<Link className="rounded-full px-3 py-2 text-sm text-[#92a59b] transition-colors hover:bg-white/[0.05] hover:text-[#eef6f1]" href={DOCS_HREF}>
+						文档
+					</Link>
 				</div>
 				<div className="ml-auto flex items-center gap-2 lg:ml-4">
 					<a aria-label="GitHub 仓库" className="hidden h-10 items-center gap-2 rounded-full border border-white/10 px-3.5 text-sm text-[#eef6f1] transition-colors hover:border-[#46ec9d]/35 hover:text-[#46ec9d] sm:inline-flex" href={GITHUB_URL} rel="noreferrer" target="_blank">
@@ -108,7 +113,7 @@ export function Header(): ReactElement {
 					</a>
 					<motion.a
 						className="btn btn-primary hidden px-4 py-2.5 text-[13px] sm:inline-flex"
-						href="#usage"
+						href="/#usage"
 						transition={{ damping: 26, stiffness: 400, type: "spring" }}
 						whileHover={reduced ? undefined : { y: -1 }}
 						whileTap={reduced ? undefined : { scale: 0.97 }}

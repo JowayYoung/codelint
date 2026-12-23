@@ -20,7 +20,7 @@ export function Cta(): ReactElement {
 							<br />
 							<span className="text-[#46ec9d]">也让代码留得下。</span>
 						</h2>
-						<p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-[#92a59b] sm:text-base">一个依赖，一个配置文件，一条命令。把规矩装进项目，把标准交给 AI，剩下的交给 Codelint。</p>
+						<p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-[#92a59b] sm:text-base">规则写在包里，配置留在项目根目录，AI 照着写、写完自己查。省下来的不是敲命令的时间，是下一个人接手时的胆量。</p>
 						<div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
 							<CopyButton className="border-white/15 bg-black/40" command={INSTALL_COMMAND} />
 							<a className="btn btn-primary group" href={GITHUB_URL} rel="noreferrer" target="_blank">
@@ -28,7 +28,7 @@ export function Cta(): ReactElement {
 								<ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
 							</a>
 						</div>
-						<p className="mt-6 font-mono text-[11px] tracking-wide text-[#62746b]">MIT License · 也支持 npm i -D @yangzw/codelint-skill 接入 AI 工作流</p>
+						<p className="mt-6 font-mono text-[11px] tracking-wide text-[#7d8f86]">MIT License · 也支持 npm i -D @yangzw/codelint-skill 接入 AI 工作流</p>
 					</div>
 				</Reveal>
 			</div>

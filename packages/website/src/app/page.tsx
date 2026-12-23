@@ -1,31 +1,37 @@
 import type { ReactElement } from "react";
-import { Fragment } from "react";
 
-import { BackToTop, Coverage, Cta, Faq, Feature, Footer, Header, Hero, Loop, Rule, Showcase, Ticker, Usage, Why } from "../components";
+import { Coverage, Cta, Faq, Feature, Hero, Loop, Rule, Showcase, Ticker, Usage, Why } from "../components";
+import { FAQS } from "../lib";
+
+const FAQ_STRUCTURED_DATA = JSON.stringify({
+	"@context": "https://schema.org",
+	"@type": "FAQPage",
+	"mainEntity": FAQS.map(item => ({
+		"@type": "Question",
+		"acceptedAnswer": {
+			"@type": "Answer",
+			"text": item.answer
+		},
+		"name": item.question
+	}))
+});
 
 function Home(): ReactElement {
 	return (
-		<Fragment>
-			<a className="skip-link" href="#main">
-				跳到主要内容
-			</a>
-			<Header />
-			<main id="main">
-				<Hero />
-				<Ticker />
-				<Why />
-				<Loop />
-				<Feature />
-				<Showcase />
-				<Usage />
-				<Rule />
-				<Coverage />
-				<Faq />
-				<Cta />
-			</main>
-			<Footer />
-			<BackToTop />
-		</Fragment>
+		<main id="main">
+			<Hero />
+			<Ticker />
+			<Why />
+			<Loop />
+			<Feature />
+			<Showcase />
+			<Usage />
+			<Rule />
+			<Coverage />
+			<Faq />
+			<Cta />
+			<script dangerouslySetInnerHTML={{ __html: FAQ_STRUCTURED_DATA }} type="application/ld+json" />
+		</main>
 	);
 }
 

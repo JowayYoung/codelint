@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement } from "react";
+import type { KeyboardEvent, ReactElement } from "react";
 import { cn } from "cn";
 import { CircleAlert, CircleCheck, WandSparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -18,7 +18,7 @@ interface FixSample {
 
 const KEYWORD = "text-[#b3a6ff]";
 const STRING = "text-[#ffd08a]";
-const MUTED = "text-[#62746b]";
+const MUTED = "text-[#7d8f86]";
 
 const TS_BEFORE = `<span class="${KEYWORD}">import</span> { helper } <span class="${KEYWORD}">from</span> <span class="${STRING}">'./helper'</span>;
 <span class="${KEYWORD}">import</span> { format } <span class="${KEYWORD}">from</span> <span class="${STRING}">"./format"</span>;
@@ -115,11 +115,37 @@ const FIX_SAMPLES: FixSample[] = [
 const PANEL_PRE_CLASS = "overflow-x-auto px-4 py-4 font-mono text-xs leading-[1.8] text-[#d7e5dd] sm:text-[13px]";
 const PANEL_HEAD_CLASS = "flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5 font-mono text-[11px]";
 
+function resolveNextId(key: string, index: number): string | null {
+	if (key === "ArrowRight") {
+		return FIX_SAMPLES[(index + 1) % FIX_SAMPLES.length].id;
+	}
+	if (key === "ArrowLeft") {
+		return FIX_SAMPLES[(index - 1 + FIX_SAMPLES.length) % FIX_SAMPLES.length].id;
+	}
+	if (key === "Home") {
+		return FIX_SAMPLES[0].id;
+	}
+	if (key === "End") {
+		return FIX_SAMPLES.at(-1)?.id ?? null;
+	}
+	return null;
+}
+
 export function FixTabs(): ReactElement {
 	const [active, setActive] = useState("ts");
 	const reduced = usePrefersReducedMotion();
 	const sample = FIX_SAMPLES.find(item => item.id === active) ?? FIX_SAMPLES[0];
 	const pillTransition = reduced ? { duration: 0 } : { bounce: 0.2, duration: 0.45, type: "spring" as const };
+	function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
+		const index = FIX_SAMPLES.findIndex(item => item.id === active);
+		const next = resolveNextId(event.key, index);
+		if (next === null) {
+			return;
+		}
+		event.preventDefault();
+		setActive(next);
+		document.getElementById(`fix-tab-${next}`)?.focus();
+	}
 	return (
 		<div>
 			<div aria-label="选择文件类型" className="flex flex-wrap gap-2" role="tablist">
@@ -128,14 +154,18 @@ export function FixTabs(): ReactElement {
 					return (
 						<button
 							key={item.id}
+							aria-controls={`fix-panel-${item.id}`}
 							aria-selected={selected}
 							className={cn(
 								"relative cursor-pointer rounded-full border px-4 py-2 font-mono text-xs transition-colors",
 								selected ? "border-transparent text-[#a8ffd5]" : "border-white/10 text-[#92a59b] hover:border-white/20 hover:text-white"
 							)}
+							id={`fix-tab-${item.id}`}
 							role="tab"
+							tabIndex={selected ? 0 : -1}
 							type="button"
 							onClick={() => setActive(item.id)}
+							onKeyDown={handleKeyDown}
 						>
 							{selected && <motion.span className="absolute inset-0 rounded-full border border-[#46ec9d]/50 bg-[#46ec9d]/10" layoutId="fix-tab-pill" transition={pillTransition} />}
 							<span className="relative">{item.label}</span>
@@ -147,16 +177,19 @@ export function FixTabs(): ReactElement {
 				<motion.div
 					key={sample.id}
 					animate={{ opacity: 1, y: 0 }}
+					aria-labelledby={`fix-tab-${sample.id}`}
 					className="mt-5 grid gap-4 lg:grid-cols-2"
 					exit={reduced ? undefined : { opacity: 0, transition: { duration: 0.15 }, y: -8 }}
+					id={`fix-panel-${sample.id}`}
 					initial={reduced ? false : { opacity: 0, y: 10 }}
+					role="tabpanel"
 					transition={{ duration: reduced ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
 				>
 					<div className="overflow-hidden rounded-xl border border-[#ff8080]/15 bg-[#120b0c]/70">
 						<div className={cn(PANEL_HEAD_CLASS, "text-[#ff9d9d]")}>
 							<CircleAlert aria-hidden="true" className="size-3.5" />
 							<span>修复前</span>
-							<span className="ml-auto text-[#62746b]">raw</span>
+							<span className="ml-auto text-[#7d8f86]">raw</span>
 						</div>
 						<pre className={PANEL_PRE_CLASS}>
 							<code dangerouslySetInnerHTML={{ __html: sample.before }}></code>
@@ -166,7 +199,7 @@ export function FixTabs(): ReactElement {
 						<div className={cn(PANEL_HEAD_CLASS, "text-[#46ec9d]")}>
 							<CircleCheck aria-hidden="true" className="size-3.5" />
 							<span>修复后</span>
-							<span className="ml-auto text-[#62746b]">written back</span>
+							<span className="ml-auto text-[#7d8f86]">written back</span>
 						</div>
 						<pre className={PANEL_PRE_CLASS}>
 							<code dangerouslySetInnerHTML={{ __html: sample.after }}></code>

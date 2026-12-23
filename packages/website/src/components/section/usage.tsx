@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 import { CodePanel, Reveal, SectionHeading } from "../widget";
 
@@ -25,13 +26,13 @@ const STEPS = [
 ];
 
 const SUBCOMMANDS = ["eslint", "stylelint", "markdownlint", "jsonlint", "yamllint", "htmllint", "prettier"];
-const OPTIONS = ["-p --plain", "-q --quiet", "-c --config <file>", "-r --root <dir>"];
+const OPTIONS = ["-p --plain", "-q --quiet", "-c --config <file>", "-r --root <dir>", "-v --version"];
 
-const TERMINAL_SAMPLE = `<span class="text-[#92a59b]">$</span> <span class="text-[#eaf3ee]">npx codelint -p src/agent.ts</span>
+const TERMINAL_SAMPLE = `<span class="text-[#92a59b]">$</span> <span class="text-[#eaf3ee]">npx codelint src/agent.ts</span>
 
 <span class="text-[#b3a6ff]">src/agent.ts</span>
-  <span class="text-[#62746b]">6:8</span>   <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Missing return type on function.</span>  <span class="text-[#62746b]">@typescript-eslint/explicit-function-return-type</span>
-  <span class="text-[#62746b]">7:13</span>  <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Unexpected any. Specify a different type.</span>  <span class="text-[#62746b]">@typescript-eslint/no-explicit-any</span>
+  <span class="text-[#7d8f86]">6:8</span>   <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Missing return type on function.</span>  <span class="text-[#7d8f86]">@typescript-eslint/explicit-function-return-type</span>
+  <span class="text-[#7d8f86]">7:13</span>  <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Unexpected any. Specify a different type.</span>  <span class="text-[#7d8f86]">@typescript-eslint/no-explicit-any</span>
 
 <span class="text-[#ff8080]">✖ Eslint 发现 2 个问题</span>
 <span class="text-[#46ec9d]">✔ Stylelint 通过</span>
@@ -43,6 +44,27 @@ const TERMINAL_SAMPLE = `<span class="text-[#92a59b]">$</span> <span class="text
 <span class="text-[#46ec9d]">✔ Format 通过</span>
 <span class="text-[#46ec9d]">✔ 已自动修复 1 处</span>
 <span class="text-[#ff8080]">✖ 发现 2 个问题（2 个错误，0 个警告）</span>`;
+
+const SCRIPT_SAMPLE = `<span class="text-[#b3a6ff]">// package.json</span>
+{
+  "scripts": {
+    "lint": <span class="text-[#46ec9d]">"codelint"</span>
+  }
+}`;
+
+const CI_SAMPLE = `<span class="text-[#b3a6ff]"># .github/workflows/lint.yml</span>
+name: Lint
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npx codelint`;
 
 export function Usage(): ReactElement {
 	return (
@@ -86,12 +108,37 @@ export function Usage(): ReactElement {
 						</div>
 					</Reveal>
 				</div>
+				<Reveal className="mt-10 grid gap-4 lg:grid-cols-12" delay={0.06}>
+					<div className="card p-6 sm:p-8 lg:col-span-6">
+						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1]">接进项目脚本</h3>
+						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">把命令挂到 package.json 的 scripts 上，本地与 CI 就有了同一个入口，不用每次敲完整命令。</p>
+						<pre className="mt-5 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6] sm:text-xs">
+							<code dangerouslySetInnerHTML={{ __html: SCRIPT_SAMPLE }}></code>
+						</pre>
+					</div>
+					<div className="card p-6 sm:p-8 lg:col-span-6">
+						<h3 className="text-lg font-semibold tracking-tight text-[#eef6f1]">接进 CI</h3>
+						<p className="mt-2 text-sm leading-[1.8] text-[#92a59b]">退出码固定为 0 或 1，流水线里失败即阻断，不需要为不同工具各写一套解析。</p>
+						<pre className="mt-5 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[11px] leading-[1.9] text-[#cfe0d6] sm:text-xs">
+							<code dangerouslySetInnerHTML={{ __html: CI_SAMPLE }}></code>
+						</pre>
+					</div>
+				</Reveal>
+				<div className="mt-6 rounded-xl border border-[#ffd08a]/20 bg-[#ffd08a]/[0.06] px-5 py-4">
+					<p className="text-sm leading-relaxed text-[#e8d5b0]">
+						用 pnpm 10 及以上时，pnpm 默认拦截依赖的安装脚本，需要在 <span className="font-mono">pnpm-workspace.yaml</span> 里放行 <span className="font-mono">@yangzw/codelint-api</span>，配置文件才会自动生成；不放行也不影响使用，手动执行一次 <span className="font-mono">npx codelint init</span> 即可。完整用法见
+						<Link className="mx-1 text-[#46ec9d] underline decoration-[#46ec9d]/40 underline-offset-4 hover:decoration-[#46ec9d]" href="/docs/cli">
+							命令行参考
+						</Link>
+						。
+					</p>
+				</div>
 				<Reveal className="mt-10 flex flex-col items-start gap-3 rounded-xl border border-[#46ec9d]/20 bg-[#46ec9d]/[0.04] px-5 py-4 sm:flex-row sm:items-center sm:justify-between" delay={0.08}>
 					<p className="text-sm text-[#cfe6d9]">想让 AI 写完就自动跑完这三步？装一个 Skill 就行。</p>
-					<a className="btn btn-ghost group px-4 py-2 text-[13px]" href="#loop">
+					<Link className="btn btn-ghost group px-4 py-2 text-[13px]" href="#loop">
 						查看 AI 闭环
 						<ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
-					</a>
+					</Link>
 				</Reveal>
 			</div>
 		</section>

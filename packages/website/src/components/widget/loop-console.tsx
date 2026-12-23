@@ -91,7 +91,7 @@ export function LoopConsole(): ReactElement {
 							"px-2 py-2.5 text-center font-mono text-[10px] tracking-wide transition-colors sm:text-[11px]",
 							index === current && "bg-[#46ec9d]/[0.12] text-[#a8ffd5]",
 							index < current && "bg-white/[0.02] text-[#92a59b]",
-							index > current && "bg-[#070d0a] text-[#4b5c54]"
+							index > current && "bg-[#070d0a] text-[#7d8f86]"
 						)}
 					>
 						<span className="mr-1 opacity-60">0{index + 1}</span>
@@ -100,7 +100,7 @@ export function LoopConsole(): ReactElement {
 				))}
 			</div>
 			<div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-2 font-mono text-[10px] uppercase tracking-widest">
-				<span className="text-[#62746b]">src/agent-output.ts</span>
+				<span className="text-[#7d8f86]">src/agent-output.ts</span>
 				<span className={cn(isClean ? "text-[#46ec9d]" : "text-[#ff8080]")}>{isClean ? "formatted" : "raw"}</span>
 			</div>
 			<AnimatePresence initial={false} mode="wait">
@@ -136,28 +136,34 @@ export function LoopConsole(): ReactElement {
 						)}
 						{current >= 1 && (
 							<p>
-								<span className="text-[#62746b]">$</span>
+								<span className="text-[#7d8f86]">$</span>
 								{" "}
-								<span className="text-[#eaf3ee]">codelint -p src/agent-output.ts</span>
+								<span className="text-[#eaf3ee]">node_modules/.bin/codelint -p src/agent-output.ts</span>
 							</p>
 						)}
 						{current === 1 && <p className="mt-1 text-[#92a59b]">→ 正在运行 7 个校验器…</p>}
 						{current === 2 && (
-							<div className="mt-1">
-								<SuccessLine>已自动修复 1 处</SuccessLine>
+							<div className="mt-1 grid">
+								<SuccessLine>Eslint 通过</SuccessLine>
+								<SuccessLine>Stylelint 通过</SuccessLine>
+								<SuccessLine>Markdownlint 通过</SuccessLine>
+								<SuccessLine>Jsonlint 通过</SuccessLine>
+								<SuccessLine>Yamllint 通过</SuccessLine>
+								<SuccessLine>Htmllint 通过</SuccessLine>
+								<SuccessLine>Prettier 通过</SuccessLine>
+								<SuccessLine>Format 通过</SuccessLine>
 							</div>
 						)}
 						{current === 3 && (
 							<div className="mt-1 grid">
-								<SuccessLine>Eslint · Stylelint · Markdownlint · Jsonlint 通过</SuccessLine>
-								<SuccessLine>Yamllint · Htmllint · Prettier · Format 通过</SuccessLine>
+								<SuccessLine>已自动修复 1 处</SuccessLine>
 								<p className="mt-1 flex items-center gap-1.5 text-[#a8ffd5]">
-									校验通过，未发现问题
+									✔ 校验通过，未发现问题
 									<span className="ml-1 rounded border border-[#46ec9d]/30 px-1.5 py-0.5 text-[10px] text-[#46ec9d]">exit 0</span>
 								</p>
 							</div>
 						)}
-						{current < 3 && <p className="mt-1 text-[#4b5c54]">…</p>}
+						{current < 3 && <p className="mt-1 text-[#7d8f86]">…</p>}
 					</motion.div>
 				</AnimatePresence>
 			</div>

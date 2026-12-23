@@ -1,18 +1,18 @@
 <!--
   Codelint 标识：左侧是被校验的代码行，右侧是一枚判定通过的勾。
-  public/logo-dark.svg 与 public/icon.png 与插件图标同源。
+  这份是默认版，配色对齐站点的 mist 与 signal 两个色值；浅底版见 public/logo-dark.svg，插件图标见 packages/vscode/public。
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-label="Codelint">
 	<title>Codelint</title>
 	<style>
 		.plate {
-			fill: #18181b;
+			fill: #121917;
 		}
 		.code {
-			stroke: #52525b;
+			stroke: #92a59b;
 		}
 		.mark {
-			stroke: #34d399;
+			stroke: #46ec9d;
 		}
 	</style>
 	<rect class="plate" width="64" height="64" rx="15" />

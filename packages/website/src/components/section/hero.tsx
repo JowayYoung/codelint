@@ -49,7 +49,7 @@ export function Hero(): ReactElement {
 						{STATS.map(item => (
 							<div key={item.label}>
 								<p className="font-mono text-2xl font-semibold text-[#eef6f1]">{item.value}</p>
-								<p className="mt-1 text-xs text-[#62746b]">{item.label}</p>
+								<p className="mt-1 text-xs text-[#7d8f86]">{item.label}</p>
 							</div>
 						))}
 					</Reveal>
@@ -63,7 +63,7 @@ export function Hero(): ReactElement {
 				<Reveal className="relative min-w-0 lg:col-span-6" delay={0.18}>
 					<div aria-hidden="true" className="absolute -inset-8 -z-10 rounded-full bg-[#46ec9d]/[0.07] blur-3xl"></div>
 					<LoopConsole />
-					<div className="mt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#62746b]">
+					<div className="mt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#7d8f86]">
 						<span>one command · seven linters · zero config drift</span>
 						<span className="hidden sm:inline">raw → pass</span>
 					</div>
