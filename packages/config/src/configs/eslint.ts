@@ -309,7 +309,10 @@ const eslintConfig = defineConfig({
 	plugins: {
 		html: HtmlPlugin
 	},
-	rules: jsRules
+	rules: {
+		...jsRules,
+		"@stylistic/eol-last": ["off"]
+	}
 }, {
 	extends: [
 		ReactPlugin.configs.flat.recommended,
@@ -339,6 +342,13 @@ const eslintConfig = defineConfig({
 	},
 	name: "vue",
 	rules: vueRules
+}, {
+	files: ["**/*.{js,cjs,mjs,jsx,cjsx,mjsx}"],
+	name: "js only",
+	rules: {
+		"@typescript-eslint/explicit-function-return-type": ["off"],
+		"@typescript-eslint/no-require-imports": ["off"]
+	}
 });
 
 export default eslintConfig;

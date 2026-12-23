@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
+const scssFiles = ["**/*.scss"];
 
 const styleRules = {
 	"alpha-value-notation": "number",
@@ -318,8 +319,7 @@ const prettierRules = {
 
 const stylelintConfig: Config = {
 	extends: [
-		fileURLToPath(import.meta.resolve("stylelint-config-standard")),
-		fileURLToPath(import.meta.resolve("stylelint-config-standard-scss"))
+		fileURLToPath(import.meta.resolve("stylelint-config-standard"))
 	],
 	ignoreFiles: [
 		"**/dist/**",
@@ -333,10 +333,19 @@ const stylelintConfig: Config = {
 		files: ["**/*.html", "**/*.vue"]
 	}, {
 		customSyntax: require.resolve("postcss-less"),
-		files: ["**/*.less"]
+		files: ["**/*.less"],
+		rules: {
+			"value-no-invalid": null
+		}
 	}, {
 		customSyntax: require.resolve("postcss-scss"),
-		files: ["**/*.scss"]
+		files: scssFiles
+	}, {
+		extends: [
+			fileURLToPath(import.meta.resolve("stylelint-config-standard-scss"))
+		],
+		files: scssFiles,
+		rules: styleScssRules
 	}],
 	plugins: [
 		require.resolve("stylelint-order"),
@@ -344,7 +353,6 @@ const stylelintConfig: Config = {
 	],
 	rules: {
 		...styleRules,
-		...styleScssRules,
 		...orderRules,
 		...prettierRules
 	}
