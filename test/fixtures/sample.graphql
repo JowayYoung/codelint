@@ -1,0 +1,6 @@
+query GetSample($id: ID!) {
+	sample(id: $id) {
+		id
+		name
+	}
+}

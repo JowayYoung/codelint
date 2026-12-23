@@ -1,0 +1,5 @@
+{
+	// 允许注释与尾随逗号
+	"name": "codelint-samples",
+	"version": "1.0.0",
+}

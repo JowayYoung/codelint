@@ -1,0 +1,5 @@
+name: codelint-samples
+options:
+  enabled: true
+  ignores: []
+version: 1.0.0

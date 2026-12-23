@@ -7,6 +7,6 @@ export default defineConfig({
 			provider: "v8",
 			reporter: ["html", "text"]
 		},
-		projects: ["packages/*"]
+		projects: ["packages/*", "test"]
 	}
 });

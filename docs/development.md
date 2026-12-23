@@ -35,7 +35,7 @@ Codelint 是一个 Lint。将 Htmllint、Stylelint、Eslint、Markdownlint、Jso
 | `pnpm run init` | 安装依赖（`pnpm i`） |
 | `pnpm run build` | 清理 `dist` 后递归构建全部包 |
 | `pnpm run check` | 递归执行各子包的 `check`（各子包内部为 `tsc --noEmit`，需先完成 `pnpm run build`） |
-| `pnpm run test` | Vitest 全量测试（`vitest run`，按 `packages/*` 分项目） |
+| `pnpm run test` | Vitest 全量测试（`vitest run`，按 `packages/*` 与 `test` 分项目） |
 | `pnpm run lint` | 构建后用 Codelint 校验整个仓库并自动修复，最后再跑一次 `tsc --noEmit` |
 | `pnpm run serve` | 启动官网开发服务器（`@yangzw/codelint-website` 的 `next dev`） |
 | `pnpm run pack` | 打包 VS Code 插件（打包前自动重新生成图标），产物为 `packages/vscode/dist/codelint-<version>.vsix` |
@@ -59,9 +59,10 @@ Codelint 是一个 Lint。将 Htmllint、Stylelint、Eslint、Markdownlint、Jso
 │   ├── vscode/     @yangzw/codelint-vscode   VS Code 插件
 │   ├── webpack/    @yangzw/codelint-webpack  webpack 插件
 │   └── website/    @yangzw/codelint-website  官网（Next.js）
+├── test/                  样例语料（fixtures）与全流程回归测试
 ├── codelint.config.ts      本仓库自身的 Codelint 配置
 ├── pnpm-workspace.yaml     workspace 与 pnpm 行为配置
-├── tsconfig.json           根 TypeScript 配置（仅根级脚本与配置，已排除 packages）
+├── tsconfig.json           根 TypeScript 配置（根级脚本、配置与 test，已排除 packages）
 └── vitest.config.ts        Vitest 配置
 ```
 
@@ -128,3 +129,11 @@ VS Code 插件把依赖原样随扩展分发，因此插件里的运行时行为
 - `getLinterNamesForFile` 按 `LINTER_ORDER` 过滤，返回该文件归属的校验器及其执行顺序（如 `.html` → `["eslint", "stylelint", "htmllint"]`），不是字母序
 - `isPrettierScope` 要求文件不被任何其他 Linter 认领，因此 Prettier 只接管 `.json5`、`.graphql` 这类无人认领的格式文件，不会重复处理 `.json`、`.md`、`.html`
 - 对外文档里只列代表性扩展名，全量名单在 `packages/core/src/base/match.ts` 的 `LINTER_EXTENSIONS`、`PRETTIER_EXTENSIONS`、`PRETTIER_FILENAMES`
+
+## 样例语料
+
+`test/fixtures/` 下是一套覆盖各校验器认领的全部文件类型的样例语料，`test/samples.test.ts` 把语料复制到临时目录跑完整流程，断言零问题、零重复改动：
+
+- 语料本身写在「已经通过校验」的形态上，因此仓库自身的 `pnpm run lint` 不会改动它们；新增样例时先跑一遍 `npx codelint test/fixtures` 让工具自动修正，再提交
+- `test/fixtures/tsconfig.json` 只收录 `*.ts`，用来给 Eslint 的类型感知模式提供入口；`tsconfig.json` 的 `exclude` 里排除了 `test/fixtures`，避免样例里的 JSX 因缺少 React 类型而报错
+- 语料目录自带 `codelint.config.ts`，测试在临时目录里以它为配置，保证七个校验器全部开启

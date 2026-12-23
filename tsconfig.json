@@ -34,10 +34,12 @@
 		"coverage",
 		"dist",
 		"node_modules",
-		"packages"
+		"packages",
+		"test/fixtures"
 	],
 	"include": [
 		"build",
+		"test",
 		"codelint.config.ts",
 		"commitlint.config.ts",
 		"czrc.cjs",
