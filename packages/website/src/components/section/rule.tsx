@@ -33,12 +33,12 @@ const LINTERS = [
 		name: "Htmllint"
 	},
 	{
-		desc: "stylelint-config-standard + standard-scss + 属性排序，rpx 等单位放行",
+		desc: "stylelint-config-standard + 属性排序，rpx 等单位放行；scss 额外走 standard-scss 规则",
 		files: "css · less · scss · vue · html（内嵌样式）",
 		name: "Stylelint"
 	},
 	{
-		desc: "eslint-config-love + @stylistic + typescript-eslint + React / Vue / HTML 规则集，tab 缩进、双引号、分号、对象键升序与内置排序规则",
+		desc: "eslint-config-love + @stylistic + typescript-eslint + React / Vue / HTML 规则集，tab 缩进、双引号、分号、对象键升序与内置排序规则；纯 JS 文件不要求类型标注",
 		files: "js · ts · jsx · tsx · cjs · mjs · cts · mts · vue · html",
 		name: "Eslint"
 	},
