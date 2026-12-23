@@ -23,7 +23,7 @@ npm i -D @yangzw/codelint-cli
 npm i -D @yangzw/codelint-api
 ```
 
-安装 `@yangzw/codelint-api`（或依赖它的 `@yangzw/codelint-cli`）时，会在项目根目录自动生成配置文件；也可以手动执行 `npx codelint init`。VSCode 插件以 VSIX 形式分发，无需在项目里安装任何依赖，安装与使用见[官网](https://jowayyoung.github.io/codelint)。
+安装 `@yangzw/codelint-api`（或依赖它的 `@yangzw/codelint-cli`）时，会在项目根目录自动生成配置文件；也可以手动执行 `npx codelint init`。VSCode 插件以 VSIX 形式分发，无需在项目里安装任何依赖，安装与使用见[官网文档](https://jowayyoung.github.io/codelint/docs/plugins)。
 
 > 使用 pnpm 时，pnpm 10+ 默认拦截依赖的安装脚本，需要在 `pnpm-workspace.yaml` 里放行 `@yangzw/codelint-api` 才会自动生成配置文件
 >
@@ -90,7 +90,7 @@ Format 阶段在跑完整 Lint 时对所有文本文件生效（lock 文件与�
 | `@yangzw/codelint-vite` | Vite 插件，构建期校验并阻断 |
 | `@yangzw/codelint-vscode` | VSCode 插件，以 VSIX 形式分发 |
 | `@yangzw/codelint-webpack` | Webpack 插件，构建期校验并阻断 |
-| `@yangzw/codelint-website` | 官网，提供完整文档与在线演示 |
+| `@yangzw/codelint-website` | 官网，提供完整文档与安装指引 |
 
 同一个 Lint 提供六种接入形态：**Node API**、**CLI 命令**、**Vite 插件**、**Webpack 插件**、**VSCode 插件**、**AI Skill**。
 
@@ -116,7 +116,7 @@ config ──→ core ──→ api ──→ cli / vite / webpack / vscode
 
 ## 文档
 
-规则明细、插件选项、编辑器行为、AI 工作流等完整说明相见官网：<https://github.com/JowayYoung/codelint>。
+规则明细、插件选项、编辑器行为、AI 工作流等完整说明相见官网：<https://jowayyoung.github.io/codelint/docs>。
 
 源码与问题反馈：<https://github.com/JowayYoung/codelint>。
 
