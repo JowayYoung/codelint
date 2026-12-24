@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import Link from "next/link";
 
-import { DocCode, DocSection } from "../../../components/docs";
-import { SITE_URL, SKILL_INSTALL_COMMAND } from "../../../lib";
+import { DocSection } from "../../../components/docs";
+import { CodePanel } from "../../../components/widget";
+import { CODE, SITE_URL, SKILL_INSTALL_COMMAND } from "../../../lib";
 
 const TITLE = "AI 工作流 · Codelint";
 const DESCRIPTION = "用 @yangzw/codelint-skill 让 AI 写完代码后自己校验、自动修复、复检到退出码 0，让错误不跨会话。";
@@ -28,8 +29,26 @@ const LOOP_STEPS = [
 	{ body: "输出里剩下的就是需要判断的问题。AI 逐条修完再跑，直到「校验通过，未发现问题」。错误不跨会话，代码不跨代腐烂。", tag: "VERIFY", title: "复检到退出码为 0" }
 ];
 
-const OUTPUT_SAMPLE = `src/main.ts
-  12:5   error   Unexpected var, use let or const instead   no-var`;
+const SKILL_SAMPLE = `<span class="${CODE.comment}">---</span>
+<span class="${CODE.keyword}">name</span>: codelint
+<span class="${CODE.keyword}">description</span>: 写完代码后用 Codelint 校验并修复
+<span class="${CODE.comment}">---</span>
+
+<span class="${CODE.keyword}">## 核心循环</span>
+1. 本次会话的代码全部写完后统一执行
+   <span class="${CODE.string}">node_modules/.bin/codelint -p &lt;改动文件&gt;</span>
+2. 自动修复已就地写回磁盘
+3. 逐条修复剩余问题并复检
+4. 退出码为 0 才算完成`;
+
+const INSTALL_SAMPLE = `<span class="${CODE.ok}">$</span> ${SKILL_INSTALL_COMMAND}
+
+<span class="${CODE.comment}"># Claude Code：放到项目的技能目录</span>
+<span class="${CODE.ok}">$</span> mkdir -p .claude/skills/codelint
+<span class="${CODE.ok}">$</span> cp node_modules/@yangzw/codelint-skill/SKILL.md .claude/skills/codelint/SKILL.md`;
+
+const OUTPUT_SAMPLE = `<span class="${CODE.keyword}">src/main.ts</span>
+  <span class="${CODE.comment}">12:5</span>   <span class="${CODE.error}">error</span>   <span class="${CODE.text}">Unexpected var, use let or const instead</span>   <span class="${CODE.comment}">no-var</span>`;
 
 const PITFALLS = [
 	{ body: "配置文件是逐级向上查找到的，在子目录运行也会命中上层配置。需要固定根目录时用 -r。", title: "配置会向上查找" },
@@ -50,27 +69,10 @@ function AiPage(): ReactElement {
 				<p className="text-[15px] leading-[1.85] text-[#92a59b]">
 					它是一份给 AI 助手读的说明书，写清了 Codelint 的用法、内置风格与核心循环。任何能读取技能说明的 AI 助手都可以按这份说明工作。
 				</p>
-				<DocCode
-					className="mt-4" code={`---
-name: codelint
-description: 写完代码后用 Codelint 校验并修复
----
-
-## 核心循环
-1. 本次会话的代码全部写完后统一执行
-   node_modules/.bin/codelint -p <改动文件>
-2. 自动修复已就地写回磁盘
-3. 逐条修复剩余问题并复检
-4. 退出码为 0 才算完成`} title="SKILL.md"
-				/>
+				<CodePanel className="mt-4" code={SKILL_SAMPLE} title="SKILL.md" />
 			</DocSection>
 			<DocSection description="装好之后，把包里的 SKILL.md 放到 AI 助手读取技能说明的位置。" index="02 / Setup" title="安装与放置">
-				<DocCode code={SKILL_INSTALL_COMMAND} title="安装 Skill" />
-				<DocCode
-					className="mt-4" code={`# Claude Code：放到项目的技能目录
-mkdir -p .claude/skills/codelint
-cp node_modules/@yangzw/codelint-skill/SKILL.md .claude/skills/codelint/SKILL.md`} title="放到技能目录"
-				/>
+				<CodePanel code={INSTALL_SAMPLE} title="安装与放置" />
 				<p className="mt-4 text-sm leading-relaxed text-[#92a59b]">
 					其他助手放到各自的技能说明目录即可。放完之后，AI 在本次会话代码写完、准备交付时会自动按这份说明跑一遍校验。
 				</p>
@@ -90,7 +92,7 @@ cp node_modules/@yangzw/codelint-skill/SKILL.md .claude/skills/codelint/SKILL.md
 				</div>
 			</DocSection>
 			<DocSection description="问题按文件分组，每个问题一行。" index="04 / Output" title="解读输出">
-				<DocCode code={OUTPUT_SAMPLE} title="输出格式" />
+				<CodePanel code={OUTPUT_SAMPLE} title="输出格式" />
 				<p className="mt-4 text-sm leading-relaxed text-[#92a59b]">
 					依次是 <span className="font-mono text-[#cfe0d6]">行:列</span>、级别（error / warning）、信息、规则名。规则名以 <span className="font-mono text-[#cfe0d6]">codelint/</span> 开头的是 Codelint 内置的五条规则，其余来自社区规则集。
 				</p>

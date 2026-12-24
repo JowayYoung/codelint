@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { CODE } from "../../lib";
 import { CodePanel, Reveal, SectionHeading } from "../widget";
 
 const STEPS = [
@@ -28,31 +29,31 @@ const STEPS = [
 const SUBCOMMANDS = ["eslint", "stylelint", "markdownlint", "jsonlint", "yamllint", "htmllint", "prettier"];
 const OPTIONS = ["-p --plain", "-q --quiet", "-c --config <file>", "-r --root <dir>", "-v --version"];
 
-const TERMINAL_SAMPLE = `<span class="text-[#92a59b]">$</span> <span class="text-[#eaf3ee]">npx codelint src/agent.ts</span>
+const TERMINAL_SAMPLE = `<span class="${CODE.muted}">$</span> <span class="${CODE.prompt}">npx codelint src/agent.ts</span>
 
-<span class="text-[#b3a6ff]">src/agent.ts</span>
-  <span class="text-[#7d8f86]">6:8</span>   <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Missing return type on function.</span>  <span class="text-[#7d8f86]">@typescript-eslint/explicit-function-return-type</span>
-  <span class="text-[#7d8f86]">7:13</span>  <span class="text-[#ff8080]">error</span>  <span class="text-[#d7e5dd]">Unexpected any. Specify a different type.</span>  <span class="text-[#7d8f86]">@typescript-eslint/no-explicit-any</span>
+<span class="${CODE.keyword}">src/agent.ts</span>
+  <span class="${CODE.comment}">6:8</span>   <span class="${CODE.error}">error</span>  <span class="${CODE.text}">Missing return type on function.</span>  <span class="${CODE.comment}">@typescript-eslint/explicit-function-return-type</span>
+  <span class="${CODE.comment}">7:13</span>  <span class="${CODE.error}">error</span>  <span class="${CODE.text}">Unexpected any. Specify a different type.</span>  <span class="${CODE.comment}">@typescript-eslint/no-explicit-any</span>
 
-<span class="text-[#ff8080]">✖ Eslint 发现 2 个问题</span>
-<span class="text-[#46ec9d]">✔ Stylelint 通过</span>
-<span class="text-[#46ec9d]">✔ Markdownlint 通过</span>
-<span class="text-[#46ec9d]">✔ Jsonlint 通过</span>
-<span class="text-[#46ec9d]">✔ Yamllint 通过</span>
-<span class="text-[#46ec9d]">✔ Htmllint 通过</span>
-<span class="text-[#46ec9d]">✔ Prettier 通过</span>
-<span class="text-[#46ec9d]">✔ Format 通过</span>
-<span class="text-[#46ec9d]">✔ 已自动修复 1 处</span>
-<span class="text-[#ff8080]">✖ 发现 2 个问题（2 个错误，0 个警告）</span>`;
+<span class="${CODE.error}">✖ Eslint 发现 2 个问题</span>
+<span class="${CODE.ok}">✔ Stylelint 通过</span>
+<span class="${CODE.ok}">✔ Markdownlint 通过</span>
+<span class="${CODE.ok}">✔ Jsonlint 通过</span>
+<span class="${CODE.ok}">✔ Yamllint 通过</span>
+<span class="${CODE.ok}">✔ Htmllint 通过</span>
+<span class="${CODE.ok}">✔ Prettier 通过</span>
+<span class="${CODE.ok}">✔ Format 通过</span>
+<span class="${CODE.ok}">✔ 已自动修复 1 处</span>
+<span class="${CODE.error}">✖ 发现 2 个问题（2 个错误，0 个警告）</span>`;
 
-const SCRIPT_SAMPLE = `<span class="text-[#b3a6ff]">// package.json</span>
+const SCRIPT_SAMPLE = `<span class="${CODE.keyword}">// package.json</span>
 {
   "scripts": {
-    "lint": <span class="text-[#46ec9d]">"codelint"</span>
+    "lint": <span class="${CODE.ok}">"codelint"</span>
   }
 }`;
 
-const CI_SAMPLE = `<span class="text-[#b3a6ff]"># .github/workflows/lint.yml</span>
+const CI_SAMPLE = `<span class="${CODE.keyword}"># .github/workflows/lint.yml</span>
 name: Lint
 on: [push, pull_request]
 jobs:

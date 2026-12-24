@@ -3,17 +3,17 @@ import { cn } from "cn";
 import { Sparkles, WandSparkles } from "lucide-react";
 import Link from "next/link";
 
-import { API_INSTALL_COMMAND } from "../../lib";
+import { API_INSTALL_COMMAND, CODE } from "../../lib";
 import { Reveal, SectionHeading } from "../widget";
 
 const TOOLS = ["htmllint", "stylelint", "eslint", "markdownlint", "jsonlint", "yamllint", "prettier"];
 
-const CONFIG_SAMPLE = `<span class="text-[#7d8f86]">// codelint.config.ts</span>
-<span class="text-[#b3a6ff]">export default</span> {
-	eslint: { enable: <span class="text-[#46ec9d]">true</span>, ignores: [] },
-	prettier: { enable: <span class="text-[#46ec9d]">true</span>, ignores: [] },
-	stylelint: { enable: <span class="text-[#ff8080]">false</span> }
-} <span class="text-[#b3a6ff]">satisfies</span> CodelintConfig;`;
+const CONFIG_SAMPLE = `<span class="${CODE.comment}">// codelint.config.ts</span>
+<span class="${CODE.keyword}">export default</span> {
+	eslint: { enable: <span class="${CODE.ok}">true</span>, ignores: [] },
+	prettier: { enable: <span class="${CODE.ok}">true</span>, ignores: [] },
+	stylelint: { enable: <span class="${CODE.error}">false</span> }
+} <span class="${CODE.keyword}">satisfies</span> CodelintConfig;`;
 
 const BUILTIN_RULES = [
 	"codelint/aggregate-exports",
@@ -25,27 +25,27 @@ const BUILTIN_RULES = [
 
 const FIX_CHIPS = ["import 分组", "export 聚合", "tab 缩进", "双引号 / 分号", "去注释", "空行清理", "键名升序", "HTML 缩进"];
 
-const CI_SAMPLE = `<span class="text-[#46ec9d]">✔ Eslint 通过</span>
-<span class="text-[#ff8080]">✖ Stylelint 发现 2 个问题</span>
-<span class="text-[#46ec9d]">✔ Markdownlint 通过</span>
-<span class="text-[#46ec9d]">✔ Jsonlint 通过</span>
-<span class="text-[#46ec9d]">✔ Yamllint 通过</span>
-<span class="text-[#46ec9d]">✔ Htmllint 通过</span>
-<span class="text-[#46ec9d]">✔ Prettier 通过</span>
-<span class="text-[#46ec9d]">✔ Format 通过</span>
-<span class="text-[#46ec9d]">✔ 已自动修复 5 处</span>
-<span class="text-[#ff8080]">✖ 发现 2 个问题（2 个错误，0 个警告）</span>
-<span class="text-[#7d8f86]">$ echo $?  →  1</span>`;
+const CI_SAMPLE = `<span class="${CODE.ok}">✔ Eslint 通过</span>
+<span class="${CODE.error}">✖ Stylelint 发现 2 个问题</span>
+<span class="${CODE.ok}">✔ Markdownlint 通过</span>
+<span class="${CODE.ok}">✔ Jsonlint 通过</span>
+<span class="${CODE.ok}">✔ Yamllint 通过</span>
+<span class="${CODE.ok}">✔ Htmllint 通过</span>
+<span class="${CODE.ok}">✔ Prettier 通过</span>
+<span class="${CODE.ok}">✔ Format 通过</span>
+<span class="${CODE.ok}">✔ 已自动修复 5 处</span>
+<span class="${CODE.error}">✖ 发现 2 个问题（2 个错误，0 个警告）</span>
+<span class="${CODE.comment}">$ echo $?  →  1</span>`;
 
-const API_SAMPLE = `<span class="text-[#b3a6ff]">import</span> { runCodelintText } <span class="text-[#b3a6ff]">from</span> <span class="text-[#ffd08a]">"@yangzw/codelint-api"</span>;
+const API_SAMPLE = `<span class="${CODE.keyword}">import</span> { runCodelintText } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"@yangzw/codelint-api"</span>;
 
-<span class="text-[#b3a6ff]">const</span> result = <span class="text-[#b3a6ff]">await</span> runCodelintText({
+<span class="${CODE.keyword}">const</span> result = <span class="${CODE.keyword}">await</span> runCodelintText({
 	cwd: process.cwd(),
-	filePath: <span class="text-[#ffd08a]">"src/main.ts"</span>,
+	filePath: <span class="${CODE.string}">"src/main.ts"</span>,
 	text: source
 });
-result.content;  <span class="text-[#7d8f86]">→ 修复后的内容</span>
-result.problems; <span class="text-[#7d8f86]">→ 剩余问题</span>`;
+result.content;  <span class="${CODE.comment}">→ 修复后的内容</span>
+result.problems; <span class="${CODE.comment}">→ 剩余问题</span>`;
 
 const ADOPTIONS = [
 	{

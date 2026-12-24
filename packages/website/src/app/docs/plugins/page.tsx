@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 
-import { DocCode, DocSection, DocTable } from "../../../components/docs";
-import { API_INSTALL_COMMAND, SITE_URL } from "../../../lib";
+import { DocSection, DocTable } from "../../../components/docs";
+import { CodePanel } from "../../../components/widget";
+import { API_INSTALL_COMMAND, CODE, SITE_URL } from "../../../lib";
 
 const TITLE = "插件与编辑器 · Codelint";
 const DESCRIPTION = "Codelint 的六种接入形态：Node API、Vite 插件、webpack 插件与 VS Code 扩展的完整用法、配置项与行为。";
@@ -20,47 +21,56 @@ export const metadata: Metadata = {
 	title: TITLE
 };
 
-const API_SAMPLE = `import { runCodelint, runCodelintText } from "@yangzw/codelint-api";
+const INSTALL_SAMPLE = `<span class="${CODE.ok}">$</span> ${API_INSTALL_COMMAND}`;
 
-// 校验整个项目，会就地修复并写回磁盘
-const result = await runCodelint({
+const API_SAMPLE = `<span class="${CODE.keyword}">import</span> { runCodelint, runCodelintText } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"@yangzw/codelint-api"</span>;
+
+<span class="${CODE.comment}">// 校验整个项目，会就地修复并写回磁盘</span>
+<span class="${CODE.keyword}">const</span> result = <span class="${CODE.keyword}">await</span> runCodelint({
 	cwd: process.cwd(),
-	files: ["src"]
+	files: [<span class="${CODE.string}">"src"</span>]
 });
-// → { errorCount, warningCount, fixedCount, problems }
+<span class="${CODE.comment}">// → { errorCount, warningCount, fixedCount, problems }</span>
 
-// 校验一段文本，拿回修复后的内容，不碰磁盘
-const text = await runCodelintText({
+<span class="${CODE.comment}">// 校验一段文本，拿回修复后的内容，不碰磁盘</span>
+<span class="${CODE.keyword}">const</span> text = <span class="${CODE.keyword}">await</span> runCodelintText({
 	cwd: process.cwd(),
-	filePath: "src/main.ts",
+	filePath: <span class="${CODE.string}">"src/main.ts"</span>,
 	text: source
 });
-// → { content, fixed, needsFix, problems }`;
+<span class="${CODE.comment}">// → { content, fixed, needsFix, problems }</span>`;
 
-const VITE_SAMPLE = `import { defineConfig } from "vite";
-import { codelint } from "@yangzw/codelint-vite";
+const VITE_SAMPLE = `<span class="${CODE.keyword}">import</span> { defineConfig } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"vite"</span>;
+<span class="${CODE.keyword}">import</span> { codelint } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"@yangzw/codelint-vite"</span>;
 
-export default defineConfig({
+<span class="${CODE.keyword}">export default</span> defineConfig({
 	plugins: [
 		codelint({
 			cwd: process.cwd(),
-			lintOnBuild: true,
-			lintOnDev: true
+			lintOnBuild: <span class="${CODE.ok}">true</span>,
+			lintOnDev: <span class="${CODE.ok}">true</span>
 		})
 	]
 });`;
 
-const WEBPACK_SAMPLE = `import { CodelintWebpackPlugin } from "@yangzw/codelint-webpack";
+const WEBPACK_SAMPLE = `<span class="${CODE.keyword}">import</span> { CodelintWebpackPlugin } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"@yangzw/codelint-webpack"</span>;
 
-export default {
+<span class="${CODE.keyword}">export default</span> {
 	plugins: [
-		new CodelintWebpackPlugin({
+		<span class="${CODE.keyword}">new</span> CodelintWebpackPlugin({
 			cwd: process.cwd(),
-			lintOnBuild: true,
-			lintOnDev: true
+			lintOnBuild: <span class="${CODE.ok}">true</span>,
+			lintOnDev: <span class="${CODE.ok}">true</span>
 		})
 	]
 };`;
+
+const VSIX_SAMPLE = `<span class="${CODE.comment}"># 在仓库根目录打包扩展</span>
+<span class="${CODE.ok}">$</span> pnpm run pack
+
+<span class="${CODE.comment}"># 产物：packages/vscode/dist/codelint-1.0.0.vsix</span>
+<span class="${CODE.comment}"># 在 VS Code 里执行「扩展：从 VSIX 安装」</span>
+<span class="${CODE.ok}">$</span> code --install-extension packages/vscode/dist/codelint-1.0.0.vsix`;
 
 const OPTIONS = [
 	{ desc: "校验根目录，默认取当前工作目录（webpack 取 compiler.context）。", name: "cwd" },
@@ -90,18 +100,18 @@ function PluginsPage(): ReactElement {
 				同一个 Lint 有六种接入形态：Node API、命令行、Vite 插件、webpack 插件、VS Code 扩展与 AI Skill。它们共用同一套规则、同一份配置、同一种输出。
 			</p>
 			<DocSection description="需要程序化调用时安装 API 包，行为与命令行完全一致。" index="01 / Node API" title="Node API">
-				<DocCode code={API_INSTALL_COMMAND} title="安装 API" />
-				<DocCode className="mt-4" code={API_SAMPLE} title="@yangzw/codelint-api" />
+				<CodePanel code={INSTALL_SAMPLE} title="安装 API" />
+				<CodePanel className="mt-4" code={API_SAMPLE} title="@yangzw/codelint-api" />
 				<p className="mt-4 text-sm leading-relaxed text-[#92a59b]">
 					两个函数都会自动修复并写回磁盘；<span className="font-mono text-[#cfe0d6]">runCodelintText</span> 只处理传入的文本，不碰文件。
 				</p>
 			</DocSection>
 			<DocSection description="构建前跑一遍全量校验，发现 error 直接中断构建；开发阶段改文件实时校验。" index="02 / Vite" title="Vite 插件">
-				<DocCode code={VITE_SAMPLE} title="vite.config.ts" />
+				<CodePanel code={VITE_SAMPLE} title="vite.config.ts" />
 				<DocTable caption="Vite 插件的配置项" className="mt-4" head={["选项", "作用"]} rows={OPTIONS.map(item => [item.name, item.desc])} />
 			</DocSection>
 			<DocSection description="构建前全量校验，error 写入 compilation.errors 让构建失败；dev / watch 阶段变更文件实时校验并写入 warnings。" index="03 / webpack" title="webpack 插件">
-				<DocCode code={WEBPACK_SAMPLE} title="webpack.config.js" />
+				<CodePanel code={WEBPACK_SAMPLE} title="webpack.config.js" />
 				<DocTable caption="webpack 插件的配置项" className="mt-4" head={["选项", "作用"]} rows={OPTIONS.map(item => [item.name, item.desc])} />
 			</DocSection>
 			<DocSection description="以 VSIX 形式分发，插件把依赖原样打包进去，不需要在项目里安装任何依赖。" index="04 / VS Code" title="VS Code 扩展">
@@ -110,10 +120,7 @@ function PluginsPage(): ReactElement {
 					<p className="mt-2 text-sm leading-relaxed text-[#92a59b]">
 						扩展还没上架 Marketplace，可以先从源码打一个 VSIX：在仓库根目录执行 <span className="font-mono text-[#cfe0d6]">pnpm run pack</span>，产物是 <span className="font-mono text-[#cfe0d6]">packages/vscode/dist/codelint-1.0.0.vsix</span>，然后在 VS Code 里执行「扩展：从 VSIX 安装」。
 					</p>
-					<DocCode
-						className="mt-4" code={`cd packages/vscode/dist
-code --install-extension codelint-1.0.0.vsix`} title="命令行安装"
-					/>
+					<CodePanel className="mt-4" code={VSIX_SAMPLE} title="打包与安装" />
 				</div>
 				<div className="mt-6">
 					<p className="text-base font-semibold text-[#eef6f1]">命令</p>

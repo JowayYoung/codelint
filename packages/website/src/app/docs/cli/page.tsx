@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import Link from "next/link";
 
-import { DocCode, DocSection, DocTable } from "../../../components/docs";
-import { CLI_COMMANDS, CLI_INSTALL_COMMAND, CLI_OPTIONS, CONFIG_SEMANTICS, LINTER_SUBCOMMANDS, SITE_URL } from "../../../lib";
+import { DocSection, DocTable } from "../../../components/docs";
+import { CodePanel } from "../../../components/widget";
+import { CLI_COMMANDS, CLI_INSTALL_COMMAND, CLI_OPTIONS, CODE, CONFIG_SEMANTICS, LINTER_SUBCOMMANDS, SITE_URL } from "../../../lib";
 
 const TITLE = "命令行参考 · Codelint";
 const DESCRIPTION = "Codelint 命令行的完整用法：安装方式、命令与选项、配置文件语义、退出码，以及怎么接进 CI 与 pre-commit。";
@@ -21,17 +22,22 @@ export const metadata: Metadata = {
 	title: TITLE
 };
 
-const CONFIG_SAMPLE = `import type { CodelintConfig } from "@yangzw/codelint-api";
+const INSTALL_SAMPLE = `<span class="${CODE.ok}">$</span> ${CLI_INSTALL_COMMAND}`;
 
-export default {
-	eslint: { enable: true, ignores: [] },
-	htmllint: { enable: true, ignores: [] },
-	jsonlint: { enable: true, ignores: [] },
-	markdownlint: { enable: true, ignores: [] },
-	prettier: { enable: true, ignores: [] },
-	stylelint: { enable: true, ignores: [] },
-	yamllint: { enable: true, ignores: [] }
-} satisfies CodelintConfig;`;
+const PNPM_SAMPLE = `allowBuilds:
+  <span class="${CODE.string}">"@yangzw/codelint-api"</span>: <span class="${CODE.ok}">true</span>`;
+
+const CONFIG_SAMPLE = `<span class="${CODE.keyword}">import type</span> { CodelintConfig } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"@yangzw/codelint-api"</span>;
+
+<span class="${CODE.keyword}">export default</span> {
+	eslint: { enable: <span class="${CODE.ok}">true</span>, ignores: [] },
+	htmllint: { enable: <span class="${CODE.ok}">true</span>, ignores: [] },
+	jsonlint: { enable: <span class="${CODE.ok}">true</span>, ignores: [] },
+	markdownlint: { enable: <span class="${CODE.ok}">true</span>, ignores: [] },
+	prettier: { enable: <span class="${CODE.ok}">true</span>, ignores: [] },
+	stylelint: { enable: <span class="${CODE.ok}">true</span>, ignores: [] },
+	yamllint: { enable: <span class="${CODE.ok}">true</span>, ignores: [] }
+} <span class="${CODE.keyword}">satisfies</span> CodelintConfig;`;
 
 const CI_SAMPLE = `name: Lint
 
@@ -39,25 +45,24 @@ on: [push, pull_request]
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: <span class="${CODE.string}">ubuntu-latest</span>
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: <span class="${CODE.string}">actions/checkout@v4</span>
+      - uses: <span class="${CODE.string}">actions/setup-node@v4</span>
         with:
-          node-version: 26
-      - run: npm ci
-      - run: npx codelint`;
+          node-version: <span class="${CODE.ok}">26</span>
+      - run: <span class="${CODE.string}">npm ci</span>
+      - run: <span class="${CODE.string}">npx codelint</span>`;
 
 const SCRIPT_SAMPLE = `{
-  "scripts": {
-    "lint": "codelint",
-    "lint:fix": "codelint"
+  <span class="${CODE.string}">"scripts"</span>: {
+    <span class="${CODE.string}">"lint"</span>: <span class="${CODE.string}">"codelint"</span>,
+    <span class="${CODE.string}">"lint:fix"</span>: <span class="${CODE.string}">"codelint"</span>
   }
 }`;
 
-const PRECOMMIT_SAMPLE = `#!/bin/sh
-npx codelint
-`;
+const PRECOMMIT_SAMPLE = `<span class="${CODE.comment}">#!/bin/sh</span>
+<span class="${CODE.ok}">$</span> npx codelint`;
 
 function CliPage(): ReactElement {
 	return (
@@ -68,7 +73,7 @@ function CliPage(): ReactElement {
 				一个命令跑完七个校验器。命令、选项、退出码都是固定的，所以接进 CI 时不用为不同工具各写一套解析。
 			</p>
 			<DocSection description="需要 Node >= 26.0.0，CLI、API 与各插件声明了同样的 engines，版本不满足时包管理器会直接拦下安装。" index="01 / Install" title="安装">
-				<DocCode code={CLI_INSTALL_COMMAND} title="安装 CLI" />
+				<CodePanel code={INSTALL_SAMPLE} title="安装 CLI" />
 				<p className="mt-4 text-sm leading-relaxed text-[#92a59b]">
 					只需要程序化调用时装 <span className="font-mono text-[#cfe0d6]">@yangzw/codelint-api</span> 即可，它同样会把默认配置文件部署到项目根目录。
 				</p>
@@ -76,10 +81,7 @@ function CliPage(): ReactElement {
 					<p className="text-sm leading-relaxed text-[#e8d5b0]">
 						用 pnpm 10 及以上时，pnpm 默认拦截依赖的安装脚本，需要在 <span className="font-mono">pnpm-workspace.yaml</span> 里放行 <span className="font-mono">@yangzw/codelint-api</span>，配置文件才会自动生成；不放行也不影响使用，手动执行一次 <span className="font-mono">npx codelint init</span> 即可。
 					</p>
-					<DocCode
-						className="mt-3" code={`allowBuilds:
-  "@yangzw/codelint-api": true`} title="pnpm-workspace.yaml"
-					/>
+					<CodePanel className="mt-3" code={PNPM_SAMPLE} title="pnpm-workspace.yaml" />
 				</div>
 			</DocSection>
 			<DocSection description="不传路径时校验整个项目；传路径时只校验这些文件与目录。" index="02 / Commands" title="命令">
@@ -107,7 +109,7 @@ function CliPage(): ReactElement {
 				/>
 			</DocSection>
 			<DocSection description="每个校验器只有 enable 与 ignores 两个参数，规则本身不开放逐条开关。" index="04 / Config" title="配置文件">
-				<DocCode code={CONFIG_SAMPLE} title="codelint.config.ts" />
+				<CodePanel code={CONFIG_SAMPLE} title="codelint.config.ts" />
 				<div className="mt-8 grid gap-4">
 					{CONFIG_SEMANTICS.map(item => (
 						<div key={item.title} className="card p-5 sm:p-6">
@@ -118,9 +120,9 @@ function CliPage(): ReactElement {
 				</div>
 			</DocSection>
 			<DocSection description="退出码固定为 0 或 1，输出风格也统一，所以任何流水线都能直接接。" index="05 / CI" title="接进 CI">
-				<DocCode code={CI_SAMPLE} title=".github/workflows/lint.yml" />
-				<DocCode className="mt-4" code={SCRIPT_SAMPLE} title="package.json" />
-				<DocCode className="mt-4" code={PRECOMMIT_SAMPLE} title=".husky/pre-commit" />
+				<CodePanel code={CI_SAMPLE} title=".github/workflows/lint.yml" />
+				<CodePanel className="mt-4" code={SCRIPT_SAMPLE} title="package.json" />
+				<CodePanel className="mt-4" code={PRECOMMIT_SAMPLE} title=".husky/pre-commit" />
 				<p className="mt-4 text-sm leading-relaxed text-[#92a59b]">
 					想在提交前先过一遍，可以把 <span className="font-mono text-[#cfe0d6]">codelint</span> 挂到 husky 的 pre-commit 钩子上；命令失败会中断提交。
 				</p>

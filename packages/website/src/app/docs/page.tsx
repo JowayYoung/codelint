@@ -3,8 +3,9 @@ import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { DocCode, DocSection } from "../../components/docs";
-import { CLI_INSTALL_COMMAND, DOCS_LINKS, SITE_URL } from "../../lib";
+import { DocSection } from "../../components/docs";
+import { CodePanel } from "../../components/widget";
+import { CLI_INSTALL_COMMAND, CODE, DOCS_LINKS, SITE_URL } from "../../lib";
 
 const TITLE = "文档 · Codelint";
 const DESCRIPTION = "Codelint 完整文档：内置规则明细、命令行参考、Node API 与构建插件配置、VS Code 扩展用法，以及 AI 工作流接入方式。";
@@ -27,6 +28,12 @@ const QUICK_START = [
 	{ command: "npx codelint init", desc: "按项目类型生成 codelint.config.ts / .js / .json / .yaml。", title: "生成配置" },
 	{ command: "npx codelint", desc: "跑完 Check、Fix、Format，能修的当场写回文件。", title: "运行" }
 ];
+
+const SCRIPT_SAMPLE = `{
+  <span class="${CODE.string}">"scripts"</span>: {
+    <span class="${CODE.string}">"lint"</span>: <span class="${CODE.string}">"codelint"</span>
+  }
+}`;
 
 function DocsPage(): ReactElement {
 	return (
@@ -64,14 +71,7 @@ function DocsPage(): ReactElement {
 						</div>
 					))}
 				</div>
-				<DocCode
-					className="mt-4" code={`# package.json
-{
-  "scripts": {
-    "lint": "codelint"
-  }
-}`} title="接进项目脚本"
-				/>
+				<CodePanel className="mt-4" code={SCRIPT_SAMPLE} title="接进项目脚本" />
 			</DocSection>
 		</div>
 	);

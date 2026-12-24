@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { SKILL_INSTALL_COMMAND } from "../../lib";
+import { CODE, SKILL_INSTALL_COMMAND } from "../../lib";
 import { CodePanel, CopyButton, Reveal, SectionHeading } from "../widget";
 
 const LOOP_STEPS = [
@@ -26,14 +26,14 @@ const LOOP_STEPS = [
 	}
 ];
 
-const SKILL_SAMPLE = `<span class="text-[#7d8f86]">---</span>
-<span class="text-[#b3a6ff]">name</span>: codelint
-<span class="text-[#b3a6ff]">description</span>: 写完代码后用 Codelint 校验并修复
-<span class="text-[#7d8f86]">---</span>
+const SKILL_SAMPLE = `<span class="${CODE.comment}">---</span>
+<span class="${CODE.keyword}">name</span>: codelint
+<span class="${CODE.keyword}">description</span>: 写完代码后用 Codelint 校验并修复
+<span class="${CODE.comment}">---</span>
 
-<span class="text-[#46ec9d]">## 核心循环</span>
+<span class="${CODE.ok}">## 核心循环</span>
 1. 本次会话的代码全部写完后统一执行
-   <span class="text-[#ffd08a]">node_modules/.bin/codelint -p &lt;改动文件&gt;</span>
+   <span class="${CODE.string}">node_modules/.bin/codelint -p &lt;改动文件&gt;</span>
 2. 自动修复已就地写回磁盘
 3. 逐条修复剩余问题并复检
 4. 退出码为 0 才算完成`;
