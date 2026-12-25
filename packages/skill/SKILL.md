@@ -61,7 +61,7 @@ node_modules/.bin/codelint init
 
 - 缩进用 tab，字符串用双引号，语句结尾带分号，对象和数组不写尾逗号
 - 对象键按字母升序
-- import 分组排序，命名成员按绑定名（`a as b` 取 `b`）分 PascalCase → camelCase → UPPER_SNAKE 分段并按字母升序；类型导入用 `import type`，混合的 `type` 成员拆成独立语句；副作用导入放最后
+- import 分组排序，命名成员按绑定名（`a as b` 取 `b`）分 PascalCase → camelCase → UPPER_SNAKE 分段并按字母升序；类型导入用 `import type`，混合的 `type` 成员拆成独立语句；只有副作用样式导入（`.css` / `.scss` 之类）放最后，其他副作用导入按路径排在内部值那一组
 - 只有一个导出时直接写在声明上（`export function` / `export class` / `export const`）；有 2 个及以上导出时统一把 `export` 放到文件末尾：先 `export type { ... }` 再 `export { ... }`，内联 `type` 成员拆到 `export type`；成员按导出名（`a as b` 取 `b`）分 PascalCase → camelCase → UPPER_SNAKE 分段并按字母升序
 - 函数、箭头函数、方法体内不写空行
 - **代码里不写行注释和块注释**（只有 `///` 三斜线指令会保留），写了会被直接删掉。需要解释的东西写在最终回复里，不要写成代码注释
@@ -95,7 +95,7 @@ import { runCodelint, runCodelintText } from "@yangzw/codelint-api";
 ```
 
 - `runCodelint({ cwd, files, linters, configPath })` 返回 `{ errorCount, warningCount, fixedCount, problems }`，同样会就地修复并写回磁盘。
-- `runCodelintText({ cwd, filePath, text })` 对一段内存文本校验，返回 `{ content, problems, fixed }`，不改磁盘，适合校验尚未写入文件的内容。
+- `runCodelintText({ cwd, filePath, text })` 对一段内存文本校验，返回 `{ content, fixed, needsFix, problems }`，不改磁盘，适合校验尚未写入文件的内容。
 
 不要单独 import 包里的 Eslint / Stylelint 配置另起一套校验。
 
