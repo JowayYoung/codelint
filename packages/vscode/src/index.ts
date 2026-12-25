@@ -29,9 +29,20 @@ function isSupported(document: TextDocument): boolean {
 	return SUPPORTED_SCHEMES.has(document.uri.scheme);
 }
 
-function fullRange(document: TextDocument): vscode.Range {
-	const text = document.getText();
-	return new vscode.Range(document.positionAt(0), document.positionAt(text.length));
+function createEdit(document: TextDocument, text: string, content: string): vscode.TextEdit {
+	let start = 0;
+	const limit = Math.min(text.length, content.length);
+	while (start < limit && text[start] === content[start]) {
+		start++;
+	}
+	let textEnd = text.length;
+	let contentEnd = content.length;
+	while (textEnd > start && contentEnd > start && text[textEnd - 1] === content[contentEnd - 1]) {
+		textEnd--;
+		contentEnd--;
+	}
+	const range = new vscode.Range(document.positionAt(start), document.positionAt(textEnd));
+	return vscode.TextEdit.replace(range, content.slice(start, contentEnd));
 }
 
 function isOwnDiagnostic(diagnostic: vscode.Diagnostic): boolean {
@@ -127,27 +138,28 @@ export function activate(context: vscode.ExtensionContext): void {
 			return null;
 		}
 	}
-	async function buildSaveEdit(document: TextDocument): Promise<vscode.TextEdit[]> {
+	async function buildFixEdit(document: TextDocument): Promise<vscode.TextEdit | null> {
 		const text = document.getText();
+		const version = document.version;
+		const content = await requestFix(document, text);
+		if (content === null || content === text || document.version !== version) {
+			return null;
+		}
+		return createEdit(document, text, content);
+	}
+	async function buildSaveEdit(document: TextDocument): Promise<vscode.TextEdit[]> {
 		if (isClean(document)) {
 			return [];
 		}
-		const content = await requestFix(document, text);
-		if (content === null || content === text) {
-			return [];
-		}
-		return [vscode.TextEdit.replace(fullRange(document), content)];
+		const edit = await buildFixEdit(document);
+		return edit ? [edit] : [];
 	}
 	async function buildFix(document: TextDocument): Promise<vscode.TextEdit[]> {
 		if (!getSetting("enable", true)) {
 			return [];
 		}
-		const text = document.getText();
-		const content = await requestFix(document, text);
-		if (content === null || content === text) {
-			return [];
-		}
-		return [vscode.TextEdit.replace(fullRange(document), content)];
+		const edit = await buildFixEdit(document);
+		return edit ? [edit] : [];
 	}
 	context.subscriptions.push(client);
 	context.subscriptions.push(diagnostics);

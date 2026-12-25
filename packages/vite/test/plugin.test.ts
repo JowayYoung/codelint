@@ -1,6 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createServer } from "vite";
 import { describe, expect, it } from "vitest";
 
 import type { CodelintViteOptions } from "../src/index";
@@ -16,6 +17,7 @@ interface Recorder {
 }
 
 type BuildStart = (this: Recorder["context"]) => Promise<void>;
+type ConfigResolved = (config: { command: "build" | "serve" }) => void;
 type HotUpdate = (this: unknown, context: { file: string; server: unknown }) => void | Promise<void>;
 
 function createRecorder(): Recorder {
@@ -44,15 +46,22 @@ function createProject(files: Record<string, string>): string {
 	return root;
 }
 
-async function runBuildStart(root: string, options: CodelintViteOptions = {}): Promise<Recorder> {
-	const buildStart = resolveBuildStart(root, options);
+async function runBuildStart(root: string, options: CodelintViteOptions = {}, command?: "build" | "serve"): Promise<Recorder> {
+	const buildStart = resolveBuildStart(root, options, command);
 	const recorder = createRecorder();
 	await buildStart.call(recorder.context).catch(() => undefined);
 	return recorder;
 }
 
-function resolveBuildStart(root: string, options: CodelintViteOptions = {}): BuildStart {
+function resolveBuildStart(root: string, options: CodelintViteOptions = {}, command?: "build" | "serve"): BuildStart {
 	const plugin = codelint({ cwd: root, ...options });
+	if (command) {
+		const configResolved = plugin.configResolved as unknown as ConfigResolved | undefined;
+		if (!configResolved) {
+			throw new Error("插件缺少 configResolved 钩子");
+		}
+		configResolved({ command });
+	}
 	const buildStart = plugin.buildStart as unknown as BuildStart | undefined;
 	if (!buildStart) {
 		throw new Error("插件缺少 buildStart 钩子");
@@ -128,6 +137,24 @@ describe("codelint vite 插件", () => {
 		const recorder = await runBuildStart(root, { lintOnBuild: false });
 		expect(recorder.errors.length).toBe(0);
 	});
+	it("dev 服务启动时不跑构建期全量校验", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const recorder = await runBuildStart(root, {}, "serve");
+		expect(recorder.errors.length).toBe(0);
+		expect(recorder.warnings.length).toBe(0);
+	});
+	it("构建命令下仍然跑全量校验", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const recorder = await runBuildStart(root, {}, "build");
+		expect(recorder.errors.length).toBe(1);
+		expect(recorder.errors[0]).toContain("no-unused-vars");
+	});
 });
 
 describe("codelint vite 插件 dev 模式", () => {
@@ -163,5 +190,23 @@ describe("codelint vite 插件 dev 模式", () => {
 		});
 		const warnings = await runHotUpdate(root, join(tmpdir(), "outside.ts"));
 		expect(warnings.length).toBe(0);
+	});
+});
+
+describe("codelint vite 插件 dev 服务启动", () => {
+	it("工程里有 lint 错误时 dev 服务仍能启动", async() => {
+		const root = createProject({
+			"a.ts": "const unused = 1;\n",
+			"codelint.config.json": "{\"eslint\":{\"enable\":true}}"
+		});
+		const server = await createServer({
+			configFile: false,
+			logLevel: "silent",
+			plugins: [codelint({ cwd: root })],
+			root,
+			server: { middlewareMode: true }
+		});
+		await server.close();
+		expect(server.config.command).toBe("serve");
 	});
 });

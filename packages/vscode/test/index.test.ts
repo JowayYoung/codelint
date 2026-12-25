@@ -11,6 +11,7 @@ interface FakeResponse {
 }
 
 const harness = vi.hoisted(() => ({
+	onRequest: undefined as undefined | ((request: { filePath: string; fix: boolean; root: string; text: string }) => void),
 	requests: [] as Array<{ filePath: string; fix: boolean; root: string; text: string }>,
 	responses: [] as Array<{ content?: string; error?: string; needsFix?: boolean; problems: LintProblem[] }>,
 	warmupCount: 0
@@ -20,6 +21,9 @@ vi.mock("../src/client", () => {
 	class LintClient {
 		async request(request: { filePath: string; fix: boolean; root: string; text: string }): Promise<FakeResponse> {
 			harness.requests.push(request);
+			if (harness.onRequest) {
+				harness.onRequest(request);
+			}
 			const next = harness.responses.shift();
 			return await Promise.resolve(next ?? { id: 0, problems: [] });
 		}
@@ -62,6 +66,7 @@ function getDiagnostics(uri: string): LintProblem[] {
 
 beforeEach(() => {
 	resetStub();
+	harness.onRequest = undefined;
 	harness.requests.length = 0;
 	harness.responses.length = 0;
 	harness.warmupCount = 0;
@@ -198,13 +203,34 @@ describe("编辑时校验", () => {
 });
 
 describe("保存时修复", () => {
-	it("保存时会带上修复结果替换全文", async() => {
+	it("保存时会带上修复结果", async() => {
 		harness.responses.push({ content: "const a = 1;\n", problems: [] });
 		activate(createContext() as never);
 		const document = createDocument("const a = 1;", { path: "/tmp/a.ts" });
 		const edits = await fireSaveDocument(document);
 		expect(edits).toHaveLength(1);
-		expect((edits[0] as { newText: string }).newText).toBe("const a = 1;\n");
+		expect((edits[0] as { newText: string }).newText).toBe("\n");
+	});
+	it("保存时只替换有差异的片段", async() => {
+		harness.responses.push({ content: "const a = 1;\nconst b = 2;", problems: [] });
+		activate(createContext() as never);
+		const document = createDocument("const a = 1;const b = 2;", { path: "/tmp/a.ts" });
+		const edits = await fireSaveDocument(document);
+		expect(edits).toHaveLength(1);
+		const edit = edits[0] as { newText: string; range: { end: { character: number }; start: { character: number } } };
+		expect(edit.newText).toBe("\n");
+		expect(edit.range.start.character).toBe(12);
+		expect(edit.range.end.character).toBe(12);
+	});
+	it("校验期间文档被改动时不写回修复结果", async() => {
+		harness.responses.push({ content: "const a = 1;\n", problems: [] });
+		activate(createContext() as never);
+		const document = createDocument("const a = 1;", { path: "/tmp/a.ts" });
+		harness.onRequest = () => {
+			document.version += 1;
+		};
+		const edits = await fireSaveDocument(document);
+		expect(edits).toHaveLength(0);
 	});
 	it("关闭保存时修复后不产生改动", async() => {
 		setSetting("codelint.fixOnSave", false);

@@ -1,5 +1,5 @@
 import type { CodelintResult } from "@yangzw/codelint-api";
-import type { Plugin } from "vite";
+import type { Plugin, ResolvedConfig } from "vite";
 import { readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import { formatProblems, loadProjectConfig, runCodelint, runCodelintText } from "@yangzw/codelint-api";
@@ -42,10 +42,11 @@ function codelint(options: CodelintViteOptions = {}): Plugin {
 	const cwd = resolve(options.cwd ?? process.cwd());
 	const lintOnBuild = options.lintOnBuild ?? true;
 	const lintOnDev = options.lintOnDev ?? true;
+	let command: ResolvedConfig["command"] = "build";
 	return {
 		name: "codelint",
 		async buildStart() {
-			if (!lintOnBuild) {
+			if (!lintOnBuild || command === "serve") {
 				return;
 			}
 			const outcome = await lintProject(cwd, options.files);
@@ -62,6 +63,9 @@ function codelint(options: CodelintViteOptions = {}): Plugin {
 				return;
 			}
 			this.warn(`Codelint 发现 ${outcome.result.warningCount} 个警告：\n${message}`);
+		},
+		configResolved(config) {
+			command = config.command;
 		},
 		async handleHotUpdate(context) {
 			if (!lintOnDev || !isInside(cwd, context.file)) {
