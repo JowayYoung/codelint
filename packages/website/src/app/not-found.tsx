@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+	robots: {
+		follow: false,
+		index: false
+	},
+	title: "404 · 页面不存在"
+};
 
 export default function NotFound(): ReactElement {
 	return (

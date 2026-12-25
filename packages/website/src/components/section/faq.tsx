@@ -6,8 +6,8 @@ import { Plus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
-import { FAQS } from "../../lib";
-import { Reveal, SectionHeading, usePrefersReducedMotion } from "../widget";
+import { Reveal, SectionHeading, usePrefersReducedMotion } from "@/components/widget";
+import { FAQS } from "@/libs";
 
 export function Faq(): ReactElement {
 	const [open, setOpen] = useState<number | null>(null);

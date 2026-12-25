@@ -6,6 +6,7 @@ import { CircleAlert, CircleCheck, WandSparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
+import { CODE } from "@/libs";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
 
 interface FixSample {
@@ -16,43 +17,39 @@ interface FixSample {
 	note: string
 }
 
-const KEYWORD = "text-[#b3a6ff]";
-const STRING = "text-[#ffd08a]";
-const MUTED = "text-[#7d8f86]";
+const TS_BEFORE = `<span class="${CODE.keyword}">import</span> { helper } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">'./helper'</span>;
+<span class="${CODE.keyword}">import</span> { format } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"./format"</span>;
+<span class="${CODE.keyword}">import</span> { readFileSync } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">'node:fs'</span>;
 
-const TS_BEFORE = `<span class="${KEYWORD}">import</span> { helper } <span class="${KEYWORD}">from</span> <span class="${STRING}">'./helper'</span>;
-<span class="${KEYWORD}">import</span> { format } <span class="${KEYWORD}">from</span> <span class="${STRING}">"./format"</span>;
-<span class="${KEYWORD}">import</span> { readFileSync } <span class="${KEYWORD}">from</span> <span class="${STRING}">'node:fs'</span>;
+<span class="${CODE.keyword}">export function</span> load(path: <span class="${CODE.keyword}">string</span>) {
+    <span class="${CODE.comment}">// 旧写法</span>
+    <span class="${CODE.keyword}">const</span> raw: <span class="${CODE.keyword}">any</span> = readFileSync(path, <span class="${CODE.string}">'utf8'</span>);
 
-<span class="${KEYWORD}">export function</span> load(path: <span class="${KEYWORD}">string</span>) {
-    <span class="${MUTED}">// 旧写法</span>
-    <span class="${KEYWORD}">const</span> raw: <span class="${KEYWORD}">any</span> = readFileSync(path, <span class="${STRING}">'utf8'</span>);
-
-    <span class="${KEYWORD}">const</span> data = JSON.parse(raw);
-    <span class="${KEYWORD}">return</span> format(data, helper);
+    <span class="${CODE.keyword}">const</span> data = JSON.parse(raw);
+    <span class="${CODE.keyword}">return</span> format(data, helper);
 }`;
 
-const TS_AFTER = `<span class="${KEYWORD}">import</span> { readFileSync } <span class="${KEYWORD}">from</span> <span class="${STRING}">"node:fs"</span>;
+const TS_AFTER = `<span class="${CODE.keyword}">import</span> { readFileSync } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"node:fs"</span>;
 
-<span class="${KEYWORD}">import</span> { format } <span class="${KEYWORD}">from</span> <span class="${STRING}">"./format"</span>;
-<span class="${KEYWORD}">import</span> { helper } <span class="${KEYWORD}">from</span> <span class="${STRING}">"./helper"</span>;
+<span class="${CODE.keyword}">import</span> { format } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"./format"</span>;
+<span class="${CODE.keyword}">import</span> { helper } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"./helper"</span>;
 
-<span class="${KEYWORD}">export function</span> load(path: <span class="${KEYWORD}">string</span>) {
-	<span class="${KEYWORD}">const</span> raw: <span class="${KEYWORD}">any</span> = readFileSync(path, <span class="${STRING}">"utf8"</span>);
-	<span class="${KEYWORD}">const</span> data = JSON.parse(raw);
-	<span class="${KEYWORD}">return</span> format(data, helper);
+<span class="${CODE.keyword}">export function</span> load(path: <span class="${CODE.keyword}">string</span>) {
+	<span class="${CODE.keyword}">const</span> raw: <span class="${CODE.keyword}">any</span> = readFileSync(path, <span class="${CODE.string}">"utf8"</span>);
+	<span class="${CODE.keyword}">const</span> data = JSON.parse(raw);
+	<span class="${CODE.keyword}">return</span> format(data, helper);
 }`;
 
 const JSON_BEFORE = `{
-    <span class="${STRING}">"theme"</span>: <span class="${STRING}">"dark"</span>,
-    <span class="${STRING}">"autoFix"</span>: <span class="${KEYWORD}">true</span>,
-    <span class="${STRING}">"language"</span>: <span class="${STRING}">"zh-CN"</span>
+    <span class="${CODE.string}">"theme"</span>: <span class="${CODE.string}">"dark"</span>,
+    <span class="${CODE.string}">"autoFix"</span>: <span class="${CODE.keyword}">true</span>,
+    <span class="${CODE.string}">"language"</span>: <span class="${CODE.string}">"zh-CN"</span>
 }`;
 
 const JSON_AFTER = `{
-	<span class="${STRING}">"autoFix"</span>: <span class="${KEYWORD}">true</span>,
-	<span class="${STRING}">"language"</span>: <span class="${STRING}">"zh-CN"</span>,
-	<span class="${STRING}">"theme"</span>: <span class="${STRING}">"dark"</span>
+	<span class="${CODE.string}">"autoFix"</span>: <span class="${CODE.keyword}">true</span>,
+	<span class="${CODE.string}">"language"</span>: <span class="${CODE.string}">"zh-CN"</span>,
+	<span class="${CODE.string}">"theme"</span>: <span class="${CODE.string}">"dark"</span>
 }`;
 
 const YAML_BEFORE = `name: agent

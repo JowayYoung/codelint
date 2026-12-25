@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 
-import { GITHUB_URL, INSTALL_COMMAND } from "../../lib";
-import { CopyButton, Reveal } from "../widget";
+import { CopyButton, Reveal } from "@/components/widget";
+import { CLI_INSTALL_COMMAND, GITHUB_URL } from "@/libs";
 
 export function Cta(): ReactElement {
 	return (
@@ -22,7 +22,7 @@ export function Cta(): ReactElement {
 						</h2>
 						<p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-[#92a59b] sm:text-base">规则写在包里，配置留在项目根目录，AI 照着写、写完自己查。省下来的不是敲命令的时间，是下一个人接手时的胆量。</p>
 						<div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-							<CopyButton className="border-white/15 bg-black/40" command={INSTALL_COMMAND} />
+							<CopyButton className="border-white/15 bg-black/40" command={CLI_INSTALL_COMMAND} />
 							<a className="btn btn-primary group" href={GITHUB_URL} rel="noreferrer" target="_blank">
 								前往 GitHub
 								<ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

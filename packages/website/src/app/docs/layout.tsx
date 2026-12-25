@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { DocNav } from "../../components/docs";
+import { DocNav } from "@/components/docs";
 
 export interface DocsLayoutProps {
 	children: ReactNode

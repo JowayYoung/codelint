@@ -5,7 +5,7 @@ import { cn } from "cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { DOCS_SIDEBAR } from "../../lib";
+import { DOCS_SIDEBAR } from "@/libs";
 
 export function DocNav(): ReactElement {
 	const pathname = usePathname();

@@ -3,8 +3,8 @@ import { cn } from "cn";
 import { Sparkles, WandSparkles } from "lucide-react";
 import Link from "next/link";
 
-import { API_INSTALL_COMMAND, CODE } from "../../lib";
-import { Reveal, SectionHeading } from "../widget";
+import { Reveal, SectionHeading } from "@/components/widget";
+import { buildLinterLines, API_INSTALL_COMMAND, CLI_INSTALL_COMMAND, CODE } from "@/libs";
 
 const TOOLS = ["htmllint", "stylelint", "eslint", "markdownlint", "jsonlint", "yamllint", "prettier"];
 
@@ -25,17 +25,12 @@ const BUILTIN_RULES = [
 
 const FIX_CHIPS = ["import 分组", "export 聚合", "tab 缩进", "双引号 / 分号", "去注释", "空行清理", "键名升序", "HTML 缩进"];
 
-const CI_SAMPLE = `<span class="${CODE.ok}">✔ Eslint 通过</span>
-<span class="${CODE.error}">✖ Stylelint 发现 2 个问题</span>
-<span class="${CODE.ok}">✔ Markdownlint 通过</span>
-<span class="${CODE.ok}">✔ Jsonlint 通过</span>
-<span class="${CODE.ok}">✔ Yamllint 通过</span>
-<span class="${CODE.ok}">✔ Htmllint 通过</span>
-<span class="${CODE.ok}">✔ Prettier 通过</span>
-<span class="${CODE.ok}">✔ Format 通过</span>
-<span class="${CODE.ok}">✔ 已自动修复 5 处</span>
-<span class="${CODE.error}">✖ 发现 2 个问题（2 个错误，0 个警告）</span>
-<span class="${CODE.comment}">$ echo $?  →  1</span>`;
+const CI_SAMPLE = [
+	...buildLinterLines("Stylelint", "发现 2 个问题"),
+	`<span class="${CODE.ok}">✔ 已自动修复 5 处</span>`,
+	`<span class="${CODE.error}">✖ 发现 2 个问题（2 个错误，0 个警告）</span>`,
+	`<span class="${CODE.comment}">$ echo $?  →  1</span>`
+].join("\n");
 
 const API_SAMPLE = `<span class="${CODE.keyword}">import</span> { runCodelintText } <span class="${CODE.keyword}">from</span> <span class="${CODE.string}">"@yangzw/codelint-api"</span>;
 
@@ -112,7 +107,8 @@ export function Feature(): ReactElement {
 						<div className="mt-6 rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-xs">
 							<p className="text-[#92a59b]">
 								<span className="text-[#46ec9d]">$</span>
-								{" npm i -D @yangzw/codelint-cli"}
+								{" "}
+								{CLI_INSTALL_COMMAND}
 							</p>
 							<div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
 								{TOOLS.map(tool => (

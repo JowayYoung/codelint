@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { Reveal } from "../widget";
+import { Reveal } from "@/components/widget";
 
 const REASONS = [
 	{

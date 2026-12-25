@@ -2,49 +2,20 @@ import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { CODE } from "../../lib";
-import { CodePanel, Reveal, SectionHeading } from "../widget";
+import { CodePanel, Reveal, SectionHeading } from "@/components/widget";
+import { buildLinterLines, CLI_OPTIONS, CODE, LINTER_SUBCOMMANDS, QUICK_START } from "@/libs";
 
-const STEPS = [
-	{
-		command: "npm i -D @yangzw/codelint-cli",
-		desc: "安装即拥有一个 Lint（七个校验器）与一份默认配置，不需要再单独装 Eslint、Prettier 或任何插件。",
-		step: "01",
-		title: "安装"
-	},
-	{
-		command: "npx codelint init",
-		desc: "按项目类型生成 codelint.config.ts / .js / .json / .yaml；已有配置不会被覆盖。",
-		step: "02",
-		title: "生成配置"
-	},
-	{
-		command: "npx codelint",
-		desc: "跑完一个 Lint 的 Check、Fix 与 Format 并自动修复回写；也可以只跑一个，例如 npx codelint eslint src/main.ts。",
-		step: "03",
-		title: "运行"
-	}
-];
-
-const SUBCOMMANDS = ["eslint", "stylelint", "markdownlint", "jsonlint", "yamllint", "htmllint", "prettier"];
-const OPTIONS = ["-p --plain", "-q --quiet", "-c --config <file>", "-r --root <dir>", "-v --version"];
-
-const TERMINAL_SAMPLE = `<span class="${CODE.muted}">$</span> <span class="${CODE.prompt}">npx codelint src/agent.ts</span>
-
-<span class="${CODE.keyword}">src/agent.ts</span>
-  <span class="${CODE.comment}">6:8</span>   <span class="${CODE.error}">error</span>  <span class="${CODE.text}">Missing return type on function.</span>  <span class="${CODE.comment}">@typescript-eslint/explicit-function-return-type</span>
-  <span class="${CODE.comment}">7:13</span>  <span class="${CODE.error}">error</span>  <span class="${CODE.text}">Unexpected any. Specify a different type.</span>  <span class="${CODE.comment}">@typescript-eslint/no-explicit-any</span>
-
-<span class="${CODE.error}">✖ Eslint 发现 2 个问题</span>
-<span class="${CODE.ok}">✔ Stylelint 通过</span>
-<span class="${CODE.ok}">✔ Markdownlint 通过</span>
-<span class="${CODE.ok}">✔ Jsonlint 通过</span>
-<span class="${CODE.ok}">✔ Yamllint 通过</span>
-<span class="${CODE.ok}">✔ Htmllint 通过</span>
-<span class="${CODE.ok}">✔ Prettier 通过</span>
-<span class="${CODE.ok}">✔ Format 通过</span>
-<span class="${CODE.ok}">✔ 已自动修复 1 处</span>
-<span class="${CODE.error}">✖ 发现 2 个问题（2 个错误，0 个警告）</span>`;
+const TERMINAL_SAMPLE = [
+	`<span class="${CODE.muted}">$</span> <span class="${CODE.prompt}">npx codelint src/agent.ts</span>`,
+	"",
+	`<span class="${CODE.keyword}">src/agent.ts</span>`,
+	`  <span class="${CODE.comment}">6:8</span>   <span class="${CODE.error}">error</span>  <span class="${CODE.text}">Missing return type on function.</span>  <span class="${CODE.comment}">@typescript-eslint/explicit-function-return-type</span>`,
+	`  <span class="${CODE.comment}">7:13</span>  <span class="${CODE.error}">error</span>  <span class="${CODE.text}">Unexpected any. Specify a different type.</span>  <span class="${CODE.comment}">@typescript-eslint/no-explicit-any</span>`,
+	"",
+	...buildLinterLines("Eslint", "发现 2 个问题"),
+	`<span class="${CODE.ok}">✔ 已自动修复 1 处</span>`,
+	`<span class="${CODE.error}">✖ 发现 2 个问题（2 个错误，0 个警告）</span>`
+].join("\n");
 
 const SCRIPT_SAMPLE = `<span class="${CODE.keyword}">// package.json</span>
 {
@@ -74,10 +45,10 @@ export function Usage(): ReactElement {
 				<SectionHeading description="装一个依赖，生成一个配置文件，然后把命令接进项目脚本。没有复杂的初始化，也没有一堆要背的选项。" index="05 / Quickstart" title={<>三步接入，<span className="whitespace-nowrap text-[#46ec9d]">一条命令收尾</span></>} />
 				<div className="mt-12 grid gap-6 lg:grid-cols-12">
 					<ol className="grid min-w-0 gap-4 lg:col-span-6">
-						{STEPS.map((item, index) => (
-							<Reveal key={item.step} as="li" className="card p-5 sm:p-6" delay={index * 0.08}>
+						{QUICK_START.map((item, index) => (
+							<Reveal key={item.title} as="li" className="card p-5 sm:p-6" delay={index * 0.08}>
 								<div className="flex items-center gap-3">
-									<span className="font-mono text-[11px] text-[#46ec9d]">{item.step}</span>
+									<span className="font-mono text-[11px] text-[#46ec9d]">0{index + 1}</span>
 									<h3 className="text-base font-semibold text-[#eef6f1]">{item.title}</h3>
 								</div>
 								<div className="mt-3 flex items-center gap-2 overflow-x-auto rounded-lg border border-white/[0.07] bg-black/30 px-3.5 py-2.5 font-mono text-xs text-[#d7e5dd]">
@@ -95,13 +66,13 @@ export function Usage(): ReactElement {
 								<div className="card p-4">
 									<p className="mono-label">单跑一个</p>
 									<div className="mt-3 flex flex-wrap gap-1.5">
-										{SUBCOMMANDS.map(item => <span key={item} className="rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-1 font-mono text-[11px] text-[#cfe0d6]">{item}</span>)}
+										{LINTER_SUBCOMMANDS.map(item => <span key={item} className="rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-1 font-mono text-[11px] text-[#cfe0d6]">{item}</span>)}
 									</div>
 								</div>
 								<div className="card p-4">
 									<p className="mono-label">常用选项</p>
 									<div className="mt-3 flex flex-wrap gap-1.5">
-										{OPTIONS.map(item => <span key={item} className="rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-1 font-mono text-[11px] text-[#cfe0d6]">{item}</span>)}
+										{CLI_OPTIONS.map(item => <span key={item.name} className="rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-1 font-mono text-[11px] text-[#cfe0d6]">{item.name}</span>)}
 									</div>
 								</div>
 							</div>

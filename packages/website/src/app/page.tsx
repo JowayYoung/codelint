@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
-import { Coverage, Cta, Faq, Feature, Hero, Loop, Rule, Showcase, Ticker, Usage, Why } from "../components";
-import { FAQS } from "../lib";
+import { Coverage, Cta, Faq, Feature, Hero, Loop, Rule, Showcase, Ticker, Usage, Why } from "@/components";
+import { FAQS } from "@/libs";
 
 const FAQ_STRUCTURED_DATA = JSON.stringify({
 	"@context": "https://schema.org",

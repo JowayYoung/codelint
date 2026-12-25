@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { FixTabs, Reveal, SectionHeading } from "../widget";
+import { FixTabs, Reveal, SectionHeading } from "@/components/widget";
 
 export function Showcase(): ReactElement {
 	return (

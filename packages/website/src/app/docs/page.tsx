@@ -3,9 +3,9 @@ import type { ReactElement } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { DocSection } from "../../components/docs";
-import { CodePanel } from "../../components/widget";
-import { CLI_INSTALL_COMMAND, CODE, DOCS_LINKS, SITE_URL } from "../../lib";
+import { DocSection } from "@/components/docs";
+import { CodePanel } from "@/components/widget";
+import { CODE, DOCS_LINKS, QUICK_START, SITE_URL } from "@/libs";
 
 const TITLE = "文档 · Codelint";
 const DESCRIPTION = "Codelint 完整文档：内置规则明细、命令行参考、Node API 与构建插件配置、VS Code 扩展用法，以及 AI 工作流接入方式。";
@@ -22,12 +22,6 @@ export const metadata: Metadata = {
 	},
 	title: TITLE
 };
-
-const QUICK_START = [
-	{ command: CLI_INSTALL_COMMAND, desc: "安装即拥有七个校验器与一份默认配置。", title: "安装" },
-	{ command: "npx codelint init", desc: "按项目类型生成 codelint.config.ts / .js / .json / .yaml。", title: "生成配置" },
-	{ command: "npx codelint", desc: "跑完 Check、Fix、Format，能修的当场写回文件。", title: "运行" }
-];
 
 const SCRIPT_SAMPLE = `{
   <span class="${CODE.string}">"scripts"</span>: {

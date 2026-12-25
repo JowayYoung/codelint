@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import Link from "next/link";
 
-import { DocSection, DocTable } from "../../../components/docs";
-import { CodePanel } from "../../../components/widget";
-import { CLI_COMMANDS, CLI_INSTALL_COMMAND, CLI_OPTIONS, CODE, CONFIG_SEMANTICS, LINTER_SUBCOMMANDS, SITE_URL } from "../../../lib";
+import { DocSection, DocTable } from "@/components/docs";
+import { CodePanel } from "@/components/widget";
+import { CLI_COMMANDS, CLI_INSTALL_COMMAND, CLI_OPTIONS, CODE, CONFIG_SEMANTICS, LINTER_SUBCOMMANDS, SITE_URL } from "@/libs";
 
 const TITLE = "命令行参考 · Codelint";
 const DESCRIPTION = "Codelint 命令行的完整用法：安装方式、命令与选项、配置文件语义、退出码，以及怎么接进 CI 与 pre-commit。";

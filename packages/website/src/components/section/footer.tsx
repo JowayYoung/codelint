@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { ArrowUpRight, Mail } from "lucide-react";
 import Link from "next/link";
 
-import { MAIL_ADDRESS, PRODUCT_LINKS, RESOURCE_LINKS, SITE_BASE_PATH } from "../../lib";
+import { MAIL_ADDRESS, PRODUCT_LINKS, RESOURCE_LINKS, SITE_BASE_PATH } from "@/libs";
 
 function isExternal(href: string): boolean {
 	return href.startsWith("http");

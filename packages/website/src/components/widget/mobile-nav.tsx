@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { GITHUB_URL, NAV_LINKS } from "../../lib";
+import { GITHUB_URL, NAV_LINKS } from "@/libs";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
 
 const DOCS_HREF = "/docs";

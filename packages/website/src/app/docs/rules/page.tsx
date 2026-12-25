@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { WandSparkles } from "lucide-react";
 
-import { DocSection, DocTable } from "../../../components/docs";
-import { CUSTOM_RULES, FILE_MAPPING, LINTERS, SITE_URL } from "../../../lib";
+import { DocSection, DocTable } from "@/components/docs";
+import { CUSTOM_RULES, FILE_MAPPING, LINTERS, SITE_URL } from "@/libs";
 
 const TITLE = "规则明细 · Codelint";
 const DESCRIPTION = "Codelint 内置的五条自研 Eslint 规则、七个校验器的完整职责，以及文件到校验器的归属规则与执行顺序。";
@@ -63,7 +63,7 @@ function RulesPage(): ReactElement {
 						<p className="mt-1 text-xs text-[#7d8f86]">个校验器</p>
 					</div>
 					<div className="card p-5">
-						<p className="font-mono text-2xl font-semibold text-[#eef6f1]">94</p>
+						<p className="font-mono text-2xl font-semibold text-[#eef6f1]">95</p>
 						<p className="mt-1 text-xs text-[#7d8f86]">个扩展名由 Prettier 接管</p>
 					</div>
 					<div className="card p-5">

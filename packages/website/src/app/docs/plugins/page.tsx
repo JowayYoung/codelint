@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 
-import { DocSection, DocTable } from "../../../components/docs";
-import { CodePanel } from "../../../components/widget";
-import { API_INSTALL_COMMAND, CODE, SITE_URL } from "../../../lib";
+import { DocSection, DocTable } from "@/components/docs";
+import { CodePanel } from "@/components/widget";
+import { API_INSTALL_COMMAND, CODE, SITE_URL } from "@/libs";
 
 const TITLE = "插件与编辑器 · Codelint";
 const DESCRIPTION = "Codelint 的六种接入形态：Node API、Vite 插件、webpack 插件与 VS Code 扩展的完整用法、配置项与行为。";

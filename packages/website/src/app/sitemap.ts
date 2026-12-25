@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { SITE_URL } from "../lib";
+import { SITE_URL } from "@/libs";
 
 const ROUTES = ["", "/docs", "/docs/rules", "/docs/cli", "/docs/plugins", "/docs/ai"];
 

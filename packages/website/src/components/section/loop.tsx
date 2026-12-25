@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
-import { CODE, SKILL_INSTALL_COMMAND } from "../../lib";
-import { CodePanel, CopyButton, Reveal, SectionHeading } from "../widget";
+import { CodePanel, CopyButton, Reveal, SectionHeading } from "@/components/widget";
+import { CODE, SKILL_INSTALL_COMMAND } from "@/libs";
 
 const LOOP_STEPS = [
 	{

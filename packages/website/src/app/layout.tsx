@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactElement, ReactNode } from "react";
 
-import { BackToTop, Footer, Header } from "../components";
-import { OG_IMAGE_PATH, SITE_BASE_PATH, SITE_ORIGIN, SITE_URL } from "../lib";
+import { BackToTop, Footer, Header } from "@/components";
+import { OG_IMAGE_PATH, SITE_BASE_PATH, SITE_ORIGIN, SITE_URL } from "@/libs";
 import "./globals.css";
 
 interface RootLayoutProps {

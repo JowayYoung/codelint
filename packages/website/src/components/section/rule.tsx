@@ -2,8 +2,8 @@ import type { ReactElement } from "react";
 import { ShieldCheck, WandSparkles } from "lucide-react";
 import Link from "next/link";
 
-import { CUSTOM_RULES, LINTERS } from "../../lib";
-import { Reveal, SectionHeading } from "../widget";
+import { Reveal, SectionHeading } from "@/components/widget";
+import { CUSTOM_RULES, LINTERS } from "@/libs";
 
 export function Rule(): ReactElement {
 	return (

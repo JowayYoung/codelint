@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { SITE_URL } from "../lib";
+import { SITE_URL } from "@/libs";
 
 export const dynamic = "force-static";
 

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import Link from "next/link";
 
-import { DocSection } from "../../../components/docs";
-import { CodePanel } from "../../../components/widget";
-import { CODE, SITE_URL, SKILL_INSTALL_COMMAND } from "../../../lib";
+import { DocSection } from "@/components/docs";
+import { CodePanel } from "@/components/widget";
+import { CODE, SITE_URL, SKILL_INSTALL_COMMAND } from "@/libs";
 
 const TITLE = "AI 工作流 · Codelint";
 const DESCRIPTION = "用 @yangzw/codelint-skill 让 AI 写完代码后自己校验、自动修复、复检到退出码 0，让错误不跨会话。";

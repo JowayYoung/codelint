@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { cn } from "cn";
 import { CircleDot, Rocket } from "lucide-react";
 
-import { Reveal, SectionHeading } from "../widget";
+import { Reveal, SectionHeading } from "@/components/widget";
 
 const COVERED = [
 	{ items: ["TypeScript", "JavaScript", "JSX / TSX", "Vue"], title: "代码" },

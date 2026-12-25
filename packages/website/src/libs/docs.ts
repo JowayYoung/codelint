@@ -1,3 +1,6 @@
+import { CODE } from "./highlight";
+import { CLI_INSTALL_COMMAND } from "./site";
+
 const CUSTOM_RULES = [
 	{
 		desc: "import 分组排序：外部类型（node: → @scope → 第三方）→ 外部值 → 内部类型（@/ → 相对路径）→ 内部值 → 副作用样式导入，外部组与内部组之间空一行；命名成员按绑定名分 PascalCase → camelCase → UPPER_SNAKE 并按字母升序，内联 type 成员拆成独立语句。",
@@ -54,7 +57,7 @@ const LINTERS = [
 	},
 	{
 		desc: "格式化其余未被接管的文件；跳过 lockfile，识别不了的只清理末尾空行；最终所有文件由 Format 阶段统一清理行尾空格与末尾空行（Markdown 保留正文两空格硬换行，文件末尾空白仍会清理）",
-		files: "json5 · graphql · handlebars · wxs 等 94 个扩展名",
+		files: "json5 · graphql · handlebars · wxs 等 95 个扩展名",
 		name: "Prettier"
 	}
 ];
@@ -68,7 +71,7 @@ const FILE_MAPPING = [
 	{ ext: ".md · .markdown", linters: "Markdownlint" },
 	{ ext: ".json · .jsonc", linters: "Jsonlint" },
 	{ ext: ".yaml · .yml", linters: "Yamllint" },
-	{ ext: ".json5 · .graphql · .pcss · .postcss · .wxs 等 94 个扩展名，以及 README、.prettierrc、.babelrc 等 30 个文件名", linters: "Prettier" },
+	{ ext: ".json5 · .graphql · .pcss · .postcss · .wxs 等 95 个扩展名，以及 README、.prettierrc、.babelrc 等 30 个文件名", linters: "Prettier" },
 	{ ext: ".log · .text · .txt 及其他未被任何校验器认领的文件", linters: "不参与校验" }
 ];
 
@@ -85,10 +88,19 @@ const CLI_OPTIONS = [
 	{ desc: "关闭彩色输出，AI 解析输出时始终加上。", name: "-p, --plain" },
 	{ desc: "只输出汇总，不打印逐条问题。", name: "-q, --quiet" },
 	{ desc: "指定配置文件路径，默认从当前目录逐级向上查找。", name: "-c, --config <file>" },
-	{ desc: "指定项目根目录，默认当前工作目录。", name: "-r, --root <dir>" }
+	{ desc: "指定项目根目录，默认当前工作目录。", name: "-r, --root <dir>" },
+	{ desc: "打印版本号。", name: "-v, --version" }
 ];
 
+const LINTER_EXEC_ORDER = ["Eslint", "Stylelint", "Markdownlint", "Jsonlint", "Yamllint", "Htmllint", "Prettier"];
+
 const LINTER_SUBCOMMANDS = ["eslint", "htmllint", "jsonlint", "markdownlint", "prettier", "stylelint", "yamllint"];
+
+const QUICK_START = [
+	{ command: CLI_INSTALL_COMMAND, desc: "安装即拥有一个 Lint（七个校验器）与一份默认配置，不需要再单独装 Eslint、Prettier 或任何插件。", title: "安装" },
+	{ command: "npx codelint init", desc: "按项目类型生成 codelint.config.ts / .js / .json / .yaml；已有配置不会被覆盖。", title: "生成配置" },
+	{ command: "npx codelint", desc: "跑完一个 Lint 的 Check、Fix 与 Format 并自动修复回写；也可以只跑一个，例如 npx codelint eslint src/main.ts。", title: "运行" }
+];
 
 const CONFIG_SEMANTICS = [
 	{
@@ -104,7 +116,7 @@ const CONFIG_SEMANTICS = [
 		title: "ignores 怎么写"
 	},
 	{
-		body: "同一个文件可以被多个校验器叠加处理，按 Eslint → Stylelint → Markdownlint → Jsonlint → Yamllint → Htmllint → Prettier 的固定顺序执行，随后由 Format 阶段统一兜底。",
+		body: `同一个文件可以被多个校验器叠加处理，按 ${LINTER_EXEC_ORDER.join(" → ")} 的固定顺序执行，随后由 Format 阶段统一兜底。`,
 		title: "文件归谁管"
 	},
 	{
@@ -180,7 +192,14 @@ const FAQS = [
 	}
 ];
 
+function buildLinterLines(failing: string, errorText: string): string[] {
+	return [...LINTER_EXEC_ORDER, "Format"].map(name => name === failing
+		? `<span class="${CODE.error}">✖ ${name} ${errorText}</span>`
+		: `<span class="${CODE.ok}">✔ ${name} 通过</span>`);
+}
+
 export {
+	buildLinterLines,
 	CLI_COMMANDS,
 	CLI_OPTIONS,
 	CONFIG_SEMANTICS,
@@ -188,6 +207,8 @@ export {
 	DOCS_SIDEBAR,
 	FAQS,
 	FILE_MAPPING,
+	LINTER_EXEC_ORDER,
 	LINTER_SUBCOMMANDS,
-	LINTERS
+	LINTERS,
+	QUICK_START
 };

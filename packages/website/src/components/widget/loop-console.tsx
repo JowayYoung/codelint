@@ -6,6 +6,7 @@ import { Check, Terminal } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
+import { LINTER_EXEC_ORDER } from "@/libs";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
 
 const STEPS = ["AI 生成", "Codelint 校验", "自动修复", "复检通过"];
@@ -39,6 +40,7 @@ const CLEAN_LINES = [
 
 const PHASE_DURATIONS = [2000, 2500, 1900, 2300];
 const PROGRESS = [10, 42, 74, 100];
+const PASS_LINES = [...LINTER_EXEC_ORDER, "Format"].map(name => `${name} 通过`);
 
 function SuccessLine({ children }: { children: ReactNode }): ReactElement {
 	return (
@@ -144,14 +146,7 @@ export function LoopConsole(): ReactElement {
 						{current === 1 && <p className="mt-1 text-[#92a59b]">→ 正在运行 7 个校验器…</p>}
 						{current === 2 && (
 							<div className="mt-1 grid">
-								<SuccessLine>Eslint 通过</SuccessLine>
-								<SuccessLine>Stylelint 通过</SuccessLine>
-								<SuccessLine>Markdownlint 通过</SuccessLine>
-								<SuccessLine>Jsonlint 通过</SuccessLine>
-								<SuccessLine>Yamllint 通过</SuccessLine>
-								<SuccessLine>Htmllint 通过</SuccessLine>
-								<SuccessLine>Prettier 通过</SuccessLine>
-								<SuccessLine>Format 通过</SuccessLine>
+								{PASS_LINES.map(line => <SuccessLine key={line}>{line}</SuccessLine>)}
 							</div>
 						)}
 						{current === 3 && (

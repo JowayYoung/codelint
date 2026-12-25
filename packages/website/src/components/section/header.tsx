@@ -7,8 +7,8 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { GITHUB_URL, NAV_LINKS, SITE_BASE_PATH } from "../../lib";
-import { MobileNav, usePrefersReducedMotion } from "../widget";
+import { MobileNav, usePrefersReducedMotion } from "@/components/widget";
+import { GITHUB_URL, NAV_LINKS, SITE_BASE_PATH } from "@/libs";
 
 const DOCS_HREF = "/docs";
 const SCROLL_OFFSET = 96;

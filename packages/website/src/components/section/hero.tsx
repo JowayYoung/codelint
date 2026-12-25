@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
-import { GITHUB_URL, INSTALL_COMMAND } from "../../lib";
-import { CopyButton, LoopConsole, Reveal } from "../widget";
+import { CopyButton, LoopConsole, Reveal } from "@/components/widget";
+import { CLI_INSTALL_COMMAND, GITHUB_URL } from "@/libs";
 
 const STATS = [
 	{ label: "校验器合一", value: "7" },
@@ -39,7 +39,7 @@ export function Hero(): ReactElement {
 						Codelint 是一个 Lint。将 Htmllint、Stylelint、Eslint、Markdownlint、Jsonlint、Yamllint 和 Prettier 收进同一个依赖，一个 Lint 完成 Check、Fix、Format 三个校验工作。规则内置、自动修复、统一输出，让 AI 写完代码后，自己跑完最后一公里。
 					</Reveal>
 					<Reveal className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" delay={0.18}>
-						<CopyButton command={INSTALL_COMMAND} />
+						<CopyButton command={CLI_INSTALL_COMMAND} />
 						<a className="btn btn-ghost group" href="#loop">
 							看 AI 怎么使用
 							<ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />

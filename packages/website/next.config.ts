@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-import { SITE_BASE_PATH } from "./src/lib";
+import { SITE_BASE_PATH } from "@/libs";
 
 const nextConfig: NextConfig = {
 	basePath: SITE_BASE_PATH,
