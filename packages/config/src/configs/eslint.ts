@@ -295,11 +295,11 @@ const eslintConfig = defineConfig({
 		"sort-properties": SortPropertiesPlugin
 	}
 }, {
-	files: ["**/*.{js,cjs,mjs,ts,cts,mts}"],
+	files: ["**/*.{js,cjs,mjs,ts,cts,mts}", "**/*.{JS,CJS,MJS,TS,CTS,MTS}"],
 	name: "js and ts",
 	rules: jsRules
 }, {
-	files: ["**/*.html"],
+	files: ["**/*.html", "**/*.HTML"],
 	languageOptions: {
 		parserOptions: {
 			extraFileExtensions: [".html"]
@@ -318,7 +318,7 @@ const eslintConfig = defineConfig({
 		ReactPlugin.configs.flat.recommended,
 		ReactHooksPlugin.configs.flat.recommended
 	],
-	files: ["**/*.{jsx,cjsx,mjsx,tsx,ctsx,mtsx}"],
+	files: ["**/*.{jsx,cjsx,mjsx,tsx,ctsx,mtsx}", "**/*.{JSX,CJSX,MJSX,TSX,CTSX,MTSX}"],
 	languageOptions: {
 		parserOptions: {
 			ecmaFeatures: { jsx: true }
@@ -333,7 +333,7 @@ const eslintConfig = defineConfig({
 	extends: [
 		VuePlugin.configs["flat/recommended"]
 	],
-	files: ["**/*.vue"],
+	files: ["**/*.vue", "**/*.VUE"],
 	languageOptions: {
 		parserOptions: {
 			extraFileExtensions: [".vue"],
@@ -343,7 +343,7 @@ const eslintConfig = defineConfig({
 	name: "vue",
 	rules: vueRules
 }, {
-	files: ["**/*.{js,cjs,mjs,jsx,cjsx,mjsx}"],
+	files: ["**/*.{js,cjs,mjs,jsx,cjsx,mjsx}", "**/*.{JS,CJS,MJS,JSX,CJSX,MJSX}"],
 	name: "js only",
 	rules: {
 		"@typescript-eslint/explicit-function-return-type": ["off"],

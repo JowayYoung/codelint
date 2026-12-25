@@ -17,11 +17,15 @@ interface CliOptions {
 }
 
 function resolvePath(root: string, target: string): string {
-	const absolute = resolve(target);
-	if (isAbsolute(target) || existsSync(absolute)) {
-		return absolute;
+	if (isAbsolute(target)) {
+		return resolve(target);
 	}
-	return resolve(root, target);
+	const fromRoot = resolve(root, target);
+	if (existsSync(fromRoot)) {
+		return fromRoot;
+	}
+	const fromCwd = resolve(target);
+	return existsSync(fromCwd) ? fromCwd : fromRoot;
 }
 
 async function runLintersWithReport(files: string[], options: CliOptions, linters?: LinterName[]): Promise<void> {

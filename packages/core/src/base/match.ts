@@ -28,7 +28,8 @@ function isLinterFile(linter: LinterName, filePath: string): boolean {
 		return isPrettierFile(filePath);
 	}
 	const extensions = LINTER_EXTENSIONS[linter];
-	return extensions.some(extension => filePath.endsWith(extension));
+	const lower = filePath.toLowerCase();
+	return extensions.some(extension => lower.endsWith(extension));
 }
 
 function isPrettierScope(filePath: string): boolean {

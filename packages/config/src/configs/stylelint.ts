@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
-const scssFiles = ["**/*.scss"];
+const scssFiles = ["**/*.scss", "**/*.SCSS"];
 
 const styleRules = {
 	"alpha-value-notation": "number",
@@ -327,13 +327,13 @@ const stylelintConfig: Config = {
 	],
 	overrides: [{
 		customSyntax: require.resolve("postcss"),
-		files: ["**/*.css"]
+		files: ["**/*.css", "**/*.CSS"]
 	}, {
 		customSyntax: require.resolve("postcss-html"),
-		files: ["**/*.html", "**/*.vue"]
+		files: ["**/*.html", "**/*.vue", "**/*.HTML", "**/*.VUE"]
 	}, {
 		customSyntax: require.resolve("postcss-less"),
-		files: ["**/*.less"],
+		files: ["**/*.less", "**/*.LESS"],
 		rules: {
 			"value-no-invalid": null
 		}

@@ -145,4 +145,12 @@ describe("命令行执行", () => {
 		expect(logs.some(log => log.includes("路径不存在"))).toBe(false);
 		expect(logs.some(log => log.includes("debugger"))).toBe(true);
 	});
+	it("同名文件同时存在于当前目录与根目录时按根目录解析", async() => {
+		const dir = createFixture({
+			"codelint.config.json": JSON.stringify({ eslint: { enable: true } }),
+			"vitest.config.ts": "debugger;\n"
+		});
+		await run(["--root", dir, "vitest.config.ts"]);
+		expect(logs.some(log => log.includes("debugger"))).toBe(true);
+	});
 });

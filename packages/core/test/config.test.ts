@@ -225,6 +225,15 @@ describe("isLinterFile", () => {
 		expect(isPrettierFile("/a/b.mdx")).toBe(true);
 		expect(isPrettierFile("/a/b.md")).toBe(false);
 	});
+	it("扩展名大小写不影响文件归属", () => {
+		expect(isLinterFile("eslint", "/a/b.TS")).toBe(true);
+		expect(isLinterFile("jsonlint", "/a/b.JSON")).toBe(true);
+		expect(isLinterFile("yamllint", "/a/b.YML")).toBe(true);
+		expect(isLinterFile("markdownlint", "/a/b.MD")).toBe(true);
+		expect(isLinterFile("htmllint", "/a/b.HTML")).toBe(true);
+		expect(isLinterFile("stylelint", "/a/b.CSS")).toBe(true);
+		expect(getLinterNamesForFile("/a/b.JSON")).toEqual(["jsonlint"]);
+	});
 });
 
 describe("getLinterNamesForFile", () => {
