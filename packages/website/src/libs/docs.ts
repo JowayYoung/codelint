@@ -124,6 +124,10 @@ const CONFIG_SEMANTICS = [
 		title: "Prettier 不抢活"
 	},
 	{
+		body: "读文件时统一剥掉 UTF-8 BOM 并把行尾转成 LF，写回时不再带 BOM。带 BOM 或 CRLF 的文件被校验过一次之后，开头与行尾都会变成统一形态。",
+		title: "文件读写会规范化"
+	},
+	{
 		body: "没有 error 时退出码为 0，只有 warning 也是 0；存在 error 或配置、运行错误时为 1。可直接接入 CI 与 pre-commit。",
 		title: "退出码"
 	}

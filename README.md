@@ -76,7 +76,7 @@ export default {
 
 Linter 叠加时按固定顺序执行：`Eslint → Stylelint → Markdownlint → Jsonlint → Yamllint → Htmllint → Prettier`，随后由 Format 阶段统一兜底。Prettier 只接管没有被其他 Linter 认领的文件，所以 `.json`、`.md`、`.html` 不会被它重复处理；完整名单见 [packages/core/src/base/match.ts](packages/core/src/base/match.ts)。
 
-Format 阶段在跑完整 Lint 时对所有文本文件生效（lock 文件与二进制文件除外）：清掉行尾空白与文件末尾换行；Markdown 保留正文里的两空格硬换行，只清末尾。
+Format 阶段在跑完整 Lint 时对所有文本文件生效（lock 文件与二进制文件除外）：清掉行尾空白与文件末尾换行；Markdown 保留正文里的两空格硬换行，只清末尾。读文件时统一剥掉 UTF-8 BOM 并把行尾转成 LF，写回时不再带 BOM。
 
 ## 项目组成
 

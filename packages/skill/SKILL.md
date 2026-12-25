@@ -71,7 +71,7 @@ node_modules/.bin/codelint init
 - Markdown：遵循 markdownlint 默认规则，文件末尾不留空行
 - HTML：tab 缩进、按标签层级展开、清理空行、内联元素保持同一行、标签必须闭合且不能有多余结束标签；先过 Eslint 与 Stylelint，最后再由 Htmllint 格式化
 - 其余文件（如 json5、graphql、handlebars、mdx 等）：交给 Prettier 格式化并去掉末尾空行；Prettier 不支持的文件只去掉末尾空行
-- 所有文件末尾都不保留行尾空格与末尾空行（Format 阶段统一兜底，含 txt / text / log；Markdown 保留行尾两空格的硬换行）
+- 所有文件末尾都不保留行尾空格与末尾空行（Format 阶段统一兜底，含 txt / text / log；Markdown 保留行尾两空格的硬换行）；读文件时剥掉 UTF-8 BOM、行尾统一成 LF，写回时不再带 BOM
 
 ## 解读输出
 
