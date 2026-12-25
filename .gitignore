@@ -2,7 +2,7 @@
 .claude
 .next
 .workbuddy
-config
+/config
 coverage
 dist
 node_modules
