@@ -21,6 +21,6 @@ if (argv.includes("-p") || argv.includes("--plain")) {
 const root = dirname(fileURLToPath(import.meta.url));
 const packagePath = resolve(root, "../package.json");
 const packageInfo = existsSync(packagePath) ? JSON.parse(readFileSync(packagePath, "utf8")) : {};
-const packageVersion: string = packageInfo.version ?? "1.0.0";
+const packageVersion: string = packageInfo.version ?? "0.0.1";
 
 createProgram(packageVersion).parse(argv);

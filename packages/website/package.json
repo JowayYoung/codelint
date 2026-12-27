@@ -1,6 +1,6 @@
 {
 	"name": "@yangzw/codelint-website",
-	"version": "1.0.0",
+	"version": "0.0.1",
 	"description": "Codelint Website",
 	"keywords": [
 		"codelint",
@@ -34,7 +34,7 @@
 	},
 	"dependencies": {
 		"cn": "0.5.2",
-		"lucide-react": "1.95.0",
+		"lucide-react": "1.96.0",
 		"motion": "15.0.3",
 		"next": "16.5.3",
 		"react": "19.3.1",

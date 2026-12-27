@@ -1,6 +1,6 @@
 {
 	"name": "@yangzw/codelint-api",
-	"version": "1.0.0",
+	"version": "0.0.1",
 	"description": "Codelint API",
 	"keywords": [
 		"codelint",

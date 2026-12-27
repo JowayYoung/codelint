@@ -1,7 +1,7 @@
 {
 	"name": "@yangzw/codelint-vscode",
 	"displayName": "Codelint",
-	"version": "1.0.0",
+	"version": "0.0.1",
 	"description": "Codelint VSCode Extension",
 	"keywords": [
 		"codelint",
@@ -41,7 +41,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "26.6.12",
-		"@types/vscode": "1.146.0",
+		"@types/vscode": "1.150.0",
 		"tsup": "9.0.0",
 		"typescript": "6.0.3",
 		"vitest": "5.1.2"

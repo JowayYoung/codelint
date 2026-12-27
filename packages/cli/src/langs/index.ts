@@ -45,7 +45,7 @@ const CMD_TEXT = {
 	get judgeNode(): string {
 		return yellowBright(`${warning} ${blueBright("Node")}当前版本过低，请更新到${blueBright("v26.0.0")}以上`);
 	},
-	version: (ver = "1.0.0"): string => `${blueBright("codelint")} ${ver} Produced by ${redBright("JowayYoung")}`
+	version: (ver = "0.0.1"): string => `${blueBright("codelint")} ${ver} Produced by ${redBright("JowayYoung")}`
 };
 
 const INIT_TEXT = {

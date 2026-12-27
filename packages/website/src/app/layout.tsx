@@ -68,7 +68,7 @@ const STRUCTURED_DATA = JSON.stringify({
 	"license": "https://opensource.org/licenses/MIT",
 	"name": "Codelint",
 	"operatingSystem": "Any",
-	"softwareVersion": "1.0.0",
+	"softwareVersion": "0.0.1",
 	"url": SITE_URL
 });
 

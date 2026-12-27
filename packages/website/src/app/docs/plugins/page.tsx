@@ -68,9 +68,9 @@ const WEBPACK_SAMPLE = `<span class="${CODE.keyword}">import</span> { CodelintWe
 const VSIX_SAMPLE = `<span class="${CODE.comment}"># 在仓库根目录打包扩展</span>
 <span class="${CODE.ok}">$</span> pnpm run pack
 
-<span class="${CODE.comment}"># 产物：packages/vscode/dist/codelint-1.0.0.vsix</span>
+<span class="${CODE.comment}"># 产物：packages/vscode/dist/codelint-0.0.1.vsix</span>
 <span class="${CODE.comment}"># 在 VS Code 里执行「扩展：从 VSIX 安装」</span>
-<span class="${CODE.ok}">$</span> code --install-extension packages/vscode/dist/codelint-1.0.0.vsix`;
+<span class="${CODE.ok}">$</span> code --install-extension packages/vscode/dist/codelint-0.0.1.vsix`;
 
 const OPTIONS = [
 	{ desc: "校验根目录，默认取当前工作目录（webpack 取 compiler.context）。", name: "cwd" },
@@ -118,7 +118,7 @@ function PluginsPage(): ReactElement {
 				<div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5 sm:p-6">
 					<p className="text-base font-semibold text-[#eef6f1]">装扩展</p>
 					<p className="mt-2 text-sm leading-relaxed text-[#92a59b]">
-						扩展还没上架 Marketplace，可以先从源码打一个 VSIX：在仓库根目录执行 <span className="font-mono text-[#cfe0d6]">pnpm run pack</span>，产物是 <span className="font-mono text-[#cfe0d6]">packages/vscode/dist/codelint-1.0.0.vsix</span>，然后在 VS Code 里执行「扩展：从 VSIX 安装」。
+						扩展还没上架 Marketplace，可以先从源码打一个 VSIX：在仓库根目录执行 <span className="font-mono text-[#cfe0d6]">pnpm run pack</span>，产物是 <span className="font-mono text-[#cfe0d6]">packages/vscode/dist/codelint-0.0.1.vsix</span>，然后在 VS Code 里执行「扩展：从 VSIX 安装」。
 					</p>
 					<CodePanel className="mt-4" code={VSIX_SAMPLE} title="打包与安装" />
 				</div>

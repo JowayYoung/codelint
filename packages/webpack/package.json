@@ -1,6 +1,6 @@
 {
 	"name": "@yangzw/codelint-webpack",
-	"version": "1.0.0",
+	"version": "0.0.1",
 	"description": "Codelint Webpack Plugin",
 	"keywords": [
 		"codelint",
@@ -47,7 +47,7 @@
 		"tsup": "9.0.0",
 		"typescript": "6.0.3",
 		"vitest": "5.1.2",
-		"webpack": "5.114.2"
+		"webpack": "5.114.4"
 	},
 	"peerDependencies": {
 		"webpack": ">=5.0.0"
