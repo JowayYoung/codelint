@@ -41,7 +41,7 @@
 		"purge": "pnpm run purge:dist && pnpm run purge:cache",
 		"purge:cache": "pnpm -r exec -- rimraf node_modules && rimraf node_modules pnpm-lock.yaml",
 		"purge:dist": "pnpm -r exec -- rimraf .next coverage dist && rimraf coverage dist",
-		"release": "pnpm -r publish && pnpm --filter @yangzw/codelint-vscode run pack:release",
+		"release": "pnpm -r publish",
 		"serve": "pnpm --filter @yangzw/codelint-website run dev",
 		"test": "vitest run"
 	},

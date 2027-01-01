@@ -11,7 +11,6 @@ export default defineConfig({
 		"esm"
 	],
 	minify: true,
-	sourcemap: true,
 	splitting: false,
 	target: "es2022",
 	treeshake: true
